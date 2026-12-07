@@ -41,9 +41,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ledlibre.ui.theme.LedTheme
-import fr.ledlibre.ui.LedScreen
+import fr.ledlibre.ui.navigation.LedApp
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import fr.ledlibre.ui.LedViewModel
 
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 class MainActivity : AppCompatActivity() {
     private val vm: LedViewModel by viewModels()
 
@@ -72,7 +75,7 @@ class MainActivity : AppCompatActivity() {
             LedTheme(a, ledColor = led.previewArgb()) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     PermissionGate(onGranted = { vm.autoConnect() }) {
-                        LedScreen(vm)
+                        LedApp(vm, calculateWindowSizeClass(this@MainActivity).widthSizeClass)
                     }
                 }
             }

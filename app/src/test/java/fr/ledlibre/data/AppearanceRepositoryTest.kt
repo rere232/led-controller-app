@@ -42,6 +42,14 @@ class AppearanceRepositoryTest {
         assertEquals(s, repo.settings.first())
     }
 
+    @Test fun update_changes_only_one_field() = runBlocking {
+        repo.update { it.copy(mode = ThemeMode.DARK) }
+        repo.update { it.copy(reduceMotion = true) }
+        val s = repo.settings.first()
+        assertEquals(ThemeMode.DARK, s.mode)
+        assertEquals(true, s.reduceMotion)
+    }
+
     @Test fun unknown_values_fall_back_to_defaults() = runBlocking {
         store.edit {
             it[stringPreferencesKey("appearance_mode")] = "SEPIA"

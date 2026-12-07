@@ -33,7 +33,6 @@
     <string name="favorite_add">Ajouter aux favoris</string>
 
     <!-- Effets -->
-    <string name="section_effects">Effets</string>
     <string name="label_speed">Vitesse : %1$d/10</string>
     <string name="label_app_effects">Effets de l\'app (garder l\'app ouverte, luminosité réglable)</string>
     <string name="label_hw_effects">Effets du contrôleur (tournent même app fermée)</string>
@@ -42,10 +41,86 @@
     <string name="app_effect_candle">Bougie</string>
     <string name="app_effect_breathe">Respiration</string>
 
-    <string name="footer">Aucun accès internet · protocole : %1$s</string>
 
     <!-- Permissions -->
     <string name="permission_rationale_nearby">L\'app a besoin de l\'autorisation « Appareils à proximité » pour trouver ton ruban. Pas de localisation, et pas d\'accès internet du tout.</string>
     <string name="permission_rationale_location">Sur Android 11 et moins, le système exige la localisation pour scanner en Bluetooth. L\'app n\'a de toute façon aucun accès internet.</string>
     <string name="permission_grant">Autoriser</string>
+
+    <!-- Navigation -->
+    <string name="tab_home">Accueil</string>
+    <string name="tab_effects">Effets</string>
+    <string name="tab_scenes">Scènes</string>
+    <string name="tab_planning">Planning</string>
+    <string name="action_back">Retour</string>
+    <string name="title_devices">Appareils</string>
+    <string name="title_settings">Réglages</string>
+    <string name="current_color">Couleur actuelle</string>
+    <string name="coming_soon">Arrive dans une prochaine version.</string>
+
+    <!-- Accueil -->
+    <string name="home_not_connected">Aucun ruban connecté</string>
+    <string name="action_find_strip">Trouver un ruban</string>
+    <string name="running_effect">Effet en cours : %1$s</string>
+    <string name="action_stop_effect">Arrêter</string>
+    <string name="favorite">Appliquer ce favori</string>
+    <string name="title_advanced_color">Couleur avancée</string>
+
+    <!-- Effets -->
+    <string name="effects_tab_controller">Contrôleur</string>
+    <string name="effects_tab_app">Maison</string>
+    <string name="effects_tab_music">Musique</string>
+    <string name="hw_brightness_note">La luminosité ne s\'applique pas aux effets du contrôleur : le protocole n\'a pas de commande pour ça.</string>
+    <string name="action_create_effect">Créer un effet</string>
+    <string name="title_effect_editor">Éditeur d\'effet</string>
+
+    <!-- Scènes et planning -->
+    <string name="action_create_scene">Créer une scène</string>
+    <string name="title_scene_editor">Éditeur de scène</string>
+    <string name="action_create_schedule">Ajouter un horaire</string>
+    <string name="title_schedule_editor">Éditeur d\'horaire</string>
+
+    <!-- Appareils -->
+    <string name="action_details">Détails</string>
+    <string name="title_device_detail">Ruban</string>
+    <string name="device_address">Adresse : %1$s</string>
+
+    <!-- Réglages -->
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_behavior">Comportement</string>
+    <string name="settings_integrations">Intégrations</string>
+    <string name="settings_backup">Sauvegarde</string>
+    <string name="settings_diagnostic">Diagnostic</string>
+    <string name="settings_about">À propos</string>
+    <string name="appearance_mode">Thème</string>
+    <string name="mode_system">Système</string>
+    <string name="mode_light">Clair</string>
+    <string name="mode_dark">Sombre</string>
+    <string name="mode_amoled">AMOLED (noir pur)</string>
+    <string name="appearance_palette">Palette</string>
+    <string name="palette_material_you">Material You (couleurs du fond d\'écran)</string>
+    <string name="palette_neon">Néon</string>
+    <string name="palette_ocean">Océan</string>
+    <string name="palette_forest">Forêt</string>
+    <string name="palette_sunset">Coucher de soleil</string>
+    <string name="palette_monochrome">Monochrome</string>
+    <string name="palette_custom">Accent perso</string>
+    <string name="appearance_dynamic_accent">L\'accent suit la couleur du ruban</string>
+    <string name="appearance_contrast">Contraste</string>
+    <string name="contrast_standard">Standard</string>
+    <string name="contrast_high">Élevé</string>
+    <string name="appearance_text">Texte et mise en page</string>
+    <string name="appearance_text_size">Taille du texte : %1$d %%</string>
+    <string name="appearance_density">Densité</string>
+    <string name="density_comfortable">Confortable</string>
+    <string name="density_compact">Compacte</string>
+    <string name="appearance_reduce_motion">Réduire les animations</string>
+    <string name="language_system">Langue du système</string>
+    <string name="language_note">Aussi modifiable dans Paramètres Android → Applications → LED Libre → Langue.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_privacy">Aucune permission internet, aucune statistique, aucune pub : tout reste sur ton téléphone.</string>
+    <string name="about_license">Licence : MIT</string>
+    <string name="about_source">Code source : %1$s</string>
+    <string name="about_protocol">Protocole BJ_LED décodé par %1$s</string>
 </resources>

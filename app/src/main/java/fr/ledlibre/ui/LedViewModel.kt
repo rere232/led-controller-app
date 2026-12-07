@@ -17,6 +17,7 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     val status = controller.status
     val devices = controller.foundDevices
     val message = controller.message
+    val currentAddress = controller.currentAddress
 
     fun startScan() = controller.startScan()
     fun stopScan() = controller.stopScan()
@@ -35,6 +36,7 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     fun updateSpeed(v: Int) = controller.setSpeed(v)
     fun startAppEffect(e: AppEffect) = controller.startAppEffect(e)
     fun stopAppEffect() = controller.stopAppEffect()
+    fun stopAnyEffect() = controller.stopAnyEffect()
 
     /** Comme la v1 : quitter l'écran (pas une rotation) libère le ruban pour les autres apps. */
     override fun onCleared() = controller.disconnect()

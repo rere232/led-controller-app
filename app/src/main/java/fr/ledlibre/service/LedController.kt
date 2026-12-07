@@ -63,6 +63,11 @@ class LedController(
     val foundDevices: StateFlow<List<FoundDevice>> get() = link.devices
     val message: StateFlow<LinkMessage?> get() = link.message
 
+    private val _address = MutableStateFlow<String?>(null)
+
+    /** Adresse du ruban visé (dernier connecté ou en cours de connexion). */
+    val currentAddress: StateFlow<String?> = _address.asStateFlow()
+
     private var effectJob: Job? = null
 
     private val loaded = CompletableDeferred<Unit>()
@@ -94,13 +99,17 @@ class LedController(
     fun autoConnect() {
         scope.launch {
             val last = devices.lastAddress()
-            if (last != null && link.status.value == LinkStatus.IDLE) link.connect(last)
+            if (last != null && link.status.value == LinkStatus.IDLE) {
+                _address.value = last
+                link.connect(last)
+            }
         }
     }
 
     fun connect(address: String) {
         val name = link.devices.value.firstOrNull { it.address == address }?.name
         scope.launch { devices.remember(address, name) }
+        _address.value = address
         link.connect(address)
     }
 
@@ -166,6 +175,18 @@ class LedController(
                 live = { _state.value.let { LiveParams(it.hue, it.sat, it.bri, it.speed) } },
                 emit = ::sendRgb,
             )
+        }
+    }
+
+    /**
+     * Bouton Stop de l'accueil. Le protocole n'a pas de commande « arrêter l'effet » :
+     * pour un effet du contrôleur, on renvoie la couleur choisie.
+     */
+    fun stopAnyEffect() {
+        val s = _state.value
+        when {
+            s.appEffect != null -> stopAppEffect()
+            s.hwEffect != null -> applyColor()
         }
     }
 

@@ -100,6 +100,24 @@ class LedControllerTest {
         assertNull(controller.state.value.appEffect)
     }
 
+    @Test fun stop_any_effect_resends_color_after_hardware_effect() {
+        ready()
+        controller.setHue(0f)
+        controller.setHardwareEffect(2)
+        val colorsBefore = link.count("color")
+        controller.stopAnyEffect()
+        assertNull(controller.state.value.hwEffect)
+        assertEquals(colorsBefore + 1, link.count("color"))
+        assertArrayEquals(BjProtocol.color(255, 0, 0), link.last("color"))
+    }
+
+    @Test fun stop_any_effect_stops_app_effect() {
+        ready()
+        controller.startAppEffect(AppEffect.CANDLE)
+        controller.stopAnyEffect()
+        assertNull(controller.state.value.appEffect)
+    }
+
     @Test fun favorites_add_and_remove() {
         ready()
         val before = controller.state.value.favorites.size
@@ -121,6 +139,7 @@ class LedControllerTest {
         ready()
         link.devices.value = listOf(FoundDevice("FF:FF:00:00:00:01", "BJ_LED", -50))
         controller.connect("FF:FF:00:00:00:01")
+        assertEquals("FF:FF:00:00:00:01", controller.currentAddress.value)
         delay(200)
         assertEquals("BJ_LED", dao.rows["FF:FF:00:00:00:01"]?.name)
         controller.disconnect()

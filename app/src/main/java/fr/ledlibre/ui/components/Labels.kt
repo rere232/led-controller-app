@@ -1,0 +1,26 @@
+package fr.ledlibre.ui.components
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import fr.ledlibre.R
+import fr.ledlibre.ble.LinkMessage
+import fr.ledlibre.effects.AppEffect
+
+val AppEffect.labelRes: Int
+    @StringRes get() = when (this) {
+        AppEffect.RAINBOW -> R.string.app_effect_rainbow
+        AppEffect.FAVORITES -> R.string.app_effect_favorites
+        AppEffect.CANDLE -> R.string.app_effect_candle
+        AppEffect.BREATHE -> R.string.app_effect_breathe
+    }
+
+@Composable
+fun messageText(m: LinkMessage): String = when (m) {
+    LinkMessage.BluetoothOff -> stringResource(R.string.msg_bluetooth_off)
+    is LinkMessage.ScanFailed -> stringResource(R.string.msg_scan_failed, m.code)
+    LinkMessage.NoDeviceFound -> stringResource(R.string.msg_no_device_found)
+    LinkMessage.Disconnected -> stringResource(R.string.msg_disconnected)
+    is LinkMessage.ConnectionLost -> stringResource(R.string.msg_connection_lost, m.code)
+    LinkMessage.NotABjLed -> stringResource(R.string.msg_not_bj_led)
+}

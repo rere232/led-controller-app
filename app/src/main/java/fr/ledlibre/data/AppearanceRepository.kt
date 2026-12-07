@@ -1,6 +1,7 @@
 package fr.ledlibre.data
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -40,9 +41,20 @@ data class AppearanceSettings(
 
 class AppearanceRepository(private val store: DataStore<Preferences>) {
 
-    val settings: Flow<AppearanceSettings> = store.data.map { p ->
+    val settings: Flow<AppearanceSettings> = store.data.map(::read).distinctUntilChanged()
+
+    suspend fun save(s: AppearanceSettings) {
+        store.edit { write(it, s) }
+    }
+
+    /** Lecture-modification-écriture atomique : deux réglages changés coup sur coup ne s'écrasent pas. */
+    suspend fun update(transform: (AppearanceSettings) -> AppearanceSettings) {
+        store.edit { write(it, transform(read(it))) }
+    }
+
+    private fun read(p: Preferences): AppearanceSettings {
         val d = AppearanceSettings()
-        AppearanceSettings(
+        return AppearanceSettings(
             mode = p[MODE].toEnum(d.mode),
             palette = p[PALETTE].toEnum(d.palette),
             customAccent = p[CUSTOM_ACCENT] ?: d.customAccent,
@@ -53,19 +65,17 @@ class AppearanceRepository(private val store: DataStore<Preferences>) {
             density = p[DENSITY].toEnum(d.density),
             reduceMotion = p[REDUCE_MOTION] ?: d.reduceMotion,
         )
-    }.distinctUntilChanged()
+    }
 
-    suspend fun save(s: AppearanceSettings) {
-        store.edit {
-            it[MODE] = s.mode.name
-            it[PALETTE] = s.palette.name
-            it[CUSTOM_ACCENT] = s.customAccent
-            it[DYNAMIC_ACCENT] = s.dynamicAccent
-            it[CONTRAST] = s.contrast.name
-            it[TEXT_SCALE] = s.textScale
-            it[DENSITY] = s.density.name
-            it[REDUCE_MOTION] = s.reduceMotion
-        }
+    private fun write(p: MutablePreferences, s: AppearanceSettings) {
+        p[MODE] = s.mode.name
+        p[PALETTE] = s.palette.name
+        p[CUSTOM_ACCENT] = s.customAccent
+        p[DYNAMIC_ACCENT] = s.dynamicAccent
+        p[CONTRAST] = s.contrast.name
+        p[TEXT_SCALE] = s.textScale
+        p[DENSITY] = s.density.name
+        p[REDUCE_MOTION] = s.reduceMotion
     }
 
     private companion object {
