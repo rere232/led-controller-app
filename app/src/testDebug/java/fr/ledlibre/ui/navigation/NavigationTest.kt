@@ -89,13 +89,13 @@ class NavigationTest {
         rule.waitUntil(5_000) { rule.onAllNodes(hasText("Vague")).fetchSemanticsNodes().isNotEmpty() &&
             rule.onAllNodes(hasText(s(R.string.effect_new))).fetchSemanticsNodes().isEmpty() }
         clickText(R.string.effects_tab_music)
-        assertShown(R.string.coming_soon)
+        assertShown(R.string.music_privacy)
 
         // L'onglet garde son état : on revient sur Effets > Musique après un passage par l'Accueil.
         tab(R.string.tab_home)
         assertShown(R.string.section_power)
         tab(R.string.tab_effects)
-        assertShown(R.string.coming_soon)
+        assertShown(R.string.music_privacy)
 
         // Scènes et Planning (+ éditeurs)
         tab(R.string.tab_scenes)

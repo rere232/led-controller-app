@@ -13,6 +13,10 @@ import fr.ledlibre.data.SettingsRepository
 import fr.ledlibre.ble.LedBle
 import fr.ledlibre.service.LedController
 import fr.ledlibre.service.LedService
+import fr.ledlibre.music.AudioFrames
+import fr.ledlibre.music.MicFrames
+import fr.ledlibre.music.MusicSource
+import fr.ledlibre.music.OutputFrames
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +43,12 @@ class AppContainer(ctx: Context) {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val controller = LedController(LedBle(app, appScope), settings, devices, scenes, appScope)
+
+    /** Sources audio du mode musique (Android). */
+    fun audio(source: MusicSource): AudioFrames = when (source) {
+        MusicSource.MIC -> MicFrames()
+        MusicSource.OUTPUT -> OutputFrames()
+    }
 
     init {
         // Un effet démarre : le foreground service prend le relais (il s'arrête seul ensuite).

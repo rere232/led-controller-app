@@ -29,6 +29,13 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Mode musique : micro du téléphone (demandé à l'activation seulement, rien n'est enregistré),
+         ou son de sortie via Visualizer. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
     <application
         android:name=".LedLibreApp"
         android:allowBackup="false"
@@ -53,7 +60,7 @@
         <service
             android:name=".service.LedService"
             android:exported="false"
-            android:foregroundServiceType="connectedDevice" />
+            android:foregroundServiceType="connectedDevice|microphone" />
 
         <!-- Langue par app avant Android 13 : AppCompat mémorise le choix lui-même. -->
         <service

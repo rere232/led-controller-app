@@ -42,6 +42,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import fr.ledlibre.effects.StepEffect
+import fr.ledlibre.music.AudioFrames
+import fr.ledlibre.music.MusicAnalyzer
+import fr.ledlibre.music.MusicSettings
+import fr.ledlibre.music.MusicSource
 import kotlinx.coroutines.launch
 
 /** Effet de l'éditeur en cours : [id] = 0 pour un essai depuis l'éditeur, non enregistré. */
@@ -66,11 +70,14 @@ data class LedState(
     /** Effet maison de l'éditeur en cours (null sinon). */
     val customEffect: RunningCustom? = null,
     val sunMinutes: Int = 20,
+    /** Mode musique en cours (null sinon). */
+    val music: MusicSource? = null,
+    val musicSettings: MusicSettings = MusicSettings(),
 ) {
-    fun toSettings() = LedSettings(hue, sat, bri, speed, favorites, sunMinutes)
+    fun toSettings() = LedSettings(hue, sat, bri, speed, favorites, sunMinutes, musicSettings)
 
     /** Un effet calculé par l'app tourne : la connexion doit survivre à l'écran (foreground service). */
-    val effectRunning: Boolean get() = appEffect != null || customEffect != null
+    val effectRunning: Boolean get() = appEffect != null || customEffect != null || music != null
 
     /** Couleur choisie, à pleine luminosité, en ARGB (pastille, accent dynamique). */
     fun previewArgb(): Int = ColorMath.hsvToRgb(hue, sat, 1f).let { (0xFF shl 24) or (it.r shl 16) or (it.g shl 8) or it.b }
@@ -132,7 +139,7 @@ class LedController(
             _state.update {
                 it.copy(
                     hue = stored.hue, sat = stored.sat, bri = stored.bri, speed = stored.speed,
-                    favorites = stored.favorites, sunMinutes = stored.sunMinutes,
+                    favorites = stored.favorites, sunMinutes = stored.sunMinutes, musicSettings = stored.music,
                 )
             }
             loaded.complete(Unit)
@@ -308,6 +315,45 @@ class LedController(
 
     fun setSunMinutes(m: Int) = _state.update { it.copy(sunMinutes = m.coerceIn(5, 60)) }
 
+    // ---------- Mode musique ----------
+
+    private val _musicLevel = MutableStateFlow(0f)
+
+    /** Niveau des basses (0..1), pour l'indicateur de l'UI. */
+    val musicLevel: StateFlow<Float> = _musicLevel.asStateFlow()
+
+    private val _musicFailed = MutableStateFlow(false)
+
+    /** La source audio a échoué (micro pris, Visualizer indisponible…). */
+    val musicFailed: StateFlow<Boolean> = _musicFailed.asStateFlow()
+
+    /** Démarre le mode musique : chaque trame audio est analysée puis oubliée. */
+    fun startMusic(source: MusicSource, audio: AudioFrames) {
+        stopAppEffect()
+        _musicFailed.value = false
+        _state.update { it.copy(hwEffect = null, music = source) }
+        effectJob = scope.launch {
+            val analyzer = MusicAnalyzer(audio.sampleRate)
+            try {
+                audio.frames().collect { frame ->
+                    val s = _state.value
+                    sendRgb(analyzer.process(frame, s.musicSettings, s.bri))
+                    _musicLevel.value = analyzer.currentLevel
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _musicFailed.value = true
+            }
+            ensureActive()
+            effectJob = null
+            _musicLevel.value = 0f
+            _state.update { it.copy(music = null) }
+        }
+    }
+
+    fun setMusicSettings(m: MusicSettings) = _state.update { it.copy(musicSettings = m) }
+
     private fun liveParams() = _state.value.let { LiveParams(it.hue, it.sat, it.bri, it.speed) }
 
     /** Fin naturelle d'un effet « une fois » : la couleur affichée devient la couleur choisie. */
@@ -338,7 +384,8 @@ class LedController(
     fun stopAppEffect() {
         effectJob?.cancel()
         effectJob = null
-        _state.update { it.copy(appEffect = null, customEffect = null) }
+        _musicLevel.value = 0f
+        _state.update { it.copy(appEffect = null, customEffect = null, music = null) }
     }
 
     // ---------- Scènes ----------

@@ -97,7 +97,9 @@ fun HomeScreen(
         }
 
         // Effet en cours, avec bouton Stop.
-        val effectName = s.appEffect?.let { stringResource(it.labelRes) }
+        val effectName = s.music?.let { stringResource(R.string.effects_tab_music) }
+            ?: s.customEffect?.name
+            ?: s.appEffect?.let { stringResource(it.labelRes) }
             ?: s.hwEffect?.let { hwEffectName(it) }
         if (effectName != null) {
             Section(stringResource(R.string.running_effect, effectName)) {

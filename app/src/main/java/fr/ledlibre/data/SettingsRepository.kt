@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
+import fr.ledlibre.music.MusicPalette
+import fr.ledlibre.music.MusicSettings
 
 /** Réglages de l'écran principal, persistés entre deux lancements. */
 data class LedSettings(
@@ -17,6 +19,7 @@ data class LedSettings(
     val favorites: List<Favorite> = FavoritesCodec.DEFAULTS,
     /** Durée du lever et du coucher de soleil, en minutes (5 à 60). */
     val sunMinutes: Int = 20,
+    val music: MusicSettings = MusicSettings(),
 )
 
 /**
@@ -34,6 +37,12 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             bri = p[BRI] ?: d.bri,
             speed = (p[SPEED] ?: d.speed).coerceIn(1, 10),
             sunMinutes = (p[SUN_MINUTES] ?: d.sunMinutes).coerceIn(5, 60),
+            music = MusicSettings(
+                sensitivity = (p[MUSIC_SENSITIVITY] ?: d.music.sensitivity)
+                    .coerceIn(MusicSettings.MIN_SENSITIVITY, MusicSettings.MAX_SENSITIVITY),
+                smoothing = (p[MUSIC_SMOOTHING] ?: d.music.smoothing).coerceIn(0f, MusicSettings.MAX_SMOOTHING),
+                palette = MusicPalette.entries.firstOrNull { it.name == p[MUSIC_PALETTE] } ?: d.music.palette,
+            ),
             favorites = p[FAVORITES_JSON]?.let(FavoritesCodec::decodeJson) ?: FavoritesCodec.decode(p[FAVORITES]),
         )
     }
@@ -45,6 +54,9 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             it[BRI] = s.bri
             it[SPEED] = s.speed
             it[SUN_MINUTES] = s.sunMinutes
+            it[MUSIC_SENSITIVITY] = s.music.sensitivity
+            it[MUSIC_SMOOTHING] = s.music.smoothing
+            it[MUSIC_PALETTE] = s.music.palette.name
             it[FAVORITES_JSON] = FavoritesCodec.encodeJson(s.favorites)
             it.remove(FAVORITES) // format v1, remplacé par le JSON
         }
@@ -69,6 +81,9 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         private val BRI = floatPreferencesKey("bri")
         private val SPEED = intPreferencesKey("speed")
         private val SUN_MINUTES = intPreferencesKey("sun_minutes")
+        private val MUSIC_SENSITIVITY = floatPreferencesKey("music_sensitivity")
+        private val MUSIC_SMOOTHING = floatPreferencesKey("music_smoothing")
+        private val MUSIC_PALETTE = stringPreferencesKey("music_palette")
         private val FAVORITES = stringPreferencesKey("favs")
         private val FAVORITES_JSON = stringPreferencesKey("favorites_json")
         private val LEGACY_LAST = stringPreferencesKey("last")

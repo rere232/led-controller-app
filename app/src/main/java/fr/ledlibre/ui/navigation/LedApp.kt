@@ -50,6 +50,7 @@ import fr.ledlibre.ui.devices.DevicesScreen
 import fr.ledlibre.ui.diagnostic.DiagnosticScreen
 import fr.ledlibre.ui.effects.EffectEditorScreen
 import fr.ledlibre.ui.effects.EffectsScreen
+import fr.ledlibre.ui.effects.MusicTab
 import fr.ledlibre.ui.home.HomeScreen
 import fr.ledlibre.ui.screens.PlaceholderPage
 import fr.ledlibre.ui.screens.PlanningScreen
@@ -165,6 +166,7 @@ private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modif
                     vm, devices, settings,
                     onCreateEffect = { nav.navigate(EffectEditor(0)) },
                     onEditEffect = { nav.navigate(EffectEditor(it)) },
+                    music = { MusicTab(vm) },
                 )
             }
             composable<EffectEditor> { EffectEditorScreen(it.toRoute<EffectEditor>().id, vm, back) }

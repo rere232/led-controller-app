@@ -21,6 +21,7 @@ import fr.ledlibre.LedLibreApp
 import fr.ledlibre.MainActivity
 import fr.ledlibre.R
 import fr.ledlibre.protocol.ColorInput
+import fr.ledlibre.music.MusicSource
 import fr.ledlibre.ui.components.labelRes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +49,7 @@ class LedService : Service() {
         super.onCreate()
         createChannel(this)
         // startForeground doit suivre startForegroundService de près : notification immédiate.
+        usesMic = controller.state.value.music == MusicSource.MIC
         ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), foregroundType())
         acquireWakeLock()
 
@@ -58,6 +60,14 @@ class LedService : Service() {
                     if (!active) {
                         stopSelf()
                     } else {
+                        val mic = controller.state.value.music == MusicSource.MIC
+                        if (mic != usesMic) {
+                            // Le micro écran éteint exige le type « microphone » (Android 11+).
+                            usesMic = mic
+                            runCatching {
+                                ServiceCompat.startForeground(this@LedService, NOTIFICATION_ID, buildNotification(), foregroundType())
+                            }
+                        }
                         notificationManager().notify(NOTIFICATION_ID, buildNotification())
                     }
                 }
@@ -95,8 +105,14 @@ class LedService : Service() {
         lock.acquire(WAKE_LOCK_TIMEOUT_MS)
     }
 
-    private fun foregroundType(): Int =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
+    private var usesMic = false
+
+    private fun foregroundType(): Int {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return 0
+        var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        if (usesMic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        return type
+    }
 
     private fun notificationManager() = getSystemService(NotificationManager::class.java)
 
@@ -104,7 +120,8 @@ class LedService : Service() {
         val s = controller.state.value
         val rgb = s.rgb()
         val argb = (0xFF shl 24) or (rgb.r shl 16) or (rgb.g shl 8) or rgb.b
-        val effectName = s.customEffect?.name
+        val effectName = s.music?.let { getString(R.string.effects_tab_music) }
+            ?: s.customEffect?.name
             ?: s.appEffect?.let { getString(it.labelRes) }
         val title = effectName?.let { getString(R.string.notif_effect_running, it) } ?: getString(R.string.notif_connected)
 

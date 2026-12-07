@@ -312,4 +312,22 @@
         <item quantity="many">%d étapes</item>
         <item quantity="other">%d étapes</item>
     </plurals>
+
+    <!-- Mode musique -->
+    <string name="music_source">Source du son</string>
+    <string name="music_source_mic">Micro du téléphone</string>
+    <string name="music_source_output">Son joué par le téléphone (si compatible)</string>
+    <string name="music_builtin_mic_unknown">Le micro intégré au contrôleur n\'est pas encore utilisable : sa commande Bluetooth est inconnue.</string>
+    <string name="music_start">Démarrer</string>
+    <string name="music_stop">Arrêter</string>
+    <string name="music_permission_denied">Sans la permission du micro, le mode musique n\'entend rien.</string>
+    <string name="music_failed">Impossible d\'ouvrir la source du son (micro déjà utilisé, ou non pris en charge par ce téléphone).</string>
+    <string name="music_settings">Réglages</string>
+    <string name="music_sensitivity">Sensibilité : %1$d %%</string>
+    <string name="music_smoothing">Lissage : %1$d %%</string>
+    <string name="music_palette">Couleurs</string>
+    <string name="music_palette_rainbow">Arc-en-ciel</string>
+    <string name="music_palette_warm">Chaudes</string>
+    <string name="music_palette_cool">Froides</string>
+    <string name="music_privacy">Le son est analysé sur le téléphone, trame par trame, et n\'est jamais enregistré ni conservé. L\'indicateur de micro d\'Android reste visible pendant l\'écoute.</string>
 </resources>

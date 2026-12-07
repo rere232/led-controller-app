@@ -311,6 +311,39 @@ class LedControllerTest {
         assertNull(link.connectedTo)
     }
 
+    @Test fun music_mode_turns_bass_into_brightness() = runBlocking {
+        ready()
+        val n = fr.ledlibre.music.MusicAnalyzer.FRAME_SIZE
+        val audio = object : fr.ledlibre.music.AudioFrames {
+            override val sampleRate = 44_100
+            override fun frames() = kotlinx.coroutines.flow.flow {
+                repeat(20) {
+                    emit(FloatArray(n) { i -> (0.8 * kotlin.math.sin(2 * Math.PI * 80 * (i + it * n) / 44_100)).toFloat() })
+                }
+                kotlinx.coroutines.awaitCancellation()
+            }
+        }
+        controller.startMusic(fr.ledlibre.music.MusicSource.MIC, audio)
+        delay(300)
+        assertEquals(fr.ledlibre.music.MusicSource.MIC, controller.state.value.music)
+        assertTrue(controller.backgroundActive.value)
+        assertTrue(controller.musicLevel.value > 0.5f)
+        controller.stopAnyEffect()
+        assertNull(controller.state.value.music)
+    }
+
+    @Test fun music_source_failure_is_reported() = runBlocking {
+        ready()
+        val broken = object : fr.ledlibre.music.AudioFrames {
+            override val sampleRate = 44_100
+            override fun frames() = kotlinx.coroutines.flow.flow<FloatArray> { error("micro pris") }
+        }
+        controller.startMusic(fr.ledlibre.music.MusicSource.MIC, broken)
+        delay(200)
+        assertTrue(controller.musicFailed.value)
+        assertNull(controller.state.value.music)
+    }
+
     @Test fun favorites_add_and_remove() {
         ready()
         val before = controller.state.value.favorites.size

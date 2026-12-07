@@ -59,6 +59,12 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     fun blink() = controller.blink()
     fun startCustomEffect(id: Long, effect: fr.ledlibre.effects.StepEffect) = controller.startCustomEffect(id, effect)
     fun setSunMinutes(m: Int) = controller.setSunMinutes(m)
+
+    val musicLevel = controller.musicLevel
+    val musicFailed = controller.musicFailed
+    private val container = (app as LedLibreApp).container
+    fun startMusic(source: fr.ledlibre.music.MusicSource) = controller.startMusic(source, container.audio(source))
+    fun setMusicSettings(m: fr.ledlibre.music.MusicSettings) = controller.setMusicSettings(m)
     fun updateSpeed(v: Int) = controller.setSpeed(v)
     fun startAppEffect(e: AppEffect) = controller.startAppEffect(e)
     fun stopAppEffect() = controller.stopAppEffect()
