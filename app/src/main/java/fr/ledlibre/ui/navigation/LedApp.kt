@@ -44,6 +44,7 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import fr.ledlibre.R
 import fr.ledlibre.ui.LedViewModel
+import fr.ledlibre.ui.color.AdvancedColorScreen
 import fr.ledlibre.ui.devices.DeviceDetailScreen
 import fr.ledlibre.ui.devices.DevicesScreen
 import fr.ledlibre.ui.diagnostic.DiagnosticScreen
@@ -147,7 +148,7 @@ private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modif
     ) {
         navigation<HomeGraph>(startDestination = Home) {
             composable<Home> { HomeScreen(vm, devices, settings, onAdvancedColor = { nav.navigate(ColorAdvanced) }) }
-            composable<ColorAdvanced> { PlaceholderPage(stringResource(R.string.title_advanced_color), back) }
+            composable<ColorAdvanced> { AdvancedColorScreen(vm, back) }
         }
         navigation<EffectsGraph>(startDestination = Effects) {
             composable<Effects>(deepLinks = listOf(navDeepLink<Effects>(basePath = DeepLinks.EFFECTS))) {

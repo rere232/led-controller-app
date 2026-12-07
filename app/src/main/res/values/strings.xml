@@ -186,4 +186,31 @@
         <item quantity="one">%d scene</item>
         <item quantity="other">%d scenes</item>
     </plurals>
+
+    <!-- Couleur avancée -->
+    <string name="color_tab_wheel">Wheel</string>
+    <string name="color_tab_rgb">RGB</string>
+    <string name="color_tab_hex">Hex</string>
+    <string name="color_tab_white">White</string>
+    <string name="color_wheel">Color wheel: hue around, saturation from the center</string>
+    <string name="color_red">Red</string>
+    <string name="color_green">Green</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_channel_value">%1$s: %2$d</string>
+    <string name="color_hex_label">Color code (#RRGGBB)</string>
+    <string name="color_hex_invalid">Expected format: #FF8000</string>
+    <string name="color_apply">Apply</string>
+    <string name="color_kelvin_value">White temperature: %1$d K</string>
+    <string name="color_kelvin_warm">Warm</string>
+    <string name="color_kelvin_cold">Cold</string>
+    <string name="favorites_title">Favorites</string>
+    <string name="favorites_reorder_hint">Long press the handle, then drag to reorder.</string>
+    <string name="favorite_unnamed">Favorite %1$d</string>
+    <string name="favorite_drag_handle">Move</string>
+    <string name="favorite_rename">Rename</string>
+    <string name="favorite_delete">Delete</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="label_name_optional">Name (optional)</string>
+    <string name="action_ok">OK</string>
 </resources>

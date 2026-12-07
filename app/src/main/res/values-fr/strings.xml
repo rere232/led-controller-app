@@ -180,4 +180,31 @@
         <item quantity="many">%d scènes</item>
         <item quantity="other">%d scènes</item>
     </plurals>
+
+    <!-- Couleur avancée -->
+    <string name="color_tab_wheel">Roue</string>
+    <string name="color_tab_rgb">RVB</string>
+    <string name="color_tab_hex">Hex</string>
+    <string name="color_tab_white">Blanc</string>
+    <string name="color_wheel">Roue chromatique : teinte autour, saturation depuis le centre</string>
+    <string name="color_red">Rouge</string>
+    <string name="color_green">Vert</string>
+    <string name="color_blue">Bleu</string>
+    <string name="color_channel_value">%1$s : %2$d</string>
+    <string name="color_hex_label">Code couleur (#RRGGBB)</string>
+    <string name="color_hex_invalid">Format attendu : #FF8000</string>
+    <string name="color_apply">Appliquer</string>
+    <string name="color_kelvin_value">Température du blanc : %1$d K</string>
+    <string name="color_kelvin_warm">Chaud</string>
+    <string name="color_kelvin_cold">Froid</string>
+    <string name="favorites_title">Favoris</string>
+    <string name="favorites_reorder_hint">Appui long sur la poignée, puis glisser pour réordonner.</string>
+    <string name="favorite_unnamed">Favori %1$d</string>
+    <string name="favorite_drag_handle">Déplacer</string>
+    <string name="favorite_rename">Renommer</string>
+    <string name="favorite_delete">Supprimer</string>
+    <string name="action_move_up">Monter</string>
+    <string name="action_move_down">Descendre</string>
+    <string name="label_name_optional">Nom (facultatif)</string>
+    <string name="action_ok">OK</string>
 </resources>

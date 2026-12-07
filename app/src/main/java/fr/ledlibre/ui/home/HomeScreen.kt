@@ -42,6 +42,8 @@ import fr.ledlibre.ui.components.labelRes
 import fr.ledlibre.ui.components.messageText
 import fr.ledlibre.ui.theme.LedTheme
 
+private const val HOME_FAVORITES = 8
+
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(vm: LedViewModel, onDevices: () -> Unit, onSettings: () -> Unit, onAdvancedColor: () -> Unit) {
@@ -111,7 +113,8 @@ fun HomeScreen(vm: LedViewModel, onDevices: () -> Unit, onSettings: () -> Unit, 
                 horizontalArrangement = Arrangement.spacedBy(spacing.item),
                 verticalArrangement = Arrangement.spacedBy(spacing.item),
             ) {
-                s.favorites.forEachIndexed { i, f ->
+                // 8 favoris sur l'accueil ; la liste complète se gère dans Couleur avancée.
+                s.favorites.take(HOME_FAVORITES).forEachIndexed { i, f ->
                     ColorDot(
                         Color.hsv(f.hue * 360f, f.sat, 1f),
                         size = 48,

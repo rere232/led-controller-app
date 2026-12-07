@@ -1,5 +1,6 @@
 package fr.ledlibre.ui.settings
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,7 +27,7 @@ import fr.ledlibre.data.PaletteChoice
 import fr.ledlibre.data.ThemeMode
 import fr.ledlibre.data.UiDensity
 import fr.ledlibre.ui.components.ColorDot
-import fr.ledlibre.ui.components.GradientSlider
+import fr.ledlibre.ui.components.ColorWheel
 import fr.ledlibre.ui.components.Label
 import fr.ledlibre.ui.components.Section
 import fr.ledlibre.ui.components.SubPage
@@ -107,37 +108,25 @@ fun AppearanceScreen(onBack: () -> Unit, vm: AppearanceViewModel = viewModel()) 
     }
 }
 
-/**
- * Accent perso : mêmes curseurs teinte/saturation que l'écran principal.
- * La roue chromatique du lot 2 les remplacera.
- */
+/** Accent perso : la même roue chromatique que l'écran Couleur avancée. */
 @Composable
 private fun CustomAccentPicker(argb: Int, onChange: (Int) -> Unit) {
     val hsv = remember(argb) { FloatArray(3).also { android.graphics.Color.colorToHSV(argb, it) } }
-    val hue = hsv[0] / 360f
-    val sat = hsv[1]
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(LedTheme.spacing.item), verticalAlignment = Alignment.CenterVertically) {
             ColorDot(Color(argb), size = 36)
             Text(stringResource(R.string.palette_custom), Modifier.padding(start = LedTheme.spacing.item))
         }
     }
-    val hueLabel = stringResource(R.string.label_hue)
-    Label(hueLabel)
-    GradientSlider(
-        value = hue,
-        onChange = { h -> onChange(Color.hsv(h * 359.99f, sat, 1f).toArgb()) },
-        colors = (0..6).map { Color.hsv(it * 60f, 1f, 1f) },
-        label = hueLabel,
-    )
-    val satLabel = stringResource(R.string.label_saturation)
-    Label(satLabel)
-    GradientSlider(
-        value = sat,
-        onChange = { v -> onChange(Color.hsv(hue * 359.99f, v, 1f).toArgb()) },
-        colors = listOf(Color.White, Color.hsv(hue * 360f, 1f, 1f)),
-        label = satLabel,
-    )
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        ColorWheel(
+            hue = hsv[0] / 360f,
+            sat = hsv[1],
+            onChange = { h, sat -> onChange(Color.hsv(h * 359.99f, sat, 1f).toArgb()) },
+            label = stringResource(R.string.color_wheel),
+            stateLabel = "#%06X".format(argb and 0xFFFFFF),
+        )
+    }
 }
 
 @Composable

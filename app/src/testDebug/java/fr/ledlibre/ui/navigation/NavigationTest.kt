@@ -68,7 +68,11 @@ class NavigationTest {
         // Accueil et Couleur avancée
         assertShown(R.string.section_power)
         clickText(R.string.title_advanced_color)
-        assertShown(R.string.coming_soon)
+        assertShown(R.string.color_tab_wheel)
+        clickText(R.string.color_tab_rgb)
+        clickText(R.string.color_tab_hex)
+        clickText(R.string.color_tab_white)
+        assertShown(R.string.color_kelvin_warm)
         back()
         assertShown(R.string.section_power)
 
