@@ -1,6 +1,8 @@
 package fr.ledlibre.service
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import fr.ledlibre.ble.ConnectionPhase
+import fr.ledlibre.ble.ConnectionState
 import fr.ledlibre.ble.FoundDevice
 import fr.ledlibre.ble.GattServiceInfo
 import fr.ledlibre.ble.SentFrame
@@ -44,28 +46,44 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-/** Faux lien BLE : enregistre les trames au lieu de les envoyer. */
+/** Faux lien BLE : enregistre les trames au lieu de les envoyer ; les connexions réussissent aussitôt. */
 class FakeLink : LedLink {
     override val status = MutableStateFlow(LinkStatus.IDLE)
     override val devices = MutableStateFlow<List<FoundDevice>>(emptyList())
     override val message = MutableStateFlow<LinkMessage?>(null)
+    override val connections = MutableStateFlow<Map<String, ConnectionState>>(emptyMap())
     override val sentLog = MutableStateFlow<List<SentFrame>>(emptyList())
     override val services = MutableStateFlow<List<GattServiceInfo>>(emptyList())
     override val rssi = MutableStateFlow<Int?>(null)
+    private val sent = mutableListOf<Triple<String?, String, ByteArray>>()
     var rssiReads = 0
-    private val sent = mutableListOf<Pair<String, ByteArray>>()
-    var connectedTo: String? = null
+
+    /** Dernier ruban connecté (null si aucun). */
+    val connectedTo: String? get() = connections.value.keys.lastOrNull()
 
     override fun startScan() { status.value = LinkStatus.SCANNING }
     override fun stopScan() { status.value = LinkStatus.IDLE }
-    override fun connect(address: String) { connectedTo = address; status.value = LinkStatus.CONNECTED }
-    override fun disconnect() { connectedTo = null; status.value = LinkStatus.IDLE }
+    override fun connect(address: String) {
+        connections.value = connections.value + (address to ConnectionState(ConnectionPhase.CONNECTED))
+        status.value = LinkStatus.CONNECTED
+    }
+    override fun disconnect(address: String) {
+        connections.value = connections.value - address
+        if (connections.value.isEmpty()) status.value = LinkStatus.IDLE
+    }
+    override fun disconnect() {
+        connections.value = emptyMap()
+        status.value = LinkStatus.IDLE
+    }
 
-    @Synchronized override fun send(key: String, data: ByteArray) { sent += key to data }
+    @Synchronized override fun send(key: String, data: ByteArray) { sent += Triple(null, key, data) }
+    @Synchronized override fun send(address: String, key: String, data: ByteArray) { sent += Triple(address, key, data) }
     override fun readRssi() { rssiReads++ }
     override fun clearLog() { sentLog.value = emptyList() }
-    @Synchronized fun last(key: String) = sent.last { it.first == key }.second
-    @Synchronized fun count(key: String) = sent.count { it.first == key }
+
+    @Synchronized fun last(key: String) = sent.last { it.second == key }.third
+    @Synchronized fun last(address: String, key: String) = sent.last { it.first == address && it.second == key }.third
+    @Synchronized fun count(key: String) = sent.count { it.second == key }
 }
 
 class FakeDeviceDao : DeviceDao {

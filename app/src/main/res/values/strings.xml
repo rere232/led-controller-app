@@ -335,4 +335,8 @@
     <string name="music_palette_warm">Warm</string>
     <string name="music_palette_cool">Cool</string>
     <string name="music_privacy">The sound is analyzed on the phone, frame by frame, and never recorded or stored. Android\'s microphone indicator stays visible while it listens.</string>
+    <plurals name="msg_too_many_connections">
+        <item quantity="one">Could not connect: %d strip is already connected. Your phone may not handle more simultaneous connections.</item>
+        <item quantity="other">Could not connect: %d strips are already connected. Your phone may not handle more simultaneous connections.</item>
+    </plurals>
 </resources>

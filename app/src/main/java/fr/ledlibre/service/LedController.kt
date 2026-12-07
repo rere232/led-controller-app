@@ -1,6 +1,15 @@
 package fr.ledlibre.service
 
+import fr.ledlibre.ble.ConnectionPhase
+import fr.ledlibre.ble.ConnectionState
 import fr.ledlibre.ble.FoundDevice
+import fr.ledlibre.data.AutomationRepository
+import fr.ledlibre.data.GroupRepository
+import fr.ledlibre.schedule.TargetRef
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import fr.ledlibre.ble.GattServiceInfo
 import fr.ledlibre.ble.LedLink
 import fr.ledlibre.ble.LinkMessage
@@ -73,6 +82,10 @@ data class LedState(
     /** Mode musique en cours (null sinon). */
     val music: MusicSource? = null,
     val musicSettings: MusicSettings = MusicSettings(),
+    /** Qui reçoit les commandes : ruban courant, ruban précis ou groupe. */
+    val target: TargetRef = TargetRef.Current,
+    /** Minuteur de sommeil : heure de fin (horloge murale), null s'il ne tourne pas. */
+    val sleepEndsAt: Long? = null,
 ) {
     fun toSettings() = LedSettings(hue, sat, bri, speed, favorites, sunMinutes, musicSettings)
 
@@ -108,6 +121,9 @@ class LedController(
     private val scenes: SceneRepository,
     private val scope: CoroutineScope,
     private val engine: AppEffectEngine = AppEffectEngine(),
+    private val groups: GroupRepository? = null,
+    private val automation: AutomationRepository? = null,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val _state = MutableStateFlow(LedState())
     val state: StateFlow<LedState> = _state.asStateFlow()
@@ -119,6 +135,18 @@ class LedController(
     val services: StateFlow<List<GattServiceInfo>> get() = link.services
     val rssi: StateFlow<Int?> get() = link.rssi
 
+    /** État de chaque connexion, par adresse (statut par ruban). */
+    val connections: StateFlow<Map<String, ConnectionState>> get() = link.connections
+
+    /** Membres de chaque groupe, tenus à jour depuis la base. */
+    private val groupMembers = MutableStateFlow<Map<Long, Set<String>>>(emptyMap())
+
+    /** Calibration de chaque ruban mémorisé. */
+    private val calibrations = MutableStateFlow<Map<String, Calibration>>(emptyMap())
+
+    /** Commandes en cours hors de l'écran (horaire, tuile, intent) : le service doit rester actif. */
+    private val busy = MutableStateFlow(0)
+
     private val _address = MutableStateFlow<String?>(null)
 
     /** Adresse du ruban visé (dernier connecté ou en cours de connexion). */
@@ -127,9 +155,10 @@ class LedController(
     private var effectJob: Job? = null
 
     /** Vrai tant qu'un travail doit continuer écran éteint (effet maison, plus tard musique et groupes). */
-    val backgroundActive: StateFlow<Boolean> = _state.map { it.effectRunning }
-        .distinctUntilChanged()
-        .stateIn(scope, SharingStarted.Eagerly, false)
+    val backgroundActive: StateFlow<Boolean> =
+        combine(_state, busy) { s, b -> s.effectRunning || s.sleepEndsAt != null || b > 0 }
+            .distinctUntilChanged()
+            .stateIn(scope, SharingStarted.Eagerly, false)
 
     private val loaded = CompletableDeferred<Unit>()
 
@@ -165,7 +194,120 @@ class LedController(
         }
     }
 
+    init {
+        groups?.let { repo ->
+            scope.launch { repo.groups.collect { list -> groupMembers.value = list.associate { it.id to it.members } } }
+        }
+        scope.launch {
+            devices.all.collect { list -> calibrations.value = list.associate { it.address to it.calibration() } }
+        }
+    }
+
     suspend fun awaitLoaded() = loaded.await()
+
+    // ---------- Cible ----------
+
+    /** Adresses visées par les commandes. */
+    fun targetAddresses(t: TargetRef = _state.value.target): List<String> = when (t) {
+        TargetRef.Current -> listOfNotNull(_address.value)
+        is TargetRef.Device -> listOf(t.address)
+        is TargetRef.Group -> groupMembers.value[t.id].orEmpty().toList()
+    }
+
+    /** Change de cible : connecte ses rubans, libère les autres (les connexions BLE sont limitées). */
+    fun setTarget(t: TargetRef, persist: Boolean = true) {
+        if (t is TargetRef.Device) _address.value = t.address
+        _state.update { it.copy(target = t) }
+        syncConnections()
+        if (persist) automation?.let { a -> scope.launch { a.update { it.copy(currentTarget = t) } } }
+    }
+
+    private fun syncConnections() {
+        val wanted = targetAddresses().toSet()
+        wanted.forEach(link::connect)
+        (link.connections.value.keys - wanted).forEach(link::disconnect)
+    }
+
+    /** Envoie une trame à chaque ruban de la cible (en parallèle : une file par ruban). */
+    private fun broadcast(key: String, frame: ByteArray) {
+        val addresses = targetAddresses()
+        if (addresses.isEmpty()) link.send(key, frame) else addresses.forEach { link.send(it, key, frame) }
+    }
+
+    // ---------- Commandes hors de l'écran ----------
+
+    /**
+     * Pour les horaires, la tuile, les widgets et les intents : se connecte à [target] (si besoin
+     * en reprenant le dernier ruban), attend la connexion ([timeoutMs] au plus), exécute [block],
+     * laisse le temps aux trames de partir. Le service reste actif pendant ce temps.
+     */
+    suspend fun runInBackground(target: TargetRef? = null, timeoutMs: Long = 20_000, block: suspend () -> Unit) {
+        busy.update { it + 1 }
+        try {
+            awaitLoaded()
+            if (_address.value == null) _address.value = devices.lastAddress()
+            if (target != null && target != _state.value.target) setTarget(target, persist = false) else syncConnections()
+            withTimeoutOrNull(timeoutMs) {
+                link.connections.first { m -> targetAddresses().any { m[it]?.phase == ConnectionPhase.CONNECTED } }
+            }
+            block()
+            delay(FLUSH_MS)
+        } finally {
+            busy.update { it - 1 }
+        }
+    }
+
+    /** Met le contrôleur à l'heure locale (trame d'horloge, à valider sur le vrai ruban). */
+    fun syncClock(nowMillis: Long = clock()) {
+        val offset = java.util.TimeZone.getDefault().getOffset(nowMillis) / 1000
+        broadcast(KEY_CLOCK, BjProtocol.setClock(nowMillis / 1000 + offset))
+    }
+
+    /** Envoie une programmation exécutée par le contrôleur lui-même (ON/OFF à heure fixe). */
+    fun sendControllerSchedule(on: Boolean, weekMask: Int, hour: Int, minute: Int, enabled: Boolean = true) {
+        syncClock()
+        // Action : 0x01 relevé dans les logs pour un allumage ; 0x00 supposé pour l'extinction.
+        broadcast(KEY_SCHEDULE, BjProtocol.schedule(if (on) 1 else 0, BjProtocol.scheduleDays(weekMask, enabled), hour, minute))
+    }
+
+    // ---------- Minuteur de sommeil ----------
+
+    private var sleepJob: Job? = null
+    private var sleepStartBri = 1f
+
+    fun startSleepTimer(minutes: Int) = startSleepTimerMs(minutes.coerceIn(SLEEP_MIN, SLEEP_MAX) * 60_000L)
+
+    /** Extinction progressive : la luminosité descend jusqu'à 0, puis OFF ; la luminosité choisie est rétablie. */
+    fun startSleepTimerMs(durationMs: Long) {
+        cancelSleepTimer()
+        sleepStartBri = _state.value.bri
+        _state.update { it.copy(sleepEndsAt = clock() + durationMs) }
+        sleepJob = scope.launch {
+            val steps = (durationMs / SLEEP_STEP_MS).coerceAtLeast(1)
+            val stepMs = durationMs / steps
+            for (i in 1..steps) {
+                delay(stepMs)
+                val b = sleepStartBri * (1f - i.toFloat() / steps)
+                _state.update { it.copy(bri = b) }
+                val s = _state.value
+                // Couleur fixe : on l'envoie ; effet maison : la luminosité est lue en direct.
+                // Effet du contrôleur : pas de commande de luminosité, il s'éteindra à la fin.
+                if (!s.effectRunning && s.hwEffect == null && s.power != false) sendRgb(s.rgb())
+            }
+            power(false)
+            _state.update { it.copy(bri = sleepStartBri, sleepEndsAt = null) }
+            sleepJob = null
+        }
+    }
+
+    fun cancelSleepTimer() {
+        val job = sleepJob ?: return
+        job.cancel()
+        sleepJob = null
+        _state.update { it.copy(bri = sleepStartBri, sleepEndsAt = null) }
+        val s = _state.value
+        if (!s.effectRunning && s.hwEffect == null && s.power != false) sendRgb(s.rgb())
+    }
 
     // ---------- Connexion ----------
 
@@ -174,19 +316,25 @@ class LedController(
 
     fun autoConnect() {
         scope.launch {
-            val last = devices.lastAddress()
-            if (last != null && link.status.value == LinkStatus.IDLE) {
-                _address.value = last
-                link.connect(last)
-            }
+            awaitLoaded()
+            if (link.status.value != LinkStatus.IDLE) return@launch
+            _address.value = _address.value ?: devices.lastAddress()
+            val saved = automation?.load()?.currentTarget ?: TargetRef.Current
+            setTarget(saved, persist = false)
         }
     }
 
+    /** Connexion à un ruban depuis la liste : il devient la cible (les autres rubans sont libérés). */
     fun connect(address: String) {
         val name = link.devices.value.firstOrNull { it.address == address }?.name
         scope.launch { devices.remember(address, name) }
         _address.value = address
-        link.connect(address)
+        setTarget(TargetRef.Current)
+    }
+
+    /** Un ruban de la cible vient de se connecter : on le note comme vu. */
+    fun rememberConnected(address: String) {
+        scope.launch { devices.remember(address, link.devices.value.firstOrNull { it.address == address }?.name) }
     }
 
     fun disconnect() {
@@ -207,7 +355,7 @@ class LedController(
     fun power(on: Boolean) {
         stopAppEffect()
         _state.update { it.copy(power = on) }
-        link.send(KEY_POWER, BjProtocol.power(on))
+        broadcast(KEY_POWER, BjProtocol.power(on))
     }
 
     fun setHue(v: Float) {
@@ -272,13 +420,13 @@ class LedController(
     fun setHardwareEffect(family: EffectFamily, id: Int) {
         stopAppEffect()
         _state.update { it.copy(hwEffect = HwEffect(family, id)) }
-        link.send(KEY_EFFECT, BjProtocol.effect(family, id, BjProtocol.speedByteFor(_state.value.speed)))
+        broadcast(KEY_EFFECT, BjProtocol.effect(family, id, BjProtocol.speedByteFor(_state.value.speed)))
     }
 
     fun setSpeed(v: Int) {
         if (v == _state.value.speed) return
         _state.update { it.copy(speed = v) }
-        _state.value.hwEffect?.let { link.send(KEY_EFFECT, BjProtocol.effect(it.family, it.id, BjProtocol.speedByteFor(v))) }
+        _state.value.hwEffect?.let { broadcast(KEY_EFFECT, BjProtocol.effect(it.family, it.id, BjProtocol.speedByteFor(v))) }
     }
 
     fun startAppEffect(e: AppEffect) {
@@ -406,7 +554,7 @@ class LedController(
             return
         }
         _state.update { it.copy(power = true, bri = s.bri, speed = s.speed, hwEffect = null) }
-        link.send(KEY_POWER, BjProtocol.power(true))
+        broadcast(KEY_POWER, BjProtocol.power(true))
         when (val look = s.look) {
             is Look.Color -> {
                 _state.update { it.copy(hue = look.hue, sat = look.sat) }
@@ -431,6 +579,20 @@ class LedController(
 
     // ---------- Calibration ----------
 
+    /** Calibration d'un ruban précis (écran de détail). */
+    fun calibrationOf(address: String): Calibration = calibrations.value[address] ?: Calibration()
+
+    fun setCalibration(address: String, c: Calibration) {
+        calibrations.update { it + (address to c) }
+        if (address == _address.value) _state.update { it.copy(calibration = c) }
+        scope.launch { devices.setCalibration(address, c) }
+        val s = _state.value
+        if (address in targetAddresses() && !s.effectRunning && s.hwEffect == null && s.power != false) {
+            val out = c.apply(s.rgb())
+            link.send(address, KEY_COLOR, BjProtocol.color(out.r, out.g, out.b))
+        }
+    }
+
     /** Enregistre la calibration du ruban courant ; elle s'applique aussitôt. */
     fun setCalibration(c: Calibration) {
         val address = _address.value
@@ -446,15 +608,15 @@ class LedController(
         stopAppEffect()
         scope.launch {
             repeat(3) {
-                link.send(KEY_COLOR, BjProtocol.color(255, 255, 255))
+                broadcast(KEY_COLOR, BjProtocol.color(255, 255, 255))
                 kotlinx.coroutines.delay(BLINK_MS)
-                link.send(KEY_COLOR, BjProtocol.color(0, 0, 0))
+                broadcast(KEY_COLOR, BjProtocol.color(0, 0, 0))
                 kotlinx.coroutines.delay(BLINK_MS)
             }
             val s = _state.value
             when (val hw = s.hwEffect) {
                 null -> sendRgb(s.rgb())
-                else -> link.send(KEY_EFFECT, BjProtocol.effect(hw.family, hw.id, BjProtocol.speedByteFor(s.speed)))
+                else -> broadcast(KEY_EFFECT, BjProtocol.effect(hw.family, hw.id, BjProtocol.speedByteFor(s.speed)))
             }
         }
     }
@@ -476,10 +638,19 @@ class LedController(
         sendRgb(_state.value.rgb())
     }
 
-    /** Toute couleur passe par la calibration du ruban (facteurs, gamma, ordre des canaux). */
+    /** Toute couleur passe par la calibration de chaque ruban (facteurs, gamma, ordre des canaux). */
     private fun sendRgb(c: Rgb) {
-        val out = _state.value.calibration.apply(c)
-        link.send(KEY_COLOR, BjProtocol.color(out.r, out.g, out.b))
+        val addresses = targetAddresses()
+        if (addresses.isEmpty()) {
+            val out = _state.value.calibration.apply(c)
+            link.send(KEY_COLOR, BjProtocol.color(out.r, out.g, out.b))
+            return
+        }
+        for (a in addresses) {
+            val cal = if (a == _address.value) _state.value.calibration else calibrations.value[a] ?: Calibration()
+            val out = cal.apply(c)
+            link.send(a, KEY_COLOR, BjProtocol.color(out.r, out.g, out.b))
+        }
     }
 
     companion object {
@@ -487,6 +658,12 @@ class LedController(
         const val KEY_COLOR = "color"
         const val KEY_EFFECT = "effect"
         const val KEY_RAW = "raw"
+        const val KEY_CLOCK = "clock"
+        const val KEY_SCHEDULE = "schedule"
+        const val SLEEP_MIN = 5
+        const val SLEEP_MAX = 60
+        private const val SLEEP_STEP_MS = 2_000L
+        private const val FLUSH_MS = 1_500L
         private const val SAVE_DEBOUNCE_MS = 300L
         private const val BLINK_MS = 250L
     }

@@ -330,4 +330,9 @@
     <string name="music_palette_warm">Chaudes</string>
     <string name="music_palette_cool">Froides</string>
     <string name="music_privacy">Le son est analysé sur le téléphone, trame par trame, et n\'est jamais enregistré ni conservé. L\'indicateur de micro d\'Android reste visible pendant l\'écoute.</string>
+    <plurals name="msg_too_many_connections">
+        <item quantity="one">Connexion impossible : %d ruban est déjà connecté. Le téléphone n\'accepte peut-être pas plus de connexions simultanées.</item>
+        <item quantity="many">Connexion impossible : %d rubans sont déjà connectés. Le téléphone n\'accepte peut-être pas plus de connexions simultanées.</item>
+        <item quantity="other">Connexion impossible : %d rubans sont déjà connectés. Le téléphone n\'accepte peut-être pas plus de connexions simultanées.</item>
+    </plurals>
 </resources>

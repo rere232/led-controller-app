@@ -3,21 +3,34 @@ package fr.ledlibre.ble
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Lien vers un contrôleur BJ_LED. Implémenté par [LedBle] ; une fausse implémentation
+ * Liens vers un ou plusieurs contrôleurs BJ_LED. Implémenté par [LedBle] ; une fausse implémentation
  * permet de tester le reste de l'app sans matériel.
  */
 interface LedLink {
+    /** État global : SCANNING pendant un scan, CONNECTED si au moins un ruban l'est, etc. */
     val status: StateFlow<LinkStatus>
     val devices: StateFlow<List<FoundDevice>>
     val message: StateFlow<LinkMessage?>
 
+    /** État de chaque connexion voulue, par adresse. */
+    val connections: StateFlow<Map<String, ConnectionState>>
+
     fun startScan()
     fun stopScan()
+
+    /** Ajoute une connexion (les autres restent ouvertes) ; reconnexion automatique tant qu'elle est voulue. */
     fun connect(address: String)
+
+    fun disconnect(address: String)
+
+    /** Ferme toutes les connexions. */
     fun disconnect()
 
-    /** Met une trame en file. Une nouvelle trame avec la même clé remplace l'ancienne. */
+    /** Met une trame en file pour tous les rubans connectés. Même clé = remplace la trame en attente. */
     fun send(key: String, data: ByteArray)
+
+    /** Met une trame en file pour un ruban précis. */
+    fun send(address: String, key: String, data: ByteArray)
 
     // ---------- Diagnostic ----------
 
@@ -37,7 +50,12 @@ interface LedLink {
 }
 
 /** Trame envoyée au contrôleur. [written] = false si Android a refusé l'écriture. */
-data class SentFrame(val timeMillis: Long, val key: String, val hex: String, val written: Boolean)
+data class SentFrame(val timeMillis: Long, val key: String, val hex: String, val written: Boolean, val address: String = "")
+
+enum class ConnectionPhase { CONNECTING, CONNECTED, RECONNECTING }
+
+/** [attempt] : nombre d'échecs consécutifs ; [retryAt] : prochain essai (horloge murale), si en attente. */
+data class ConnectionState(val phase: ConnectionPhase, val attempt: Int = 0, val retryAt: Long? = null)
 
 data class GattServiceInfo(val uuid: String, val characteristics: List<GattCharInfo>)
 
@@ -62,4 +80,7 @@ sealed interface LinkMessage {
     data object Disconnected : LinkMessage
     data class ConnectionLost(val code: Int) : LinkMessage
     data object NotABjLed : LinkMessage
+
+    /** Une connexion échoue alors que [connected] rubans sont déjà connectés : limite du téléphone ? */
+    data class TooManyConnections(val connected: Int) : LinkMessage
 }

@@ -48,7 +48,10 @@ class AppContainer(ctx: Context) {
     /** Portée de l'application : la connexion et les effets survivent aux changements d'écran. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    val controller = LedController(LedBle(app, appScope), settings, devices, scenes, appScope)
+    val controller = LedController(
+        LedBle(app, appScope), settings, devices, scenes, appScope,
+        groups = groups, automation = automation,
+    )
 
     /** Sources audio du mode musique (Android). */
     fun audio(source: MusicSource): AudioFrames = when (source) {
