@@ -8,7 +8,7 @@ LED Libre v2 doit devenir une app de contrôle complète, multilingue et personn
 
 **Existant à conserver**
 
-- `BjProtocol.kt` : trames `69 96 <len> <cmd> <data>`, caractéristique `0000ee01-0000-1000-8000-00805f9b34fb`, nom annoncé `BJ_LED`.
+- `BjProtocol.kt` : trames `69 96 <len> <cmd> <data>`, caractéristique `0000ee01-0000-1000-8000-00805f9b34fb` (service `0000eea0-…`), nom annoncé commençant par `BJ_LED` (ex. `BJ_LED_M`).
 - `LedBle.kt` : file d'écriture conflatée par clé (`power`, `color`, `effect`).
 - `LedViewModel.kt`, `LedScreen.kt`, `MainActivity.kt` : état et UI.
 - Protocole de référence : [8none1/bj\_led](https://github.com/8none1/bj_led).
@@ -25,6 +25,15 @@ LED Libre v2 doit devenir une app de contrôle complète, multilingue et personn
 ## Capacités du contrôleur
 
 Le contrôleur sait faire plus que ce qu'utilise la v1 : une 2ᵉ famille d'effets, une horloge et des programmations qu'il exécute seul. Trames relevées dans les logs HCI de [8none1/bj\_led](https://github.com/8none1/bj_led/tree/main/bt_snoops) ; aucune réponse n'est jamais renvoyée par le contrôleur.
+
+**Identification BLE**
+
+| Élément | Valeur | Remarque |
+| --- | --- | --- |
+| Nom annoncé | commence par `BJ_LED` | Varie selon le modèle : `BJ_LED`, `BJ_LED_M` (relevé avec nRF Connect)… Filtre insensible à la casse. |
+| Service | `0000eea0-0000-1000-8000-00805f9b34fb` | Contient la caractéristique d'écriture ; parfois présent dans l'annonce, ce qui permet de trouver un contrôleur au nom inattendu. |
+| Caractéristique d'écriture | `0000ee01-0000-1000-8000-00805f9b34fb` | Cherchée d'abord dans le service EEA0, puis dans tous les services. |
+| Adresse MAC | variable | Aucun préfixe fiable : `FF:FF:…` sur certains modèles, `BE:68:DA:00:1E:C5` sur un BJ_LED_M. Ne sert pas à filtrer. |
 
 | Fonction | Trame | État | Lot |
 | --- | --- | --- | --- |

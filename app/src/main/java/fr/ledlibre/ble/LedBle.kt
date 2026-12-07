@@ -61,14 +61,21 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
 
     // ---------- Scan ----------
 
+    /** Appareils pertinents vus pendant ce scan ; la liste affichée en est tirée par [ScanSelection]. */
+    private val candidates = ConcurrentHashMap<String, ScanCandidate>()
+
     private val scanCb = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
-            val name = result.scanRecord?.deviceName ?: result.device.name
-            val addr = result.device.address
-            if (name == BjProtocol.DEVICE_NAME || addr.startsWith("FF:FF")) {
-                val list = _devices.value.filter { it.address != addr } + FoundDevice(addr, name, result.rssi)
-                _devices.value = list.sortedByDescending { it.rssi }
-            }
+            val record = result.scanRecord
+            val candidate = ScanCandidate(
+                address = result.device.address,
+                name = record?.deviceName ?: result.device.name,
+                rssi = result.rssi,
+                advertisesBjService = record?.serviceUuids?.any { it.uuid == BjProtocol.SERVICE_UUID } == true,
+            )
+            if (!ScanSelection.isRelevant(candidate)) return
+            candidates[candidate.address] = candidate
+            _devices.value = ScanSelection.select(candidates.values)
         }
 
         override fun onScanFailed(errorCode: Int) {
@@ -87,6 +94,7 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
         val scanner = a.bluetoothLeScanner ?: return
         _message.value = null
         _devices.value = emptyList()
+        candidates.clear()
         scanning = true
         refreshStatus()
         val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
@@ -271,7 +279,11 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
                 _services.value = g.services.map { s ->
                     GattServiceInfo(s.uuid.toString(), s.characteristics.map { GattCharInfo(it.uuid.toString(), it.propertySet()) })
                 }
-                val c = g.services.flatMap { it.characteristics }.firstOrNull { it.uuid == BjProtocol.WRITE_UUID }
+                // EE01 d'abord dans le service EEA0, sinon dans n'importe quel service.
+                val found = BjProtocol.locateWrite(g.services.map { s -> s.uuid to s.characteristics.map { it.uuid } })
+                val c = found?.let { (service, char) ->
+                    g.services.firstOrNull { it.uuid == service }?.getCharacteristic(char)
+                }
                 if (c == null) {
                     // Pas un BJ_LED : inutile d'insister.
                     _message.value = LinkMessage.NotABjLed

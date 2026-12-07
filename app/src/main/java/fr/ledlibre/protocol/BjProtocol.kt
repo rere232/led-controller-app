@@ -11,8 +11,28 @@ import java.util.UUID
  * Pur Kotlin : aucune API Android, testé dans `BjProtocolTest`.
  */
 object BjProtocol {
+    /**
+     * Préfixe du nom annoncé. Les modèles varient : « BJ_LED », « BJ_LED_M »…
+     * L'adresse MAC, elle, n'a pas de préfixe fiable (FF:FF:…, BE:68:…) : on ne s'en sert pas.
+     */
     const val DEVICE_NAME = "BJ_LED"
+
+    /** Service qui contient la caractéristique d'écriture (relevé sur un BJ_LED_M avec nRF Connect). */
+    val SERVICE_UUID: UUID = UUID.fromString("0000eea0-0000-1000-8000-00805f9b34fb")
     val WRITE_UUID: UUID = UUID.fromString("0000ee01-0000-1000-8000-00805f9b34fb")
+
+    /** Le nom annoncé est-il celui d'un contrôleur BJ_LED ? Commence par « BJ_LED », sans tenir compte de la casse. */
+    fun isBjLedName(name: String?): Boolean = name != null && name.startsWith(DEVICE_NAME, ignoreCase = true)
+
+    /**
+     * Où écrire les trames, parmi les services découverts ([services] : UUID du service → UUID de ses
+     * caractéristiques, dans l'ordre de découverte). EE01 est cherchée d'abord dans le service EEA0,
+     * puis dans tous les services. Renvoie (service, caractéristique), ou null si EE01 est absente.
+     */
+    fun locateWrite(services: List<Pair<UUID, List<UUID>>>): Pair<UUID, UUID>? {
+        services.firstOrNull { it.first == SERVICE_UUID && WRITE_UUID in it.second }?.let { return it.first to WRITE_UUID }
+        return services.firstOrNull { WRITE_UUID in it.second }?.let { it.first to WRITE_UUID }
+    }
 
     /** Nombre d'effets de la famille A (ids 0x00 à 0x15). */
     const val EFFECT_COUNT = 22

@@ -44,10 +44,10 @@ Les tests unitaires (`app/src/test`) couvrent les trames, les conversions, les e
 ## Utilisation
 
 1. **Ferme complètement l'app MohuanLED** : le contrôleur n'accepte qu'une seule connexion à la fois.
-2. Appuie sur *Scanner*, puis touche le `BJ_LED` qui apparaît.
+2. Appuie sur *Scanner*, puis touche le contrôleur qui apparaît (nom commençant par `BJ_LED`, par exemple `BJ_LED_M`).
 3. Les fois suivantes, l'app se reconnecte toute seule au dernier contrôleur utilisé.
 
-## Protocole (caractéristique `0000ee01-0000-1000-8000-00805f9b34fb`)
+## Protocole (service `0000eea0-0000-1000-8000-00805f9b34fb`, caractéristique `0000ee01-0000-1000-8000-00805f9b34fb`)
 
 | Action | Trame |
 |---|---|
