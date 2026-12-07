@@ -42,7 +42,7 @@
     <string name="app_effect_candle">Bougie</string>
     <string name="app_effect_breathe">Respiration</string>
 
-    <string name="footer">Aucun accès internet · protocole : github.com/8none1/bj_led</string>
+    <string name="footer">Aucun accès internet · protocole : %1$s</string>
 
     <!-- Permissions -->
     <string name="permission_rationale_nearby">L\'app a besoin de l\'autorisation « Appareils à proximité » pour trouver ton ruban. Pas de localisation, et pas d\'accès internet du tout.</string>

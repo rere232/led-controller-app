@@ -1,12 +1,13 @@
 package fr.ledlibre
 
 import fr.ledlibre.ble.LedBle
+import fr.ledlibre.data.Favorite
+import fr.ledlibre.data.LedSettings
 import fr.ledlibre.ble.LinkStatus
 import fr.ledlibre.protocol.BjProtocol
 import fr.ledlibre.protocol.ColorMath
 
 import android.app.Application
-import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,37 +28,36 @@ enum class AppEffect { RAINBOW, FAVORITES, CANDLE, BREATHE }
 class LedViewModel(app: Application) : AndroidViewModel(app) {
 
     val ble = LedBle(app, viewModelScope)
-    private val prefs = app.getSharedPreferences("ledlibre", Context.MODE_PRIVATE)
+    private val container = (app as LedLibreApp).container
 
-    var hue by mutableFloatStateOf(prefs.getFloat("hue", 0f)); private set          // 0..1
-    var sat by mutableFloatStateOf(prefs.getFloat("sat", 1f)); private set          // 0..1
-    var bri by mutableFloatStateOf(prefs.getFloat("bri", 1f)); private set          // 0..1
-    var speed by mutableIntStateOf(prefs.getInt("speed", 5)); private set           // 1 lent .. 10 rapide
+    var hue by mutableFloatStateOf(0f); private set          // 0..1
+    var sat by mutableFloatStateOf(1f); private set          // 0..1
+    var bri by mutableFloatStateOf(1f); private set          // 0..1
+    var speed by mutableIntStateOf(5); private set           // 1 lent .. 10 rapide
     var hwEffect by mutableStateOf<Int?>(null); private set
     var appEffect by mutableStateOf<AppEffect?>(null); private set
 
-    val favorites = mutableStateListOf<Pair<Float, Float>>().apply {
-        prefs.getString("favs", null)?.split(";")?.forEach { e ->
-            val p = e.split(",")
-            if (p.size == 2) {
-                val h = p[0].toFloatOrNull(); val s = p[1].toFloatOrNull()
-                if (h != null && s != null) add(h to s)
-            }
-        }
-        if (isEmpty()) addAll(listOf(0f to 1f, 0.08f to 1f, 0.33f to 1f, 0.6f to 1f, 0.8f to 1f, 0f to 0f))
-    }
+    val favorites = mutableStateListOf<Favorite>()
 
     private var job: Job? = null
+    private val loaded = viewModelScope.launch {
+        val s = container.settings.load()
+        hue = s.hue; sat = s.sat; bri = s.bri; speed = s.speed
+        favorites.addAll(s.favorites)
+    }
 
     // ---------- Connexion ----------
 
     fun autoConnect() {
-        val last = prefs.getString("last", null)
-        if (last != null && ble.status.value == LinkStatus.IDLE) ble.connect(last)
+        viewModelScope.launch {
+            val last = container.devices.lastAddress()
+            if (last != null && ble.status.value == LinkStatus.IDLE) ble.connect(last)
+        }
     }
 
     fun connect(address: String) {
-        prefs.edit().putString("last", address).apply()
+        val name = ble.devices.value.firstOrNull { it.address == address }?.name
+        viewModelScope.launch { container.devices.remember(address, name) }
         ble.connect(address)
     }
 
@@ -83,19 +83,19 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
         if (appEffect == null) applyColor()
     }
 
-    fun applyFavorite(f: Pair<Float, Float>) {
-        hue = f.first; sat = f.second
+    fun applyFavorite(f: Favorite) {
+        hue = f.hue; sat = f.sat
         applyColor()
     }
 
     fun addFavorite() {
-        favorites.add(hue to sat)
-        saveFavs()
+        favorites.add(Favorite(hue, sat))
+        save()
     }
 
     fun removeFavorite(index: Int) {
         if (index in favorites.indices) favorites.removeAt(index)
-        saveFavs()
+        save()
     }
 
     fun setHardwareEffect(id: Int) {
@@ -128,11 +128,11 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
                 AppEffect.FAVORITES -> {
-                    val cols = favorites.toList().ifEmpty { listOf(0f to 1f, 0.33f to 1f, 0.66f to 1f) }
+                    val cols = favorites.toList().ifEmpty { listOf(Favorite(0f, 1f), Favorite(0.33f, 1f), Favorite(0.66f, 1f)) }
                     var i = 0
                     while (isActive) {
-                        val a = rgbOf(cols[i % cols.size].first, cols[i % cols.size].second, 1f)
-                        val b = rgbOf(cols[(i + 1) % cols.size].first, cols[(i + 1) % cols.size].second, 1f)
+                        val a = rgbOf(cols[i % cols.size].hue, cols[i % cols.size].sat, 1f)
+                        val b = rgbOf(cols[(i + 1) % cols.size].hue, cols[(i + 1) % cols.size].sat, 1f)
                         val duration = 11_000L - speed * 1_000L       // 10 s .. 1 s par transition
                         val steps = (duration / 40).toInt().coerceAtLeast(1)
                         for (s in 0..steps) {
@@ -202,14 +202,9 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun save() {
-        prefs.edit()
-            .putFloat("hue", hue).putFloat("sat", sat).putFloat("bri", bri)
-            .putInt("speed", speed)
-            .apply()
-    }
-
-    private fun saveFavs() {
-        prefs.edit().putString("favs", favorites.joinToString(";") { "${it.first},${it.second}" }).apply()
+        if (!loaded.isCompleted) return // ne pas écraser les réglages avant de les avoir lus
+        val s = LedSettings(hue, sat, bri, speed, favorites.toList())
+        viewModelScope.launch { container.settings.save(s) }
     }
 
     override fun onCleared() {

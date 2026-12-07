@@ -161,7 +161,7 @@ fun LedScreen(vm: LedViewModel) {
                         Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color.hsv(f.first * 360f, f.second, 1f))
+                            .background(Color.hsv(f.hue * 360f, f.sat, 1f))
                             .border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape)
                             .combinedClickable(
                                 onClick = { vm.applyFavorite(f) },
@@ -215,7 +215,7 @@ fun LedScreen(vm: LedViewModel) {
         }
 
         Text(
-            stringResource(R.string.footer),
+            stringResource(R.string.footer, stringResource(R.string.protocol_url)),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterHorizontally),

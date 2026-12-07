@@ -45,7 +45,8 @@
     <string name="app_effect_candle">Candle</string>
     <string name="app_effect_breathe">Breathing</string>
 
-    <string name="footer">No internet access · protocol: github.com/8none1/bj_led</string>
+    <string name="footer">No internet access · protocol: %1$s</string>
+    <string name="protocol_url" translatable="false">github.com/8none1/bj_led</string>
 
     <!-- Permissions -->
     <string name="permission_rationale_nearby">The app needs the “Nearby devices” permission to find your LED strip. No location, and no internet access at all.</string>
