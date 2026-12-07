@@ -26,7 +26,7 @@ Exigences ambiguës rencontrées pendant le développement. Pour chacune, l'opti
    → Gardé à 35 (valeur de la v1), ainsi qu'AGP 8.7.3 et Kotlin 2.0.21, pour ne pas changer le comportement pendant le refactor. Montée de version à prévoir dans un commit dédié, au lot 1 par exemple.
 
 8. **Licence MIT ou GPL-3.0** : « à trancher » dans le cahier des charges.
-   → Aucun fichier `LICENSE` ajouté. Décision à prendre par le mainteneur.
+   → Tranché : le dépôt GitHub contient déjà un `LICENSE` MIT.
 
 9. **Injection : Hilt ou conteneur manuel ?**
    → Conteneur manuel (`AppContainer`) : aucune dépendance ni processeur d'annotations en plus.
