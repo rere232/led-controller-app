@@ -53,7 +53,8 @@ import fr.ledlibre.ui.effects.EffectsScreen
 import fr.ledlibre.ui.effects.MusicTab
 import fr.ledlibre.ui.home.HomeScreen
 import fr.ledlibre.ui.screens.PlaceholderPage
-import fr.ledlibre.ui.screens.PlanningScreen
+import fr.ledlibre.ui.planning.PlanningScreen
+import fr.ledlibre.ui.planning.ScheduleEditorScreen
 import fr.ledlibre.ui.scenes.SceneEditorScreen
 import fr.ledlibre.ui.scenes.ScenesScreen
 import fr.ledlibre.ui.settings.AboutScreen
@@ -184,8 +185,8 @@ private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modif
             }
         }
         navigation<PlanningGraph>(startDestination = Planning) {
-            composable<Planning> { PlanningScreen(vm, devices, settings, onCreate = { nav.navigate(ScheduleEditor(0)) }) }
-            composable<ScheduleEditor> { PlaceholderPage(stringResource(R.string.title_schedule_editor), back) }
+            composable<Planning> { PlanningScreen(vm, devices, settings, onEdit = { nav.navigate(ScheduleEditor(it)) }) }
+            composable<ScheduleEditor> { ScheduleEditorScreen(it.toRoute<ScheduleEditor>().id, vm, back) }
         }
 
         composable<Devices> { DevicesScreen(vm, back, onDetail = { nav.navigate(DeviceDetail(it)) }) }

@@ -110,8 +110,15 @@ class NavigationTest {
         text(R.string.scenes_hint).assertExists()
         rule.onAllNodes(hasText("Soirée")).onFirst().assertExists()
         tab(R.string.tab_planning)
+        assertShown(R.string.planning_empty)
         clickText(R.string.action_create_schedule)
-        assertShown(R.string.title_schedule_editor)
+        assertShown(R.string.schedule_new)
+        clickText(R.string.action_save)
+        // Retour à la liste (seule à avoir le bouton « Réveil lumineux »), avec l'horaire créé.
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText(s(R.string.wake_create))).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodes(hasText(s(R.string.executor_app_badge), substring = true)).onFirst().assertExists()
+        clickText(R.string.wake_create)
+        assertShown(R.string.wake_text)
         back()
 
         // Appareils, depuis l'en-tête

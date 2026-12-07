@@ -372,4 +372,49 @@
         <item quantity="one">%1$d of %2$d connected</item>
         <item quantity="other">%1$d of %2$d connected</item>
     </plurals>
+
+    <!-- Planning -->
+    <string name="planning_empty">No schedules yet.</string>
+    <string name="exact_alarm_title">Exact alarms</string>
+    <string name="exact_alarm_text">For a schedule to run on time (within a minute), Android must let LED Libre set exact alarms. Without it, a schedule may run a few minutes late.</string>
+    <string name="exact_alarm_allow">Allow exact alarms</string>
+    <string name="wake_create">Light alarm</string>
+    <string name="wake_duration">Sunrise length: %1$d min</string>
+    <string name="wake_text">The sunrise starts this many minutes before the chosen time and ends at it.</string>
+    <string name="days_once">Once</string>
+    <string name="days_every">Every day</string>
+    <string name="days_weekdays">Monday to Friday</string>
+    <string name="days_weekend">Weekend</string>
+    <string name="action_power_on">Turn on</string>
+    <string name="action_power_off">Turn off</string>
+    <string name="action_scene">Scene: %1$s</string>
+    <string name="action_effect">Effect: %1$s</string>
+    <string name="action_wake">Light alarm (%1$d min sunrise)</string>
+    <string name="at_sunset_offset">Sunset %1$+d min</string>
+    <string name="executor_app_badge">app</string>
+    <string name="executor_controller_badge">controller</string>
+    <string name="next_trigger">next: %1$s</string>
+    <string name="location_title">Position for sunset</string>
+    <string name="location_none">No position: sunset schedules cannot run.</string>
+    <string name="location_current">%1$s (%2$s, %3$s)</string>
+    <string name="location_choose">Choose a position</string>
+    <string name="location_clear">Remove</string>
+    <string name="location_coordinates">Coordinates</string>
+    <string name="location_latitude">Latitude (−90 to 90)</string>
+    <string name="location_longitude">Longitude (−180 to 180)</string>
+    <string name="schedule_new">New schedule</string>
+    <string name="schedule_when">When</string>
+    <string name="schedule_at_sunset">At sunset (computed from your position)</string>
+    <string name="schedule_days">Days (none = once)</string>
+    <string name="schedule_action">Action</string>
+    <string name="schedule_target">Strip or group</string>
+    <string name="schedule_executor">Run by</string>
+    <string name="executor_app">The app</string>
+    <string name="executor_controller">The controller</string>
+    <string name="executor_app_text">Everything is possible (scenes, effects), but the phone must be on, with Bluetooth.</string>
+    <string name="executor_controller_text">Works with the phone off, ON/OFF only. The controller keeps the schedule after a clock sync. Its command is only partly understood: check it on your strip.</string>
+    <string name="executor_send_now">Send to the controller</string>
+    <string name="executor_sent">Sent to the controller.</string>
+    <string name="executor_not_sent">Not sent: the strip could not be reached.</string>
+    <string name="target_current">Current strip</string>
 </resources>

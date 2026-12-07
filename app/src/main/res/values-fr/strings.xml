@@ -370,4 +370,49 @@
         <item quantity="many">%1$d sur %2$d connectés</item>
         <item quantity="other">%1$d sur %2$d connectés</item>
     </plurals>
+
+    <!-- Planning -->
+    <string name="planning_empty">Pas encore d\'horaire.</string>
+    <string name="exact_alarm_title">Alarmes exactes</string>
+    <string name="exact_alarm_text">Pour qu\'un horaire s\'exécute à l\'heure (à la minute près), Android doit autoriser LED Libre à poser des alarmes exactes. Sinon, il peut avoir quelques minutes de retard.</string>
+    <string name="exact_alarm_allow">Autoriser les alarmes exactes</string>
+    <string name="wake_create">Réveil lumineux</string>
+    <string name="wake_duration">Durée du lever de soleil : %1$d min</string>
+    <string name="wake_text">Le lever de soleil commence autant de minutes avant l\'heure choisie, et se termine à l\'heure.</string>
+    <string name="days_once">Une fois</string>
+    <string name="days_every">Tous les jours</string>
+    <string name="days_weekdays">Du lundi au vendredi</string>
+    <string name="days_weekend">Le week-end</string>
+    <string name="action_power_on">Allumer</string>
+    <string name="action_power_off">Éteindre</string>
+    <string name="action_scene">Scène : %1$s</string>
+    <string name="action_effect">Effet : %1$s</string>
+    <string name="action_wake">Réveil lumineux (lever de %1$d min)</string>
+    <string name="at_sunset_offset">Coucher du soleil %1$+d min</string>
+    <string name="executor_app_badge">app</string>
+    <string name="executor_controller_badge">contrôleur</string>
+    <string name="next_trigger">prochain : %1$s</string>
+    <string name="location_title">Position pour le coucher du soleil</string>
+    <string name="location_none">Aucune position : les horaires « au coucher du soleil » ne peuvent pas s\'exécuter.</string>
+    <string name="location_current">%1$s (%2$s, %3$s)</string>
+    <string name="location_choose">Choisir une position</string>
+    <string name="location_clear">Retirer</string>
+    <string name="location_coordinates">Coordonnées</string>
+    <string name="location_latitude">Latitude (−90 à 90)</string>
+    <string name="location_longitude">Longitude (−180 à 180)</string>
+    <string name="schedule_new">Nouvel horaire</string>
+    <string name="schedule_when">Quand</string>
+    <string name="schedule_at_sunset">Au coucher du soleil (calculé depuis ta position)</string>
+    <string name="schedule_days">Jours (aucun = une fois)</string>
+    <string name="schedule_action">Action</string>
+    <string name="schedule_target">Ruban ou groupe</string>
+    <string name="schedule_executor">Exécuté par</string>
+    <string name="executor_app">L\'app</string>
+    <string name="executor_controller">Le contrôleur</string>
+    <string name="executor_app_text">Tout est possible (scènes, effets), mais le téléphone doit être allumé, Bluetooth actif.</string>
+    <string name="executor_controller_text">Fonctionne téléphone éteint, ON/OFF seulement. Le contrôleur garde l\'horaire après une mise à l\'heure. Sa commande n\'est que partiellement comprise : vérifie sur ton ruban.</string>
+    <string name="executor_send_now">Envoyer au contrôleur</string>
+    <string name="executor_sent">Envoyé au contrôleur.</string>
+    <string name="executor_not_sent">Non envoyé : le ruban est injoignable.</string>
+    <string name="target_current">Ruban courant</string>
 </resources>
