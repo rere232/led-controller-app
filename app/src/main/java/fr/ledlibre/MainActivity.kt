@@ -4,7 +4,16 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.graphics.Color
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import androidx.compose.runtime.DisposableEffect
+import fr.ledlibre.ui.theme.isDark
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -31,21 +40,36 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.ledlibre.data.AppearanceSettings
 import fr.ledlibre.ui.theme.LedTheme
 import fr.ledlibre.ui.LedScreen
 import fr.ledlibre.ui.LedViewModel
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     private val vm: LedViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val container = (application as LedLibreApp).container
+
+        // Le splash reste affiché jusqu'à la lecture des réglages d'apparence : pas de flash de thème.
+        val appearanceFlow = container.appearance.settings
+            .stateIn(lifecycleScope, SharingStarted.Eagerly, null)
+        splash.setKeepOnScreenCondition { appearanceFlow.value == null }
+
         setContent {
-            val appearance by container.appearance.settings.collectAsStateWithLifecycle(AppearanceSettings())
+            val appearance by appearanceFlow.collectAsStateWithLifecycle()
             val led by container.controller.state.collectAsStateWithLifecycle()
-            LedTheme(appearance, ledColor = led.previewArgb()) {
+            val a = appearance ?: return@setContent
+            val dark = a.isDark()
+            DisposableEffect(dark) {
+                // Barres système transparentes, icônes claires ou sombres selon le thème choisi.
+                val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose {}
+            }
+            LedTheme(a, ledColor = led.previewArgb()) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     PermissionGate(onGranted = { vm.autoConnect() }) {
                         LedScreen(vm)

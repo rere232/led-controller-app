@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Langues proposées dans Réglages > Langue et dans Paramètres Android > Langues des applications.
+     Garder synchronisé avec AppLanguages.SUPPORTED (vérifié par AppLanguagesTest). -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="fr" />
+</locale-config>

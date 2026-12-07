@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Seules couleurs hors Compose : icône et écran de démarrage (avant le premier rendu). -->
+    <color name="launcher_background">#1B1B1F</color>
+    <color name="splash_background">#FBF8FF</color>
+</resources>

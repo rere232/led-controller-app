@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Icône thématique Android 13 : seule l'opacité compte, le système applique sa couleur. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.8"
+        android:scaleY="0.8"
+        android:translateY="-1">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M54,22a22,22 0,0 1,22 22h-22z" />
+        <path android:fillColor="#B3FFFFFF" android:pathData="M76,44a22,22 0,0 1,-22 22v-22z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M54,66a22,22 0,0 1,-22 -22h22z" />
+        <path android:fillColor="#B3FFFFFF" android:pathData="M32,44a22,22 0,0 1,22 -22v22z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M44,70h20v6h-20zM46,80h16v6h-16z" />
+    </group>
+</vector>
