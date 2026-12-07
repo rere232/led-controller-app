@@ -37,6 +37,11 @@ android {
         // Robolectric : vrai SQLite et ressources Android dans les tests JVM.
         unitTests.isIncludeAndroidResources = true
     }
+    sourceSets {
+        // Schémas Room exportés, lus par MigrationTestHelper (Robolectric ne lit que les assets de la variante,
+        // pas ceux du source set de test). Debug uniquement : la release n'embarque pas ces fichiers.
+        getByName("debug").assets.srcDirs(files("$projectDir/schemas"))
+    }
 }
 
 ksp {
@@ -57,6 +62,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.core)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.datastore.preferences)
@@ -68,6 +74,7 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.room.testing)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

@@ -31,7 +31,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             sat = p[SAT] ?: d.sat,
             bri = p[BRI] ?: d.bri,
             speed = (p[SPEED] ?: d.speed).coerceIn(1, 10),
-            favorites = FavoritesCodec.decode(p[FAVORITES]),
+            favorites = p[FAVORITES_JSON]?.let(FavoritesCodec::decodeJson) ?: FavoritesCodec.decode(p[FAVORITES]),
         )
     }
 
@@ -41,7 +41,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             it[SAT] = s.sat
             it[BRI] = s.bri
             it[SPEED] = s.speed
-            it[FAVORITES] = FavoritesCodec.encode(s.favorites)
+            it[FAVORITES_JSON] = FavoritesCodec.encodeJson(s.favorites)
+            it.remove(FAVORITES) // format v1, remplacé par le JSON
         }
     }
 
@@ -64,6 +65,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         private val BRI = floatPreferencesKey("bri")
         private val SPEED = intPreferencesKey("speed")
         private val FAVORITES = stringPreferencesKey("favs")
+        private val FAVORITES_JSON = stringPreferencesKey("favorites_json")
         private val LEGACY_LAST = stringPreferencesKey("last")
     }
 }

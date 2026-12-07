@@ -1,33 +1,61 @@
 package fr.ledlibre.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
-import androidx.room.Database
 import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
-import androidx.room.RoomDatabase
 import androidx.room.Upsert
+import fr.ledlibre.protocol.Calibration
+import fr.ledlibre.protocol.ChannelOrder
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
-/** Contrôleur déjà connecté au moins une fois. */
+/** Contrôleur déjà connecté au moins une fois, avec sa calibration. */
 @Entity(tableName = "devices")
 data class DeviceEntity(
     @PrimaryKey val address: String,
     val name: String?,
     val lastConnectedAt: Long,
-)
+    @ColumnInfo(defaultValue = "1.0") val calR: Float = 1f,
+    @ColumnInfo(defaultValue = "1.0") val calG: Float = 1f,
+    @ColumnInfo(defaultValue = "1.0") val calB: Float = 1f,
+    @ColumnInfo(defaultValue = "RGB") val channelOrder: String = ChannelOrder.RGB.name,
+    @ColumnInfo(defaultValue = "0") val gamma: Boolean = false,
+) {
+    fun calibration() = Calibration(
+        r = calR, g = calG, b = calB,
+        order = ChannelOrder.entries.firstOrNull { it.name == channelOrder } ?: ChannelOrder.RGB,
+        gamma = gamma,
+    )
+}
 
 @Dao
 interface DeviceDao {
     @Upsert
     suspend fun upsert(device: DeviceEntity)
 
+    /** N'écrase pas un appareil existant (ni sa calibration). */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(device: DeviceEntity)
+
+    /** Met à jour le nom et l'heure de connexion sans toucher à la calibration. Renvoie le nombre de lignes. */
+    @Query("UPDATE devices SET name = COALESCE(:name, name), lastConnectedAt = :time WHERE address = :address")
+    suspend fun markSeen(address: String, name: String?, time: Long): Int
+
     @Query("SELECT * FROM devices ORDER BY lastConnectedAt DESC LIMIT 1")
     suspend fun lastConnected(): DeviceEntity?
-}
 
-@Database(entities = [DeviceEntity::class], version = 1, exportSchema = true)
-abstract class LedDatabase : RoomDatabase() {
-    abstract fun devices(): DeviceDao
+    @Query("SELECT * FROM devices WHERE address = :address")
+    fun observe(address: String): Flow<DeviceEntity?>
+
+    @Query(
+        "UPDATE devices SET calR = :r, calG = :g, calB = :b, channelOrder = :order, gamma = :gamma " +
+            "WHERE address = :address"
+    )
+    suspend fun setCalibration(address: String, r: Float, g: Float, b: Float, order: String, gamma: Boolean)
 }
 
 class DeviceRepository(
@@ -37,11 +65,20 @@ class DeviceRepository(
 ) {
     /** Adresse du dernier contrôleur utilisé (reprend celui de la v1 au premier lancement). */
     suspend fun lastAddress(): String? {
-        settings.takeLegacyLastDevice()?.let { dao.upsert(DeviceEntity(it, null, lastConnectedAt = 0L)) }
+        settings.takeLegacyLastDevice()?.let { dao.insertIfAbsent(DeviceEntity(it, null, lastConnectedAt = 0L)) }
         return dao.lastConnected()?.address
     }
 
     suspend fun remember(address: String, name: String?) {
-        dao.upsert(DeviceEntity(address, name, clock()))
+        if (dao.markSeen(address, name, clock()) == 0) dao.insertIfAbsent(DeviceEntity(address, name, clock()))
+    }
+
+    /** Calibration du ruban, neutre s'il est inconnu. */
+    fun calibration(address: String): Flow<Calibration> =
+        dao.observe(address).map { it?.calibration() ?: Calibration() }
+
+    suspend fun setCalibration(address: String, c: Calibration) {
+        dao.insertIfAbsent(DeviceEntity(address, null, clock()))
+        dao.setCalibration(address, c.r, c.g, c.b, c.order.name, c.gamma)
     }
 }

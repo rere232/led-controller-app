@@ -7,6 +7,7 @@ import androidx.room.Room
 import fr.ledlibre.data.AppearanceRepository
 import fr.ledlibre.data.DeviceRepository
 import fr.ledlibre.data.LedDatabase
+import fr.ledlibre.data.SceneRepository
 import fr.ledlibre.data.SettingsRepository
 import fr.ledlibre.ble.LedBle
 import fr.ledlibre.service.LedController
@@ -28,6 +29,7 @@ class AppContainer(ctx: Context) {
     val settings = SettingsRepository(app.settingsStore)
     val appearance = AppearanceRepository(app.settingsStore)
     val devices = DeviceRepository(db.devices(), settings)
+    val scenes = SceneRepository(db.scenes())
 
     /** Portée de l'application : la connexion et les effets survivent aux changements d'écran. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

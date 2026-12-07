@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -46,6 +47,15 @@ class SettingsRepositoryTest {
         val s = repo.load()
         assertEquals(0.6f, s.hue)
         assertEquals(listOf(Favorite(0.1f, 1f)), s.favorites)
+    }
+
+    @Test fun v1_favorites_are_rewritten_as_json_with_names() = runBlocking {
+        store.edit { it[stringPreferencesKey("favs")] = "0.1,1.0;0.2,0.5" }
+        val s = repo.load()
+        repo.save(s.copy(favorites = s.favorites.mapIndexed { i, f -> if (i == 0) f.copy(name = "Rouge") else f }))
+        val reloaded = repo.load().favorites
+        assertEquals(listOf(Favorite(0.1f, 1f, "Rouge"), Favorite(0.2f, 0.5f)), reloaded)
+        assertNull(store.data.first()[stringPreferencesKey("favs")])
     }
 
     @Test fun legacy_last_device_is_taken_once() = runBlocking {

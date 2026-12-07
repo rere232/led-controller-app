@@ -21,6 +21,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -59,6 +60,18 @@ class FakeDeviceDao : DeviceDao {
     val rows = mutableMapOf<String, DeviceEntity>()
     override suspend fun upsert(device: DeviceEntity) { rows[device.address] = device }
     override suspend fun lastConnected() = rows.values.maxByOrNull { it.lastConnectedAt }
+    override suspend fun insertIfAbsent(device: DeviceEntity) { rows.putIfAbsent(device.address, device) }
+    override suspend fun markSeen(address: String, name: String?, time: Long): Int {
+        val d = rows[address] ?: return 0
+        rows[address] = d.copy(name = name ?: d.name, lastConnectedAt = time)
+        return 1
+    }
+    val observed = kotlinx.coroutines.flow.MutableStateFlow<Map<String, DeviceEntity>>(emptyMap())
+    override fun observe(address: String) = observed.map { it[address] }
+    override suspend fun setCalibration(address: String, r: Float, g: Float, b: Float, order: String, gamma: Boolean) {
+        rows[address]?.let { rows[address] = it.copy(calR = r, calG = g, calB = b, channelOrder = order, gamma = gamma) }
+        observed.value = rows.toMap()
+    }
 }
 
 class LedControllerTest {
