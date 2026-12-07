@@ -24,7 +24,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ledlibre.R
 import fr.ledlibre.ble.LinkStatus
 import fr.ledlibre.ui.LedViewModel
-import fr.ledlibre.ui.components.ComingSoon
 import fr.ledlibre.ui.components.Section
 import fr.ledlibre.ui.components.SubPage
 import fr.ledlibre.ui.components.labelRes
@@ -75,14 +74,5 @@ fun DevicesScreen(vm: LedViewModel, onBack: () -> Unit, onDetail: (String) -> Un
                 }
             }
         }
-    }
-}
-
-/** Détail d'un ruban : surnom, calibration, horloge… arrivent aux lots 2 et 4. */
-@Composable
-fun DeviceDetailScreen(address: String, onBack: () -> Unit) {
-    SubPage(stringResource(R.string.title_device_detail), onBack) {
-        Text(stringResource(R.string.device_address, address), style = MaterialTheme.typography.bodyLarge)
-        ComingSoon()
     }
 }

@@ -240,4 +240,20 @@
     <string name="home_pinned_scenes">Scenes</string>
     <string name="action_save">Save</string>
     <string name="action_delete">Delete</string>
+
+    <!-- Détail du ruban, calibration -->
+    <string name="calibration_needs_connection">Connect this strip to identify or calibrate it.</string>
+    <string name="device_identify">Identify</string>
+    <string name="device_identify_text">Flashes the strip white 3 times to recognize it.</string>
+    <string name="device_blink">Flash</string>
+    <string name="calibration_title">Calibration</string>
+    <string name="calibration_text">Show white, then lower the channel that dominates until the white really looks white.</string>
+    <string name="calibration_show_white">Show test white</string>
+    <string name="calibration_factor">%1$s: %2$d%%</string>
+    <string name="calibration_order">Channel order</string>
+    <string name="calibration_order_text">If red shows as green (or blue), choose the order that fixes it.</string>
+    <string name="calibration_gamma">Gamma correction (smoother low brightness)</string>
+    <string name="calibration_reset">Reset</string>
+    <string name="diagnostic_on_with_color">ON + red</string>
+    <string name="diagnostic_effect_b">Effect B1</string>
 </resources>

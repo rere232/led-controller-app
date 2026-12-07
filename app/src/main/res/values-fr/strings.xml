@@ -234,4 +234,20 @@
     <string name="home_pinned_scenes">Scènes</string>
     <string name="action_save">Enregistrer</string>
     <string name="action_delete">Supprimer</string>
+
+    <!-- Détail du ruban, calibration -->
+    <string name="calibration_needs_connection">Connecte ce ruban pour l\'identifier ou le calibrer.</string>
+    <string name="device_identify">Identifier</string>
+    <string name="device_identify_text">Fait clignoter le ruban 3 fois en blanc pour le reconnaître.</string>
+    <string name="device_blink">Faire clignoter</string>
+    <string name="calibration_title">Calibration</string>
+    <string name="calibration_text">Affiche du blanc, puis baisse le canal qui domine jusqu\'à ce que le blanc soit vraiment blanc.</string>
+    <string name="calibration_show_white">Afficher le blanc de test</string>
+    <string name="calibration_factor">%1$s : %2$d %%</string>
+    <string name="calibration_order">Ordre des canaux</string>
+    <string name="calibration_order_text">Si le rouge s\'affiche en vert (ou en bleu), choisis l\'ordre qui corrige.</string>
+    <string name="calibration_gamma">Correction gamma (faibles luminosités plus douces)</string>
+    <string name="calibration_reset">Réinitialiser</string>
+    <string name="diagnostic_on_with_color">ON + rouge</string>
+    <string name="diagnostic_effect_b">Effet B1</string>
 </resources>

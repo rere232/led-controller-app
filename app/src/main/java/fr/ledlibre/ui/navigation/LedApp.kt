@@ -181,7 +181,7 @@ private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modif
         }
 
         composable<Devices> { DevicesScreen(vm, back, onDetail = { nav.navigate(DeviceDetail(it)) }) }
-        composable<DeviceDetail> { DeviceDetailScreen(it.toRoute<DeviceDetail>().address, back) }
+        composable<DeviceDetail> { DeviceDetailScreen(it.toRoute<DeviceDetail>().address, vm, back) }
         composable<Settings> {
             SettingsScreen(
                 onBack = back,
