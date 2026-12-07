@@ -46,3 +46,17 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
+// Fournit le manifest fusionné de chaque variante aux tests unitaires (ManifestPermissionsTest),
+// pour qu'un test échoue si une dépendance ajoute INTERNET ou ACCESS_NETWORK_STATE.
+androidComponents {
+    onVariants { variant ->
+        val manifest = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST)
+        val testTask = "test${variant.name.replaceFirstChar { it.uppercase() }}UnitTest"
+        tasks.matching { it.name == testTask }.configureEach {
+            val test = this as Test
+            test.inputs.file(manifest).withPropertyName("mergedManifest")
+            test.doFirst { test.systemProperty("ledlibre.mergedManifest", manifest.get().asFile.absolutePath) }
+        }
+    }
+}
