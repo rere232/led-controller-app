@@ -248,8 +248,11 @@ class LedController(
             awaitLoaded()
             if (_address.value == null) _address.value = devices.lastAddress()
             if (target != null && target != _state.value.target) setTarget(target, persist = false) else syncConnections()
-            withTimeoutOrNull(timeoutMs) {
-                link.connections.first { m -> targetAddresses().any { m[it]?.phase == ConnectionPhase.CONNECTED } }
+            // Aucun ruban connu : rien à attendre.
+            if (targetAddresses().isNotEmpty()) {
+                withTimeoutOrNull(timeoutMs) {
+                    link.connections.first { m -> targetAddresses().any { m[it]?.phase == ConnectionPhase.CONNECTED } }
+                }
             }
             block()
             delay(FLUSH_MS)
@@ -348,8 +351,8 @@ class LedController(
         if (!backgroundActive.value) disconnect()
     }
 
-    /** Notification : ON/OFF selon la dernière commande envoyée. */
-    fun togglePower() = power(_state.value.power == false)
+    /** Notification, tuile : ON/OFF selon la dernière commande envoyée (inconnue : on allume). */
+    fun togglePower() = power(_state.value.power != true)
 
     // ---------- Commandes ----------
 

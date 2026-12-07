@@ -20,7 +20,7 @@ import fr.ledlibre.service.LedController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -60,8 +60,9 @@ class SchedulingTest {
     private val strip = "FF:FF:00:00:00:07"
 
     @After fun tearDown() {
+        // D'abord arrêter les coroutines qui lisent la base, sinon close() peut s'interbloquer avec elles.
+        runBlocking { scope.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin() }
         db.close()
-        scope.cancel()
     }
 
     private fun knownStrip() = runBlocking { db.devices().upsert(DeviceEntity(strip, "BJ_LED", 10)) }

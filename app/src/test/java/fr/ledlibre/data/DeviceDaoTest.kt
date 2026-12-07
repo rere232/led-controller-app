@@ -8,7 +8,7 @@ import fr.ledlibre.protocol.ChannelOrder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -37,8 +37,9 @@ class DeviceDaoTest {
     }
 
     @After fun tearDown() {
+        // D'abord arrêter les coroutines, puis fermer la base (évite un interblocage à la fermeture).
+        runBlocking { scope.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin() }
         db.close()
-        scope.cancel()
     }
 
     @Test fun empty_database_has_no_last_device() = runBlocking {

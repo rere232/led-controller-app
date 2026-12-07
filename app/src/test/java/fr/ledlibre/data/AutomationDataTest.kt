@@ -11,7 +11,7 @@ import fr.ledlibre.schedule.TargetRef
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -34,8 +34,8 @@ class AutomationDataTest {
     private val store by lazy { PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile("a.preferences_pb") } }
 
     @After fun tearDown() {
+        runBlocking { scope.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin() }
         db.close()
-        scope.cancel()
     }
 
     @Test fun groups_with_members() = runBlocking {

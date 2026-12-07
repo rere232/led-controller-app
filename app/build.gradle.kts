@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -97,3 +99,6 @@ androidComponents {
 // Le schéma Room d'une nouvelle version est écrit par KSP : il doit exister avant la fusion
 // des assets debug, où MigrationTestHelper le lit.
 tasks.matching { it.name == "mergeDebugAssets" }.configureEach { dependsOn("kspDebugKotlin") }
+
+// Un test bloqué (interblocage, attente sans fin) fait échouer le build au lieu de le figer.
+tasks.withType<Test>().configureEach { timeout.set(Duration.ofMinutes(10)) }

@@ -16,6 +16,7 @@ import fr.ledlibre.data.SettingsRepository
 import fr.ledlibre.ble.LedBle
 import fr.ledlibre.service.LedController
 import fr.ledlibre.service.LedService
+import fr.ledlibre.quick.SceneShortcuts
 import fr.ledlibre.schedule.AlarmScheduler
 import fr.ledlibre.schedule.ScheduleRunner
 import kotlinx.coroutines.flow.combine
@@ -76,6 +77,8 @@ class AppContainer(ctx: Context) {
             combine(schedules.rules, automation.settings.map { it.location }.distinctUntilChanged()) { r, _ -> r }
                 .collect { alarms.reschedule(it) }
         }
+        // Raccourcis d'app : les 3 scènes les plus utilisées.
+        appScope.launch { scenes.mostUsed.collect { SceneShortcuts.update(app, it) } }
         // Un effet démarre : le foreground service prend le relais (il s'arrête seul ensuite).
         appScope.launch {
             controller.backgroundActive.collect { active -> if (active) LedService.start(app) }

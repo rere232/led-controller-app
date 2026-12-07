@@ -72,5 +72,8 @@ class PlanningViewModel(app: Application) : AndroidViewModel(app) {
         done()
     }
 
+    fun updateAutomation(transform: (AutomationSettings) -> AutomationSettings) =
+        viewModelScope.launch { c.automation.update(transform) }
+
     fun setLocation(loc: ManualLocation?) = viewModelScope.launch { c.automation.update { it.copy(location = loc) } }
 }

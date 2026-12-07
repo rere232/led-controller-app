@@ -61,6 +61,7 @@ import fr.ledlibre.ui.settings.AboutScreen
 import fr.ledlibre.ui.settings.AppearanceScreen
 import fr.ledlibre.ui.settings.BackupScreen
 import fr.ledlibre.ui.settings.BehaviorScreen
+import fr.ledlibre.ui.settings.IntegrationsScreen
 import fr.ledlibre.ui.settings.LanguageScreen
 import fr.ledlibre.ui.settings.SettingsScreen
 import fr.ledlibre.ui.theme.LedTheme
@@ -206,7 +207,7 @@ private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modif
         composable<SettingsAppearance> { AppearanceScreen(back) }
         composable<SettingsLanguage> { LanguageScreen(back) }
         composable<SettingsBehavior> { BehaviorScreen(back) }
-        composable<SettingsIntegrations> { PlaceholderPage(stringResource(R.string.settings_integrations), back) }
+        composable<SettingsIntegrations> { IntegrationsScreen(vm, back) }
         composable<SettingsBackup> { BackupScreen(back) }
         composable<Diagnostic> { DiagnosticScreen(vm, back) }
         composable<About> { AboutScreen(back) }

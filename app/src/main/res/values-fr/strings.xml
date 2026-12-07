@@ -415,4 +415,12 @@
     <string name="executor_sent">Envoyé au contrôleur.</string>
     <string name="executor_not_sent">Non envoyé : le ruban est injoignable.</string>
     <string name="target_current">Ruban courant</string>
+
+    <!-- Accès rapides, intégrations -->
+    <string name="tile_label">Ruban LED</string>
+    <string name="integrations_default_target">Cible de la tuile et des widgets</string>
+    <string name="integrations_default_target_text">La tuile Paramètres rapides, les widgets, les raccourcis et les autres apps pilotent ce ruban ou ce groupe.</string>
+    <string name="integrations_external">Autres apps (Tasker, Automate, MacroDroid…)</string>
+    <string name="integrations_allow">Autoriser les autres apps à piloter les rubans</string>
+    <string name="integrations_external_text">Désactivé par défaut. Activé, n\'importe quelle app du téléphone peut envoyer ces diffusions :</string>
 </resources>

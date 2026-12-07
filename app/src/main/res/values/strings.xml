@@ -417,4 +417,15 @@
     <string name="executor_sent">Sent to the controller.</string>
     <string name="executor_not_sent">Not sent: the strip could not be reached.</string>
     <string name="target_current">Current strip</string>
+
+    <!-- Accès rapides, intégrations -->
+    <string name="tile_label">LED strip</string>
+    <string name="integrations_default_target">Target of the tile and widgets</string>
+    <string name="integrations_default_target_text">The Quick Settings tile, the widgets, the shortcuts and other apps control this strip or group.</string>
+    <string name="integrations_external">Other apps (Tasker, Automate, MacroDroid…)</string>
+    <string name="integrations_allow">Allow other apps to control the strips</string>
+    <string name="integrations_external_text">Off by default. When on, any app on the phone can send these broadcasts:</string>
+    <string name="intent_doc_power" translatable="false">fr.ledlibre.action.POWER  [on: boolean]</string>
+    <string name="intent_doc_color" translatable="false">fr.ledlibre.action.SET_COLOR  color: \"#RRGGBB\"  [brightness: 0–100]</string>
+    <string name="intent_doc_scene" translatable="false">fr.ledlibre.action.SET_SCENE  scene_id: long | scene_name: string</string>
 </resources>

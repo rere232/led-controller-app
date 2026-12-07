@@ -175,6 +175,9 @@ class SceneRepository(private val dao: SceneDao) {
 
     suspend fun markUsed(id: Long) = dao.markUsed(id)
 
+    /** Scènes les plus utilisées d'abord (raccourcis d'app). */
+    val mostUsed: Flow<List<Scene>> = dao.observeAll().map { l -> l.filter { it.useCount > 0 }.sortedByDescending { it.useCount }.map { it.toScene() } }
+
     /** Import : remplace toutes les scènes (nouveaux identifiants). */
     suspend fun replaceAll(scenes: List<Scene>) =
         dao.replaceAll(scenes.mapIndexed { i, s -> SceneEntity.from(s.copy(id = 0), position = i) })

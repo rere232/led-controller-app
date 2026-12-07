@@ -59,7 +59,34 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Appui long sur la tuile Paramètres rapides : ouvre l'app. -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
         </activity>
+
+        <service
+            android:name=".quick.LedTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_notification"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Intents publics pour Tasker & co : ignorés tant que l'option est désactivée (par défaut). -->
+        <receiver
+            android:name=".quick.ExternalCommandReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="fr.ledlibre.action.SET_SCENE" />
+                <action android:name="fr.ledlibre.action.SET_COLOR" />
+                <action android:name="fr.ledlibre.action.POWER" />
+            </intent-filter>
+        </receiver>
 
         <service
             android:name=".service.LedService"

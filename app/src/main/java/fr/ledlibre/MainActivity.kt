@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val container = (application as LedLibreApp).container
+        handleQuickIntent(intent)
 
         // Le splash reste affiché jusqu'à la lecture des réglages d'apparence : pas de flash de thème.
         val appearanceFlow = container.appearance.settings
@@ -80,6 +81,23 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        handleQuickIntent(intent)
+    }
+
+    /** Raccourci d'app : applique la scène demandée (l'écran s'ouvre aussi). */
+    private fun handleQuickIntent(intent: android.content.Intent?) {
+        if (intent?.action != fr.ledlibre.quick.QuickCommands.ACTION_APPLY_SCENE) return
+        val id = intent.getLongExtra(fr.ledlibre.quick.QuickCommands.EXTRA_SCENE_ID, 0L)
+        if (id != 0L) {
+            fr.ledlibre.quick.QuickCommands.applyScene(this, id)
+            androidx.core.content.pm.ShortcutManagerCompat.reportShortcutUsed(this, "scene_$id")
+        }
+        // Une seule fois, même après une rotation.
+        intent.action = null
     }
 }
 
