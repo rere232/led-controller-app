@@ -1,7 +1,12 @@
 package fr.ledlibre.music
 
 import android.annotation.SuppressLint
+import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioPlaybackCaptureConfiguration
+import android.media.projection.MediaProjection
+import android.os.Build
+import androidx.annotation.RequiresApi
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.media.audiofx.Visualizer
@@ -31,36 +36,78 @@ interface AudioFrames {
 
 /** Micro du téléphone, lu par blocs de 1024 échantillons et jamais conservé. */
 class MicFrames : AudioFrames {
-    override val sampleRate = 44_100
+    override val sampleRate = SAMPLE_RATE
 
     @SuppressLint("MissingPermission") // demandée par l'UI juste avant
-    override fun frames(): Flow<FloatArray> = flow {
-        val minBuf = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        val record = AudioRecord(
-            MediaRecorder.AudioSource.MIC, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
+    override fun frames(): Flow<FloatArray> = readFrames {
+        val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        AudioRecord(
+            MediaRecorder.AudioSource.MIC, SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
             maxOf(minBuf, MusicAnalyzer.FRAME_SIZE * 4),
         )
-        check(record.state == AudioRecord.STATE_INITIALIZED) { "micro indisponible" }
-        val buffer = ShortArray(MusicAnalyzer.FRAME_SIZE)
-        try {
-            record.startRecording()
-            while (currentCoroutineContext().isActive) {
-                var read = 0
-                while (read < buffer.size) {
-                    val n = record.read(buffer, read, buffer.size - read)
-                    if (n <= 0) error("lecture du micro impossible ($n)")
-                    read += n
-                }
-                emit(MusicAnalyzer.toFloats(buffer))
-            }
-        } finally {
-            runCatching { record.stop() }
-            record.release()
-        }
-    }.flowOn(Dispatchers.IO)
+    }
 }
 
-/** Son de sortie du téléphone (session 0). Indisponible sur certains appareils : le flux échoue alors. */
+/**
+ * Son joué par le téléphone, Android 10+ : capture de lecture (AudioPlaybackCapture), autorisée
+ * par l'utilisateur via la boîte de dialogue de partage d'écran. C'est l'API prévue pour ça,
+ * contrairement au Visualizer global, muet sur beaucoup de téléphones récents.
+ * Les apps qui interdisent la capture (certains services de streaming) restent muettes.
+ */
+@RequiresApi(Build.VERSION_CODES.Q)
+class PlaybackFrames(private val projection: MediaProjection) : AudioFrames {
+    override val sampleRate = SAMPLE_RATE
+
+    @SuppressLint("MissingPermission") // RECORD_AUDIO demandée par l'UI juste avant
+    override fun frames(): Flow<FloatArray> = readFrames(onClose = { runCatching { projection.stop() } }) {
+        val config = AudioPlaybackCaptureConfiguration.Builder(projection)
+            .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+            .addMatchingUsage(AudioAttributes.USAGE_GAME)
+            .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+            .build()
+        val format = AudioFormat.Builder()
+            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .setSampleRate(SAMPLE_RATE)
+            .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+            .build()
+        val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        AudioRecord.Builder()
+            .setAudioFormat(format)
+            .setBufferSizeInBytes(maxOf(minBuf, MusicAnalyzer.FRAME_SIZE * 4))
+            .setAudioPlaybackCaptureConfig(config)
+            .build()
+    }
+}
+
+private const val SAMPLE_RATE = 44_100
+
+/** Lit un AudioRecord par blocs de 1024 échantillons ; rien n'est conservé. */
+private fun readFrames(onClose: () -> Unit = {}, open: () -> AudioRecord): Flow<FloatArray> = flow {
+    val record = open()
+    try {
+        check(record.state == AudioRecord.STATE_INITIALIZED) { "source audio indisponible" }
+        val buffer = ShortArray(MusicAnalyzer.FRAME_SIZE)
+        record.startRecording()
+        while (currentCoroutineContext().isActive) {
+            var read = 0
+            while (read < buffer.size) {
+                val n = record.read(buffer, read, buffer.size - read)
+                if (n <= 0) error("lecture audio impossible ($n)")
+                read += n
+            }
+            emit(MusicAnalyzer.toFloats(buffer))
+        }
+    } finally {
+        runCatching { record.stop() }
+        record.release()
+        onClose()
+    }
+}.flowOn(Dispatchers.IO)
+
+/**
+ * Son de sortie du téléphone, Android 8 et 9 : Visualizer sur la session 0 (obsolète ensuite,
+ * et souvent muet sur les téléphones récents). Indisponible sur certains appareils : le flux échoue alors.
+ */
 class OutputFrames : AudioFrames {
     // Le Visualizer donne sa fréquence en milliHertz ; 44,1 kHz est la valeur courante.
     override var sampleRate = 44_100

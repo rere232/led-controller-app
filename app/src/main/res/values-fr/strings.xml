@@ -314,7 +314,7 @@
     <!-- Mode musique -->
     <string name="music_source">Source du son</string>
     <string name="music_source_mic">Micro du téléphone</string>
-    <string name="music_source_output">Son joué par le téléphone (si compatible)</string>
+    <string name="music_source_output">Son joué par le téléphone (Android demande l\'autorisation de le capturer)</string>
     <string name="music_builtin_mic_unknown">Le micro intégré au contrôleur n\'est pas encore utilisable : sa commande Bluetooth est inconnue.</string>
     <string name="music_start">Démarrer</string>
     <string name="music_stop">Arrêter</string>
@@ -437,4 +437,7 @@
     <string name="widget_brightness_down">Baisser la luminosité</string>
     <string name="widget_brightness_up">Augmenter la luminosité</string>
     <string name="diagnostic_white_rescue">Blanc (secours)</string>
+    <string name="music_capture_refused">Capture refusée : sans elle, l\'app ne peut pas entendre ce que joue le téléphone.</string>
+    <string name="music_silent_output">Aucun son capté. Certaines apps interdisent la capture (certains services de streaming), et les téléphones sous Android 8–9 ne le permettent pas toujours : essaie un autre lecteur, ou le micro.</string>
+    <string name="music_silent_mic">Le micro n\'entend rien : une autre app l\'utilise-t-elle ?</string>
 </resources>

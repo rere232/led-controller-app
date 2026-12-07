@@ -49,21 +49,27 @@ class LedService : Service() {
         super.onCreate()
         createChannel(this)
         // startForeground doit suivre startForegroundService de près : notification immédiate.
-        usesMic = controller.state.value.music == MusicSource.MIC
+        usesMic = controller.state.value.music != null
         ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), foregroundType())
         acquireWakeLock()
 
         scope.launch {
             combine(controller.state, controller.backgroundActive) { s, active -> s to active }
                 .distinctUntilChanged()
-                .collect { (_, active) ->
+                .collect { (s, active) ->
+                    if (active) wasActive = true
                     if (!active) {
-                        stopSelf()
+                        // Démarré pour une capture pas encore lancée : on attend qu'elle démarre.
+                        if (wasActive || !captureStarting) stopSelf()
                     } else {
-                        val mic = controller.state.value.music == MusicSource.MIC
-                        if (mic != usesMic) {
-                            // Le micro écran éteint exige le type « microphone » (Android 11+).
+                        // Les deux sources du mode musique passent par RECORD_AUDIO : type « microphone »
+                        // pour continuer écran éteint (Android 11+) ; « mediaProjection » pour la capture.
+                        val mic = s.music != null
+                        val projection = s.music == MusicSource.OUTPUT && this@LedService.projection != null
+                        if (mic != usesMic || projection != usesProjection) {
                             usesMic = mic
+                            usesProjection = projection
+                            if (!projection) releaseProjection()
                             runCatching {
                                 ServiceCompat.startForeground(this@LedService, NOTIFICATION_ID, buildNotification(), foregroundType())
                             }
@@ -85,12 +91,14 @@ class LedService : Service() {
         when (intent?.action) {
             ACTION_STOP_EFFECT -> controller.stopAnyEffect()
             ACTION_TOGGLE_POWER -> controller.togglePower()
+            ACTION_CAPTURE_OUTPUT -> startOutputCapture(intent)
         }
         // Après la mort du processus, l'effet est perdu de toute façon : pas de redémarrage automatique.
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
+        releaseProjection()
         scope.cancel()
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
@@ -106,11 +114,56 @@ class LedService : Service() {
     }
 
     private var usesMic = false
+    private var usesProjection = false
+    private var wasActive = false
+    private var captureStarting = false
+    private var projection: android.media.projection.MediaProjection? = null
+
+    /**
+     * Mode musique « son du téléphone » (Android 10+) : l'utilisateur a accepté la capture.
+     * Android 14 exige le type « mediaProjection » au premier plan avant d'obtenir la projection.
+     */
+    private fun startOutputCapture(intent: Intent) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        val code = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
+        @Suppress("DEPRECATION")
+        val data: Intent? = intent.getParcelableExtra(EXTRA_RESULT_DATA)
+        captureStarting = true
+        val ok = runCatching {
+            usesMic = true
+            usesProjection = true
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), foregroundType())
+            val mpm = getSystemService(android.media.projection.MediaProjectionManager::class.java)
+            val p = mpm.getMediaProjection(code, data ?: error("pas d'autorisation"))
+            p.registerCallback(object : android.media.projection.MediaProjection.Callback() {
+                override fun onStop() {
+                    // Capture arrêtée par le système (ou depuis la barre d'état) : on arrête le mode musique.
+                    projection = null
+                    if (controller.state.value.music == MusicSource.OUTPUT) controller.stopAppEffect()
+                }
+            }, android.os.Handler(mainLooper))
+            projection = p
+            controller.startMusic(MusicSource.OUTPUT, fr.ledlibre.music.PlaybackFrames(p))
+        }.isSuccess
+        captureStarting = false
+        if (!ok) {
+            usesProjection = false
+            releaseProjection()
+            controller.reportMusicFailure()
+            if (!controller.backgroundActive.value) stopSelf()
+        }
+    }
+
+    private fun releaseProjection() {
+        projection?.let { runCatching { it.stop() } }
+        projection = null
+    }
 
     private fun foregroundType(): Int {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return 0
         var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
         if (usesMic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        if (usesProjection) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         return type
     }
 
@@ -164,6 +217,18 @@ class LedService : Service() {
         private const val NOTIFICATION_ID = 1
         const val ACTION_STOP_EFFECT = "fr.ledlibre.action.STOP_EFFECT_INTERNAL"
         const val ACTION_TOGGLE_POWER = "fr.ledlibre.action.TOGGLE_POWER_INTERNAL"
+        const val ACTION_CAPTURE_OUTPUT = "fr.ledlibre.action.CAPTURE_OUTPUT_INTERNAL"
+        private const val EXTRA_RESULT_CODE = "result_code"
+        private const val EXTRA_RESULT_DATA = "result_data"
+
+        /** Lance la capture du son du téléphone avec l'autorisation donnée par l'utilisateur. */
+        fun startOutputCapture(ctx: Context, resultCode: Int, data: Intent) {
+            val i = Intent(ctx, LedService::class.java)
+                .setAction(ACTION_CAPTURE_OUTPUT)
+                .putExtra(EXTRA_RESULT_CODE, resultCode)
+                .putExtra(EXTRA_RESULT_DATA, data)
+            runCatching { ContextCompat.startForegroundService(ctx, i) }
+        }
         private const val WAKE_LOCK_TIMEOUT_MS = 15 * 60_000L
         private const val WAKE_LOCK_RENEW_MS = 10 * 60_000L
 

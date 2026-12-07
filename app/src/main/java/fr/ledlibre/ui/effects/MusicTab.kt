@@ -2,6 +2,7 @@ package fr.ledlibre.ui.effects
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -49,21 +50,38 @@ fun MusicTab(vm: LedViewModel) {
     val s by vm.state.collectAsStateWithLifecycle()
     val level by vm.musicLevel.collectAsStateWithLifecycle()
     val failed by vm.musicFailed.collectAsStateWithLifecycle()
+    val silent by vm.musicSilent.collectAsStateWithLifecycle()
     var source by rememberSaveable { mutableStateOf(MusicSource.MIC) }
     var denied by rememberSaveable { mutableStateOf(false) }
     val askNotifications = rememberNotificationPermissionRequest()
     val spacing = LedTheme.spacing
     val m = s.musicSettings
 
+    // Son du téléphone, Android 10+ : Android demande l'autorisation de capture (fenêtre de partage).
+    var captureRefused by rememberSaveable { mutableStateOf(false) }
+    val captureLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val data = res.data
+        captureRefused = res.resultCode != android.app.Activity.RESULT_OK || data == null
+        if (!captureRefused && data != null) fr.ledlibre.service.LedService.startOutputCapture(ctx, res.resultCode, data)
+    }
+    fun launch() {
+        if (source == MusicSource.OUTPUT && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val mpm = ctx.getSystemService(android.media.projection.MediaProjectionManager::class.java)
+            captureLauncher.launch(mpm.createScreenCaptureIntent())
+        } else {
+            vm.startMusic(source)
+        }
+    }
     // Les deux sources passent par RECORD_AUDIO : demandée ici, à l'activation, jamais avant.
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         denied = !granted
-        if (granted) vm.startMusic(source)
+        if (granted) launch()
     }
     fun start() {
         askNotifications()
+        captureRefused = false
         val granted = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        if (granted) vm.startMusic(source) else micPermission.launch(Manifest.permission.RECORD_AUDIO)
+        if (granted) launch() else micPermission.launch(Manifest.permission.RECORD_AUDIO)
     }
 
     Section(stringResource(R.string.music_source)) {
@@ -92,6 +110,13 @@ fun MusicTab(vm: LedViewModel) {
         }
         if (denied) Text(stringResource(R.string.music_permission_denied), color = MaterialTheme.colorScheme.error)
         if (failed) Text(stringResource(R.string.music_failed), color = MaterialTheme.colorScheme.error)
+        if (captureRefused) Text(stringResource(R.string.music_capture_refused), color = MaterialTheme.colorScheme.error)
+        if (silent && s.music != null) {
+            Text(
+                stringResource(if (s.music == MusicSource.OUTPUT) R.string.music_silent_output else R.string.music_silent_mic),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
     }
 
     Section(stringResource(R.string.music_settings)) {

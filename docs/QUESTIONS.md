@@ -179,3 +179,11 @@ Capture HCI de MohuanLED sur un BJ_LED_M (fichier local, non commité). Elle a r
    → Reste à vérifier : la correspondance bits ↔ jours de la semaine, et si d'autres emplacements existent.
 5. **Effets A et B** : trames identiques à celles de MohuanLED.
 6. **Secours** : Diagnostic → raccourci « Blanc (secours) » = `69 96 05 02 FF FF FF FF`.
+
+## Correctif — mode musique « son joué par le téléphone » (7 décembre 2026)
+
+1. **Visualizer sur la session 0** (exigé par le cahier des charges) : obsolète depuis Android 10 et muet sur beaucoup de téléphones récents. Il ne capte rien, en particulier quand le lecteur utilise la lecture « offload ».
+   → Sur Android 10+, la source « son du téléphone » utilise l'API prévue : la capture de lecture (`AudioPlaybackCapture`). Android affiche alors sa fenêtre d'autorisation de partage, à chaque démarrage. Visualizer reste utilisé sur Android 8 et 9.
+   → Limite : les apps qui interdisent la capture (certains services de streaming) restent muettes. L'app le signale après 4 s de silence et propose le micro.
+2. **Type du foreground service** : les deux sources passent par RECORD_AUDIO, donc le type « microphone » vaut désormais pour les deux. Avant, la source « son du téléphone » était coupée écran éteint. S'y ajoute le type « mediaProjection » pendant une capture de lecture.
+3. **Nouvelle permission** : `FOREGROUND_SERVICE_MEDIA_PROJECTION` (Android 14+), sans rapport avec le réseau.

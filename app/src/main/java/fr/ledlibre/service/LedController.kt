@@ -55,6 +55,7 @@ import fr.ledlibre.music.AudioFrames
 import fr.ledlibre.music.MusicAnalyzer
 import fr.ledlibre.music.MusicSettings
 import fr.ledlibre.music.MusicSource
+import fr.ledlibre.music.SilenceDetector
 import kotlinx.coroutines.launch
 
 /** Effet de l'éditeur en cours : [id] = 0 pour un essai depuis l'éditeur, non enregistré. */
@@ -483,14 +484,23 @@ class LedController(
     val musicFailed: StateFlow<Boolean> = _musicFailed.asStateFlow()
 
     /** Démarre le mode musique : chaque trame audio est analysée puis oubliée. */
+    private val _musicSilent = MutableStateFlow(false)
+
+    /** La source ne renvoie que du silence depuis plusieurs secondes (capture bloquée ?). */
+    val musicSilent: StateFlow<Boolean> = _musicSilent.asStateFlow()
+
     fun startMusic(source: MusicSource, audio: AudioFrames) {
         stopAppEffect()
         _musicFailed.value = false
+        _musicSilent.value = false
         _state.update { it.copy(hwEffect = null, music = source) }
         effectJob = scope.launch {
             val analyzer = MusicAnalyzer(audio.sampleRate)
+            val silence = SilenceDetector(audio.sampleRate)
             try {
                 audio.frames().collect { frame ->
+                    val silent = silence.feed(frame)
+                    if (silent != _musicSilent.value) _musicSilent.value = silent
                     val s = _state.value
                     sendRgb(analyzer.process(frame, s.musicSettings, s.bri))
                     _musicLevel.value = analyzer.currentLevel
@@ -503,8 +513,14 @@ class LedController(
             ensureActive()
             effectJob = null
             _musicLevel.value = 0f
+            _musicSilent.value = false
             _state.update { it.copy(music = null) }
         }
+    }
+
+    /** La capture n'a pas pu démarrer (autorisation refusée, source indisponible). */
+    fun reportMusicFailure() {
+        _musicFailed.value = true
     }
 
     fun setMusicSettings(m: MusicSettings) = _state.update { it.copy(musicSettings = m) }
@@ -540,6 +556,7 @@ class LedController(
         effectJob?.cancel()
         effectJob = null
         _musicLevel.value = 0f
+        _musicSilent.value = false
         _state.update { it.copy(appEffect = null, customEffect = null, music = null) }
     }
 

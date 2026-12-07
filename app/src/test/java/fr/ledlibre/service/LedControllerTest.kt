@@ -356,6 +356,25 @@ class LedControllerTest {
         assertNull(controller.state.value.music)
     }
 
+    @Test fun silent_source_is_reported() = runBlocking {
+        ready()
+        val n = fr.ledlibre.music.MusicAnalyzer.FRAME_SIZE
+        val mute = object : fr.ledlibre.music.AudioFrames {
+            override val sampleRate = 44_100
+            // 6 s de silence d'un coup, puis la source reste ouverte.
+            override fun frames() = kotlinx.coroutines.flow.flow {
+                repeat(44_100 * 6 / n) { emit(FloatArray(n)) }
+                kotlinx.coroutines.awaitCancellation()
+            }
+        }
+        controller.startMusic(fr.ledlibre.music.MusicSource.OUTPUT, mute)
+        delay(500)
+        assertTrue(controller.musicSilent.value)
+        controller.stopAnyEffect()
+        delay(100)
+        assertTrue(!controller.musicSilent.value)
+    }
+
     @Test fun music_source_failure_is_reported() = runBlocking {
         ready()
         val broken = object : fr.ledlibre.music.AudioFrames {
