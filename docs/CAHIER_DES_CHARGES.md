@@ -22,6 +22,31 @@ LED Libre v2 doit devenir une app de contrôle complète, multilingue et personn
 5. minSdk 26, targetSdk = dernière version stable, Kotlin + Compose uniquement (pas de XML de layout).
 6. Licence open source (MIT ou GPL-3.0, à trancher) et compatible F-Droid : build reproductible, aucune dépendance propriétaire (pas de Google Play Services).
 
+## Capacités du contrôleur
+
+Le contrôleur sait faire plus que ce qu'utilise la v1 : une 2ᵉ famille d'effets, une horloge et des programmations qu'il exécute seul. Trames relevées dans les logs HCI de [8none1/bj\_led](https://github.com/8none1/bj_led/tree/main/bt_snoops) ; aucune réponse n'est jamais renvoyée par le contrôleur.
+
+| Fonction | Trame | État | Lot |
+| --- | --- | --- | --- |
+| OFF | `69 96 02 01 00` | Utilisé en v1 | — |
+| ON | `69 96 02 01 01` | Utilisé en v1 | — |
+| ON avec couleur | `69 96 06 01 01 RR GG BB WW` | Confirmé, non utilisé | 2 |
+| Couleur | `69 96 05 02 RR GG BB` | Utilisé en v1 | — |
+| Effets famille A (22) | `69 96 03 03 <00–15> <vitesse 01–0A>` | Utilisé en v1 | — |
+| Effets famille B (10) | `69 96 03 04 <00–09> <vitesse 01–0A>` | Confirmé, non utilisé | 2 |
+| Réglage de l'horloge | `69 96 06 07 <timestamp Unix, 4 octets> 00` | Confirmé, non utilisé | 4 |
+| Programmation intégrée | `69 96 06 05 01 <jours> <HH> <MM> 00` | Partiellement compris | 4 |
+| Micro intégré (mode musique) | inconnue | Existe à la télécommande, trame BLE à trouver | 3 |
+| Ordre des canaux RVB | inconnue | Réglable dans MohuanLED d'après le manuel | 2 |
+
+**À vérifier sur le vrai ruban avant d'implémenter**
+
+- Programmation : l'octet « jours » est un masque (bit 7 probablement « activé », bits 0 à 6 les jours). Le sens du `01` (action ON/OFF ou numéro de slot ?) et du `00` final reste inconnu. Le nombre de programmations stockables aussi.
+- Horloge : l'octet final `00` pourrait être un fuseau horaire. Tester en envoyant l'heure locale puis l'heure UTC.
+- Les noms des 10 effets de la famille B sont à relever visuellement, effet par effet.
+- Micro intégré et ordre RVB : capturer un log HCI pendant que MohuanLED active ces fonctions, une à la fois.
+- L'écran Diagnostic (envoi de trames hex libres) sert d'outil pour toutes ces vérifications : il passe donc au lot 1.
+
 ## Architecture cible
 
 Avant toute nouvelle fonction, le code doit être découpé en couches : aujourd'hui `LedBle` vit dans le ViewModel et meurt avec l'écran.
@@ -29,6 +54,33 @@ Avant toute nouvelle fonction, le code doit être découpé en couches : aujourd
 &#91;embedded content: architecture cible · 5 couches\]
 
 L'UI, les widgets et les intents appellent tous le même `LedController`. Le service garde la connexion BLE et fait tourner les effets, écran éteint compris. `protocol` ne dépend d'aucune API Android, pour être testé sans téléphone.
+
+## Navigation et écrans
+
+L'app passe d'un écran unique à 4 onglets en barre du bas, avec Appareils et Réglages ouverts depuis l'en-tête. Chaque onglet tient sur un écran sans défilement long ; le détail part dans des sous-pages.
+
+&#91;embedded content: navigation · 4 onglets, 6 sous-pages\]
+
+| Écran | Contenu |
+| --- | --- |
+| Accueil | Pastille de couleur actuelle, roue compacte, luminosité, 8 favoris, 4 scènes épinglées, effet en cours avec bouton Stop |
+| Couleur avancée | Onglets Roue · RVB · Hex · Blanc (Kelvin), ajout aux favoris, réordonnancement des favoris |
+| Effets | Trois sous-onglets : Contrôleur (familles A et B, 32 effets, grille avec aperçu animé + vitesse), Maison (liste, bouton Créer), Musique (micro du téléphone, micro intégré si trouvé) |
+| Éditeur d'effet | Liste d'étapes, courbe, durée, boucle ou unique, aperçu, partage JSON |
+| Scènes | Grille de cartes (nom, icône, couleur), tap = appliquer, appui long = modifier, bouton Créer depuis l'état actuel |
+| Éditeur de scène | État par ruban ou groupe, icône, épingler sur l'accueil, export |
+| Planning | Liste des horaires (badge « app » ou « contrôleur »), minuteur de sommeil, réveil lumineux |
+| Éditeur d'horaire | Jours, heure, action ; choix entre exécution par l'app (scènes, effets maison) ou par le contrôleur (ON/OFF, fonctionne téléphone éteint) |
+| Appareils et groupes | Liste avec statut et RSSI, scan, groupes ; détail par ruban : surnom, icône, calibration, ordre RVB, Faire clignoter, synchroniser l'horloge, Oublier |
+| Réglages | Apparence, Langue, Comportement (reconnexion, service d'arrière-plan), Intégrations (intents), Sauvegarde (export/import global), Diagnostic, À propos (version, licence, sources) |
+
+**Exigences techniques**
+
+- Navigation Compose avec routes typées (`@Serializable`), un seul `NavHost`, état de chaque onglet conservé quand on change d'onglet.
+- `NavigationBar` sur téléphone en portrait, `NavigationRail` en paysage et sur tablette (WindowSizeClass).
+- Retour prédictif Android 14+, transitions courtes (150 à 250 ms), désactivées avec « Réduire les animations ».
+- Deep links internes (`ledlibre://scene/{id}`, `ledlibre://effects`) utilisés par les widgets, la tuile et les raccourcis.
+- Le sélecteur de ruban ou groupe de l'en-tête définit la cible de toutes les commandes, sur tous les onglets.
 
 ## Thèmes et couleurs
 
@@ -176,12 +228,37 @@ Chaque lot doit compiler, passer les tests et produire un APK signé sans interv
 
 Le travail se fait en 6 lots, chacun livré dans une branche et une PR séparées, compilable et utilisable seul.
 
-| Lot | Contenu | Terminé quand |
-| --- | --- | --- |
-| 0. Fondations | Refactor en couches, DataStore + Room, version catalog, wrapper, CI, tests du protocole | La v1 fonctionne à l'identique, CI verte, test anti-`INTERNET` en place |
-| 1. Apparence et langues | Thèmes, palettes, AMOLED, icône adaptative, splash, extraction des chaînes, fr + en, langue par app | Bascule thème et langue sans redémarrage, zéro texte en dur (lint) |
-| 2. Contrôle | Roue chromatique, RVB, hex, Kelvin, calibration, ordre des canaux, scènes, export/import | Une scène exportée puis réimportée redonne le même état |
-| 3. Arrière-plan et effets | Foreground service, éditeur d'effets, nouveaux effets, mode musique | Un effet maison tourne 30 min écran éteint sans coupure |
-| 4. Multi-rubans et automatisation | Appareils mémorisés, groupes, programmations, minuteur, réveil, tuile, widgets, intents | Une programmation à 7 h 00 allume le ruban à ± 1 min, téléphone en veille |
-| 5. Finitions | Accessibilité, diagnostic, de/it/es, Fastlane, release signée | Passage TalkBack complet, APK signé publié sur un tag |
+| Lot | Contenu | Terminé quand | État |
+| --- | --- | --- | --- |
+| 0. Fondations | Couches `protocol` / `ble` / `data` / `effects` / `service` / `ui`, DataStore + Room avec migration v1, version catalog, wrapper, CI, test anti-`INTERNET`, chaînes en + fr | La v1 fonctionne à l'identique, CI verte | Fait |
+| 1. Navigation, apparence, diagnostic | 4 onglets + Appareils + Réglages (pages vides mais navigables), thèmes, palettes, AMOLED, icône adaptative, splash, langue par app, écran Diagnostic avec envoi de trames hex, tests Room sur vrai SQLite | Toutes les pages s'ouvrent, thème et langue changent sans redémarrage, une trame hex libre allume le ruban | À faire |
+| 2. Contrôle | Couleur avancée (roue, RVB, hex, Kelvin), calibration, ordre RVB, effets famille B, ON avec couleur, scènes, export/import | Une scène exportée puis réimportée redonne le même état ; les 32 effets fonctionnent | À faire |
+| 3. Arrière-plan et effets | Foreground service, éditeur d'effets, nouveaux effets, mode musique (micro du téléphone, micro intégré si la trame est trouvée) | Un effet maison tourne 30 min écran éteint sans coupure | À faire |
+| 4. Multi-rubans et automatisation | Appareils mémorisés, groupes, synchronisation de l'horloge, programmations app et contrôleur, minuteur, réveil, tuile, widgets, intents | Une programmation contrôleur à 7 h 00 allume le ruban à ± 1 min, téléphone éteint | À faire |
+| 5. Finitions | Accessibilité, tests UI Compose, de/it/es, detekt + ktlint, R8, Fastlane, release signée | Passage TalkBack complet, APK signé sous 8 Mo publié sur un tag | À faire |
 
+**Questions ouvertes**
+
+
+
+## Consignes pour Claude Code
+
+Colle ce bloc au début de chaque session, avec le numéro du lot visé.
+
+```markdown
+Tu travailles sur LED Libre, une app Android (Kotlin + Jetpack Compose) qui pilote
+en BLE les contrôleurs LED "BJ_LED". Le cahier des charges complet est dans
+docs/CAHIER_DES_CHARGES.md. Implémente uniquement le lot N.
+
+Règles :
+- Jamais de permission INTERNET ni de dépendance qui en ajoute une.
+- Ne modifie pas les trames de BjProtocol sans test qui le justifie.
+- Aucun texte en dur dans l'UI : tout passe par strings.xml (en + fr).
+- Petits commits clairs ; ./gradlew build test lint doit passer avant chaque commit.
+- Si une exigence est ambiguë, note-la dans docs/QUESTIONS.md et choisis
+  l'option la plus simple, au lieu de t'arrêter.
+- À la fin : résume ce qui est fait, ce qui reste, et comment tester
+  sur un vrai téléphone.
+```
+
+Pour que Claude Code y ait accès, exporte ce document en Markdown et place-le dans `docs/CAHIER_DES_CHARGES.md` du dépôt.
