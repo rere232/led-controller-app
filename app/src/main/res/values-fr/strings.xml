@@ -436,4 +436,5 @@
     <string name="widget_no_scenes">Pas encore de scène</string>
     <string name="widget_brightness_down">Baisser la luminosité</string>
     <string name="widget_brightness_up">Augmenter la luminosité</string>
+    <string name="diagnostic_white_rescue">Blanc (secours)</string>
 </resources>

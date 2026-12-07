@@ -112,7 +112,11 @@ fun DiagnosticScreen(vm: LedViewModel, onBack: () -> Unit) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
                 AssistChip(onClick = { input = Hex.format(BjProtocol.power(true)) }, label = { Text(stringResource(R.string.power_on)) })
                 AssistChip(onClick = { input = Hex.format(BjProtocol.power(false)) }, label = { Text(stringResource(R.string.power_off)) })
-                // Trame relevée mais jamais utilisée : à vérifier sur le vrai ruban (sens de l'octet WW).
+                // Secours : blanc à pleine luminosité (rallume un ruban resté « noir »).
+                AssistChip(
+                    onClick = { input = Hex.format(BjProtocol.color(0xFF, 0xFF, 0xFF)) },
+                    label = { Text(stringResource(R.string.diagnostic_white_rescue)) },
+                )
                 AssistChip(
                     onClick = { input = Hex.format(BjProtocol.powerOnWithColor(255, 0, 0)) },
                     label = { Text(stringResource(R.string.diagnostic_on_with_color)) },

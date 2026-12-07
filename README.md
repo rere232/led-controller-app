@@ -53,10 +53,10 @@ Les tests unitaires (`app/src/test`) couvrent les trames, les conversions, les e
 |---|---|
 | ON | `69 96 02 01 01` |
 | OFF | `69 96 02 01 00` |
-| Couleur | `69 96 05 02 RR GG BB` |
+| Couleur | `69 96 05 02 RR GG BB VV` (VV = luminosité, mémorisée par le contrôleur) |
 | Effet famille A (22) | `69 96 03 03 ID VITESSE` (ID de 00 à 15, vitesse de 01 = rapide à 0A = lent) |
 | Effet famille B (10) | `69 96 03 04 ID VITESSE` (ID de 00 à 09) |
-| ON avec couleur | `69 96 06 01 01 RR GG BB WW` (WW à vérifier) |
+| ON avec couleur | `69 96 06 01 01 RR GG BB VV` (VV = luminosité) |
 
 Le contrôleur n'a pas de commande de luminosité : on réduit simplement les valeurs RVB.
 

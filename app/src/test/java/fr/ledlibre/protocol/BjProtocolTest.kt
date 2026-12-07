@@ -12,10 +12,10 @@ class BjProtocolTest {
 
     @Test fun power_off() = assertArrayEquals(hex("69 96 02 01 00"), BjProtocol.power(false))
 
-    @Test fun color() = assertArrayEquals(hex("69 96 05 02 FF 80 00"), BjProtocol.color(255, 128, 0))
+    @Test fun color() = assertArrayEquals(hex("69 96 05 02 FF 80 00 FF"), BjProtocol.color(255, 128, 0))
 
     @Test fun color_is_clamped() =
-        assertArrayEquals(hex("69 96 05 02 00 FF 00"), BjProtocol.color(-20, 300, 0))
+        assertArrayEquals(hex("69 96 05 02 00 FF 00 FF"), BjProtocol.color(-20, 300, 0))
 
     @Test fun effect() = assertArrayEquals(hex("69 96 03 03 0B 05"), BjProtocol.effect(11, 5))
 

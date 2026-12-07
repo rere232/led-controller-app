@@ -262,16 +262,18 @@ class LedController(
     }
 
     /** Met le contrôleur à l'heure locale (trame d'horloge, à valider sur le vrai ruban). */
-    fun syncClock(nowMillis: Long = clock()) {
-        val offset = java.util.TimeZone.getDefault().getOffset(nowMillis) / 1000
-        broadcast(KEY_CLOCK, BjProtocol.setClock(nowMillis / 1000 + offset))
+    fun syncClock(nowMillis: Long = clock()) = broadcast(KEY_CLOCK, clockFrame(nowMillis))
+
+    /** Heure UTC + décalage horaire en heures (comme MohuanLED). */
+    private fun clockFrame(nowMillis: Long): ByteArray {
+        val offsetHours = java.util.TimeZone.getDefault().getOffset(nowMillis) / 3_600_000
+        return BjProtocol.setClock(nowMillis / 1000, offsetHours)
     }
 
     /** Envoie une programmation exécutée par le contrôleur lui-même (ON/OFF à heure fixe). */
     fun sendControllerSchedule(on: Boolean, weekMask: Int, hour: Int, minute: Int, enabled: Boolean = true) {
         syncClock()
-        // Action : 0x01 relevé dans les logs pour un allumage ; 0x00 supposé pour l'extinction.
-        broadcast(KEY_SCHEDULE, BjProtocol.schedule(if (on) 1 else 0, BjProtocol.scheduleDays(weekMask, enabled), hour, minute))
+        broadcast(KEY_SCHEDULE, BjProtocol.schedule(on, BjProtocol.scheduleDays(weekMask, enabled), hour, minute))
     }
 
     // ---------- Minuteur de sommeil ----------
@@ -633,11 +635,7 @@ class LedController(
     }
 
     /** Met un seul ruban à l'heure. */
-    fun syncClock(address: String) {
-        val now = clock()
-        val offset = java.util.TimeZone.getDefault().getOffset(now) / 1000
-        link.send(address, KEY_CLOCK, BjProtocol.setClock(now / 1000 + offset))
-    }
+    fun syncClock(address: String) = link.send(address, KEY_CLOCK, clockFrame(clock()))
 
     /** Identification : 3 flashs blancs, puis retour à la couleur choisie. */
     fun blink() {

@@ -104,7 +104,7 @@ class SchedulingTest {
         knownStrip()
         val sent = runner.sendToController(ScheduleRule(hour = 7, minute = 0, daysMask = ScheduleRule.WEEKDAYS, executor = Executor.CONTROLLER))
         assertTrue(sent)
-        assertArrayEquals(BjProtocol.schedule(1, 0x9F, 7, 0), link.last(strip, "schedule"))
+        assertArrayEquals(BjProtocol.schedule(on = true, days = 0x9F, hour = 7, minute = 0), link.last(strip, "schedule"))
         assertNotNull(link.last(strip, "clock"))
     }
 

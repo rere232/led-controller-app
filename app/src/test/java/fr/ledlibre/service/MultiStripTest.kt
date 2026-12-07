@@ -161,7 +161,7 @@ class MultiStripTest {
         ready()
         controller.setTarget(TargetRef.Device(a))
         controller.sendControllerSchedule(on = true, weekMask = 0x1F, hour = 7, minute = 0)
-        assertArrayEquals(BjProtocol.schedule(1, 0x9F, 7, 0), link.last(a, "schedule"))
+        assertArrayEquals(BjProtocol.schedule(on = true, days = 0x9F, hour = 7, minute = 0), link.last(a, "schedule"))
         val clock = link.last(a, "clock")
         assertEquals(0x07.toByte(), clock[3])
     }

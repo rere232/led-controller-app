@@ -443,4 +443,5 @@
     <string name="widget_brightness_up">Raise brightness</string>
     <string name="widget_minus_symbol" translatable="false">−</string>
     <string name="widget_plus_symbol" translatable="false">+</string>
+    <string name="diagnostic_white_rescue">White (rescue)</string>
 </resources>

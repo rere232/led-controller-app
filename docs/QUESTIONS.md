@@ -166,3 +166,16 @@ Exigences ambiguës rencontrées pendant le développement. Pour chacune, l'opti
 10. **Démarrage du service depuis l'arrière-plan.** Les horaires passent par une alarme exacte, une exemption d'Android. La tuile, les widgets et les intents peuvent être refusés par Android 14+ dans certains cas ; la commande s'exécute quand même tant que le processus vit. À vérifier sur le téléphone.
 
 11. **Nouvelles permissions** : `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` (reposer les alarmes après un redémarrage).
+
+## Correctif — trames du BJ_LED_M (7 décembre 2026)
+
+Capture HCI de MohuanLED sur un BJ_LED_M (fichier local, non commité). Elle a révélé et corrigé ces trames, chacune verrouillée par `CapturedFramesTest` :
+
+1. **Couleur** : `69 96 05 02 RR GG BB VV`. La v1 n'envoyait que 3 octets alors que la longueur (05) en annonce 4. Le BJ_LED_M lisait une luminosité nulle, la mémorisait et restait noir, même après une coupure de courant.
+   → VV = maximum de R, G, B, comme MohuanLED. **À vérifier** : un contrôleur « BJ_LED » plus ancien accepte-t-il aussi ce 4ᵉ octet ? La longueur 05 le laisse penser.
+2. **ON avec couleur** : le dernier octet est la luminosité. Il valait 0 par défaut, ce qui rallumait en noir ; il vaut maintenant le maximum de R, G, B.
+3. **Horloge** : timestamp Unix **UTC** + décalage horaire en heures. L'app envoyait l'heure locale et 00.
+4. **Programmation** : `<slot> <jours> <HH> <MM> <action>`. L'app inversait slot et action : un horaire « allumer » aurait programmé l'emplacement d'extinction.
+   → Reste à vérifier : la correspondance bits ↔ jours de la semaine, et si d'autres emplacements existent.
+5. **Effets A et B** : trames identiques à celles de MohuanLED.
+6. **Secours** : Diagnostic → raccourci « Blanc (secours) » = `69 96 05 02 FF FF FF FF`.

@@ -37,5 +37,5 @@ class HexTest {
         assertEquals(Hex.Result.Ok(ByteArray(20)), Hex.parse("00".repeat(20)))
     }
 
-    @Test fun format() = assertEquals("69 96 05 02 FF 80 00", Hex.format(BjProtocol.color(255, 128, 0)))
+    @Test fun format() = assertEquals("69 96 05 02 FF 80 00 FF", Hex.format(BjProtocol.color(255, 128, 0)))
 }

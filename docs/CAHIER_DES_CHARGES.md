@@ -39,12 +39,12 @@ Le contrôleur sait faire plus que ce qu'utilise la v1 : une 2ᵉ famille d'effe
 | --- | --- | --- | --- |
 | OFF | `69 96 02 01 00` | Utilisé en v1 | — |
 | ON | `69 96 02 01 01` | Utilisé en v1 | — |
-| ON avec couleur | `69 96 06 01 01 RR GG BB WW` | Confirmé, non utilisé | 2 |
-| Couleur | `69 96 05 02 RR GG BB` | Utilisé en v1 | — |
+| ON avec couleur | `69 96 06 01 01 RR GG BB VV` | Confirmé : VV = luminosité (MohuanLED envoie `FF FF FF 7F`) | 2 |
+| Couleur | `69 96 05 02 RR GG BB VV` | Confirmé (capture BJ_LED_M) : VV = luminosité, mémorisée par le contrôleur. La v1 n'envoyait pas VV : un BJ_LED_M restait noir | 2 |
 | Effets famille A (22) | `69 96 03 03 <00–15> <vitesse 01–0A>` | Utilisé en v1 | — |
 | Effets famille B (10) | `69 96 03 04 <00–09> <vitesse 01–0A>` | Confirmé, non utilisé | 2 |
-| Réglage de l'horloge | `69 96 06 07 <timestamp Unix, 4 octets> 00` | Confirmé, non utilisé | 4 |
-| Programmation intégrée | `69 96 06 05 01 <jours> <HH> <MM> 00` | Partiellement compris | 4 |
+| Réglage de l'horloge | `69 96 06 07 <timestamp Unix UTC, 4 octets gros-boutistes> <fuseau>` | Confirmé (capture) : dernier octet = 01 en France, décalage horaire en heures | 4 |
+| Programmation intégrée | `69 96 06 05 <slot> <jours> <HH> <MM> <action>` | Capture : slot 00 + action 01 (allumage), slot 01 + action 00 (extinction) ; bit 7 des jours = activée | 4 |
 | Micro intégré (mode musique) | inconnue | Existe à la télécommande, trame BLE à trouver | 3 |
 | Ordre des canaux RVB | inconnue | Réglable dans MohuanLED d'après le manuel | 2 |
 

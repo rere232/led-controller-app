@@ -23,7 +23,7 @@ class ColorExtrasTest {
         assertArrayEquals(BjProtocol.effect(21, 3), BjProtocol.effect(EffectFamily.A, 21, 3))
 
     @Test fun power_on_with_color_frame() =
-        assertArrayEquals(hex("69 96 06 01 01 FF 80 00 00"), BjProtocol.powerOnWithColor(255, 128, 0))
+        assertArrayEquals(hex("69 96 06 01 01 FF 80 00 FF"), BjProtocol.powerOnWithColor(255, 128, 0))
 
     @Test fun families_total_32_effects() =
         assertEquals(32, EffectFamily.entries.sumOf { it.count })

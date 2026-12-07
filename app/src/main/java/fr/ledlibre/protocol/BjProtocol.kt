@@ -43,9 +43,17 @@ object BjProtocol {
 
     fun power(on: Boolean) = frame(0x69, 0x96, 0x02, 0x01, if (on) 0x01 else 0x00)
 
-    fun color(r: Int, g: Int, b: Int) = frame(
+    /**
+     * Couleur : `69 96 05 02 RR GG BB VV`. La longueur (05) annonce 4 octets après la commande :
+     * [v] est la luminosité, que le contrôleur mémorise (même après coupure de courant).
+     *
+     * Capture HCI de MohuanLED sur un BJ_LED_M : RR GG BB déjà proportionnels à la luminosité,
+     * et VV = leur maximum. La v1 n'envoyait que 3 octets : le contrôleur lisait VV = 0 et restait
+     * noir. Voir CapturedFramesTest.
+     */
+    fun color(r: Int, g: Int, b: Int, v: Int = maxOf(r, g, b)) = frame(
         0x69, 0x96, 0x05, 0x02,
-        r.coerceIn(0, 255), g.coerceIn(0, 255), b.coerceIn(0, 255)
+        r.coerceIn(0, 255), g.coerceIn(0, 255), b.coerceIn(0, 255), v.coerceIn(0, 255)
     )
 
     /** speedByte : 0x01 = rapide ... 0x0A = lent */
@@ -59,34 +67,42 @@ object BjProtocol {
     )
 
     /**
-     * ON avec couleur en une seule trame : `69 96 06 01 01 RR GG BB WW`.
-     * Relevée dans les logs HCI ; le sens de WW (canal blanc ?) reste à vérifier sur le vrai ruban.
+     * ON avec couleur en une seule trame : `69 96 06 01 01 RR GG BB VV`.
+     * VV est la luminosité, comme pour [color] (MohuanLED envoie `FF FF FF 7F`) : jamais 0 par défaut,
+     * sinon le ruban s'allume… en noir.
      */
-    fun powerOnWithColor(r: Int, g: Int, b: Int, w: Int = 0) = frame(
+    fun powerOnWithColor(r: Int, g: Int, b: Int, w: Int = maxOf(r, g, b)) = frame(
         0x69, 0x96, 0x06, 0x01, 0x01,
         r.coerceIn(0, 255), g.coerceIn(0, 255), b.coerceIn(0, 255), w.coerceIn(0, 255)
     )
 
     /**
-     * Mise à l'heure du contrôleur : `69 96 06 07 <timestamp, 4 octets> 00`.
-     * Relevée dans les logs HCI. À vérifier sur le vrai ruban : ordre des octets (gros-boutiste
-     * supposé), heure locale ou UTC, sens du dernier octet (fuseau ?). [tail] permet d'essayer.
+     * Mise à l'heure du contrôleur : `69 96 06 07 <timestamp Unix UTC, 4 octets gros-boutistes> <fuseau>`.
+     * Capture HCI de MohuanLED (téléphone en France, UTC+1) : timestamp UTC exact et dernier octet = 01,
+     * donc vraisemblablement le décalage horaire en heures. Voir CapturedFramesTest.
      */
-    fun setClock(epochSeconds: Long, tail: Int = 0) = frame(
+    fun setClock(epochSecondsUtc: Long, utcOffsetHours: Int) = frame(
         0x69, 0x96, 0x06, 0x07,
-        (epochSeconds ushr 24 and 0xFF).toInt(), (epochSeconds ushr 16 and 0xFF).toInt(),
-        (epochSeconds ushr 8 and 0xFF).toInt(), (epochSeconds and 0xFF).toInt(),
-        tail.coerceIn(0, 255),
+        (epochSecondsUtc ushr 24 and 0xFF).toInt(), (epochSecondsUtc ushr 16 and 0xFF).toInt(),
+        (epochSecondsUtc ushr 8 and 0xFF).toInt(), (epochSecondsUtc and 0xFF).toInt(),
+        utcOffsetHours and 0xFF,
     )
 
     /**
-     * Programmation exécutée par le contrôleur : `69 96 06 05 <action> <jours> <HH> <MM> 00`.
-     * Partiellement comprise : [days] est un masque (bit 7 = activée, bits 0 à 6 = jours),
-     * [action] vaut 0x01 dans les logs (ON ? numéro de programmation ?).
+     * Programmation exécutée par le contrôleur : `69 96 06 05 <slot> <jours> <HH> <MM> <action>`.
+     * Capture HCI de MohuanLED : deux emplacements, 00 suivi d'action 01 et 01 suivi d'action 00,
+     * soit vraisemblablement « minuterie d'allumage » et « minuterie d'extinction ».
+     * [days] : bit 7 = activée (l'app MohuanLED le bascule), bits 0 à 6 = jours (correspondance à vérifier).
      */
-    fun schedule(action: Int, days: Int, hour: Int, minute: Int) = frame(
-        0x69, 0x96, 0x06, 0x05, action.coerceIn(0, 255), days and 0xFF, hour.coerceIn(0, 23), minute.coerceIn(0, 59), 0x00,
+    fun schedule(on: Boolean, days: Int, hour: Int, minute: Int) = frame(
+        0x69, 0x96, 0x06, 0x05,
+        if (on) SCHEDULE_SLOT_ON else SCHEDULE_SLOT_OFF,
+        days and 0xFF, hour.coerceIn(0, 23), minute.coerceIn(0, 59),
+        if (on) 0x01 else 0x00,
     )
+
+    const val SCHEDULE_SLOT_ON = 0x00
+    const val SCHEDULE_SLOT_OFF = 0x01
 
     /** Masque des jours pour [schedule] : bit 7 = activée, puis lundi = bit 0 … dimanche = bit 6 (supposé). */
     fun scheduleDays(weekMask: Int, enabled: Boolean = true) = (weekMask and 0x7F) or (if (enabled) 0x80 else 0)

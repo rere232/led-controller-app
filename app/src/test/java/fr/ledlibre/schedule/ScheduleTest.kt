@@ -23,10 +23,10 @@ class ScheduleTest {
     // ----- Trames -----
 
     @Test fun clock_frame() =
-        assertArrayEquals(hex("69 96 06 07 6A 3B C1 00 00"), BjProtocol.setClock(0x6A3BC100))
+        assertArrayEquals(hex("69 96 06 07 6A 3B C1 00 01"), BjProtocol.setClock(0x6A3BC100, utcOffsetHours = 1))
 
     @Test fun schedule_frame() =
-        assertArrayEquals(hex("69 96 06 05 01 9F 07 00 00"), BjProtocol.schedule(1, BjProtocol.scheduleDays(0x1F), 7, 0))
+        assertArrayEquals(hex("69 96 06 05 00 9F 07 00 01"), BjProtocol.schedule(on = true, BjProtocol.scheduleDays(0x1F), 7, 0))
 
     @Test fun schedule_days_mask() {
         assertEquals(0xFF, BjProtocol.scheduleDays(0x7F))
