@@ -57,6 +57,7 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
     private val pending = LinkedHashMap<String, ByteArray>()
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private var scanTimeout: Job? = null
+    private val limiter = FrameRateLimiter()
 
     init {
         scope.launch { writerLoop() }
@@ -198,6 +199,8 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
             while (true) {
                 val g = gatt ?: break
                 val c = writeChar ?: break
+                // Attente avant de dépiler : si la couleur change entre-temps, c'est la plus récente qui part.
+                limiter.awaitSlot()
                 val (key, data) = synchronized(lock) {
                     val k = pending.keys.firstOrNull()
                     if (k != null) k to pending.remove(k)!! else null
@@ -210,11 +213,11 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
                 else BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
 
                 val written = write(g, c, data, type)
+                limiter.markSent()
                 if (written) {
                     withTimeoutOrNull(500) { ack.await() }
                 }
                 _sentLog.update { it.appendCapped(SentFrame(System.currentTimeMillis(), key, Hex.format(data), written)) }
-                delay(12)
             }
         }
     }
