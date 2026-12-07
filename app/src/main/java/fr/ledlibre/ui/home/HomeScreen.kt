@@ -28,6 +28,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.setValue
+import kotlin.math.roundToInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ledlibre.R
 import fr.ledlibre.ble.LinkStatus
@@ -95,6 +97,8 @@ fun HomeScreen(
                 }
             }
         }
+
+        SleepTimer(vm)
 
         // Effet en cours, avec bouton Stop.
         val effectName = s.music?.let { stringResource(R.string.effects_tab_music) }
@@ -167,6 +171,37 @@ fun HomeScreen(
             TextButton(onClick = onAdvancedColor, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.title_advanced_color))
             }
+        }
+    }
+}
+
+/** Minuteur de sommeil : extinction progressive en 5 à 60 min. */
+@Composable
+private fun SleepTimer(vm: LedViewModel) {
+    val s by vm.state.collectAsStateWithLifecycle()
+    var minutes by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(30) }
+    Section(stringResource(R.string.sleep_timer)) {
+        val ends = s.sleepEndsAt
+        if (ends != null) {
+            var now by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
+            androidx.compose.runtime.LaunchedEffect(ends) {
+                while (now < ends) {
+                    kotlinx.coroutines.delay(1_000)
+                    now = System.currentTimeMillis()
+                }
+            }
+            val left = ((ends - now) / 60_000 + 1).toInt().coerceAtLeast(1)
+            Text(androidx.compose.ui.res.pluralStringResource(R.plurals.sleep_timer_left, left, left))
+            OutlinedButton(onClick = vm::cancelSleepTimer) { Text(stringResource(R.string.sleep_timer_cancel)) }
+        } else {
+            Label(stringResource(R.string.duration_minutes, minutes))
+            androidx.compose.material3.Slider(
+                value = minutes.toFloat(),
+                onValueChange = { minutes = (it / 5).roundToInt() * 5 },
+                valueRange = 5f..60f,
+                steps = 10,
+            )
+            OutlinedButton(onClick = { vm.startSleepTimer(minutes) }) { Text(stringResource(R.string.sleep_timer_start)) }
         }
     }
 }

@@ -9,7 +9,6 @@
     <string name="status_connected">Connected</string>
     <string name="action_scan">Scan</string>
     <string name="action_stop_scan">Stop</string>
-    <string name="action_disconnect">Disconnect</string>
     <string name="device_unnamed">Unnamed</string>
     <string name="device_details">%1$s  ·  %2$d dBm</string>
 
@@ -240,7 +239,6 @@
     <string name="action_delete">Delete</string>
 
     <!-- Détail du ruban, calibration -->
-    <string name="calibration_needs_connection">Connect this strip to identify or calibrate it.</string>
     <string name="device_identify">Identify</string>
     <string name="device_identify_text">Flashes the strip white 3 times to recognize it.</string>
     <string name="device_blink">Flash</string>
@@ -338,5 +336,40 @@
     <plurals name="msg_too_many_connections">
         <item quantity="one">Could not connect: %d strip is already connected. Your phone may not handle more simultaneous connections.</item>
         <item quantity="other">Could not connect: %d strips are already connected. Your phone may not handle more simultaneous connections.</item>
+    </plurals>
+
+    <!-- Plusieurs rubans, groupes, minuteur -->
+    <string name="status_reconnecting">Reconnecting…</string>
+    <string name="status_reconnecting_in">Reconnecting in %1$d s</string>
+    <string name="devices_known">My strips</string>
+    <string name="devices_none">No strip yet: scan to find one.</string>
+    <string name="devices_groups">Groups</string>
+    <string name="devices_groups_text">A command sent to a group goes to each of its connected strips at the same time.</string>
+    <string name="group_create">Create a group</string>
+    <string name="group_edit">Edit the group</string>
+    <string name="group_delete">Delete the group</string>
+    <string name="devices_scan">Find strips</string>
+    <string name="device_details_known">%1$s  ·  %2$d dBm  ·  known</string>
+    <string name="device_connect_this">Control this strip</string>
+    <string name="device_label">Name and icon</string>
+    <string name="device_nickname">Nickname</string>
+    <string name="device_sync_clock">Set the clock</string>
+    <string name="device_sync_clock_text">Sends the phone\'s time to the controller, for schedules it runs by itself.</string>
+    <string name="device_forget">Forget</string>
+    <string name="device_forget_title">Forget this strip?</string>
+    <string name="device_forget_text">It will be disconnected and removed from your list and groups. Its calibration is lost.</string>
+    <string name="target_choose">Choose the strip or group</string>
+    <string name="target_status">%1$s · %2$s</string>
+    <string name="target_group">Group: %1$s</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_timer_start">Fade out and turn off</string>
+    <string name="sleep_timer_cancel">Cancel the timer</string>
+    <plurals name="sleep_timer_left">
+        <item quantity="one">Off in %d minute</item>
+        <item quantity="other">Off in %d minutes</item>
+    </plurals>
+    <plurals name="group_connected_count">
+        <item quantity="one">%1$d of %2$d connected</item>
+        <item quantity="other">%1$d of %2$d connected</item>
     </plurals>
 </resources>

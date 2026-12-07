@@ -142,7 +142,8 @@ class LedController(
     private val groupMembers = MutableStateFlow<Map<Long, Set<String>>>(emptyMap())
 
     /** Calibration de chaque ruban mémorisé. */
-    private val calibrations = MutableStateFlow<Map<String, Calibration>>(emptyMap())
+    private val _calibrations = MutableStateFlow<Map<String, Calibration>>(emptyMap())
+    val calibrations: StateFlow<Map<String, Calibration>> = _calibrations.asStateFlow()
 
     /** Commandes en cours hors de l'écran (horaire, tuile, intent) : le service doit rester actif. */
     private val busy = MutableStateFlow(0)
@@ -199,7 +200,7 @@ class LedController(
             scope.launch { repo.groups.collect { list -> groupMembers.value = list.associate { it.id to it.members } } }
         }
         scope.launch {
-            devices.all.collect { list -> calibrations.value = list.associate { it.address to it.calibration() } }
+            devices.all.collect { list -> _calibrations.value = list.associate { it.address to it.calibration() } }
         }
     }
 
@@ -583,7 +584,7 @@ class LedController(
     fun calibrationOf(address: String): Calibration = calibrations.value[address] ?: Calibration()
 
     fun setCalibration(address: String, c: Calibration) {
-        calibrations.update { it + (address to c) }
+        _calibrations.update { it + (address to c) }
         if (address == _address.value) _state.update { it.copy(calibration = c) }
         scope.launch { devices.setCalibration(address, c) }
         val s = _state.value
@@ -601,6 +602,37 @@ class LedController(
             return
         }
         scope.launch { devices.setCalibration(address, c) }
+    }
+
+    /** Oublier un ruban : déconnecté, retiré de la liste et des groupes. */
+    fun forget(address: String) {
+        link.disconnect(address)
+        if (_address.value == address) _address.value = null
+        scope.launch {
+            devices.forget(address)
+            groups?.removeDevice(address)
+        }
+    }
+
+    /** Identification d'un seul ruban : 3 flashs blancs, puis retour à la couleur choisie. */
+    fun blink(address: String) {
+        scope.launch {
+            repeat(3) {
+                link.send(address, KEY_COLOR, BjProtocol.color(255, 255, 255))
+                delay(BLINK_MS)
+                link.send(address, KEY_COLOR, BjProtocol.color(0, 0, 0))
+                delay(BLINK_MS)
+            }
+            val out = calibrationOf(address).apply(_state.value.rgb())
+            link.send(address, KEY_COLOR, BjProtocol.color(out.r, out.g, out.b))
+        }
+    }
+
+    /** Met un seul ruban à l'heure. */
+    fun syncClock(address: String) {
+        val now = clock()
+        val offset = java.util.TimeZone.getDefault().getOffset(now) / 1000
+        link.send(address, KEY_CLOCK, BjProtocol.setClock(now / 1000 + offset))
     }
 
     /** Identification : 3 flashs blancs, puis retour à la couleur choisie. */

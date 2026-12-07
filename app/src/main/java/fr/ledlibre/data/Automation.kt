@@ -96,6 +96,8 @@ class GroupRepository(private val dao: GroupDao) {
     suspend fun save(g: LedGroup): Long = dao.save(GroupEntity(g.id, g.name), g.members)
 
     suspend fun delete(id: Long) = dao.delete(id)
+
+    suspend fun removeDevice(address: String) = dao.removeDeviceEverywhere(address)
 }
 
 // ---------- Horaires ----------

@@ -7,7 +7,6 @@
     <string name="status_connected">Connecté</string>
     <string name="action_scan">Scanner</string>
     <string name="action_stop_scan">Stop</string>
-    <string name="action_disconnect">Déconnecter</string>
     <string name="device_unnamed">Sans nom</string>
     <string name="device_details">%1$s  ·  %2$d dBm</string>
 
@@ -234,7 +233,6 @@
     <string name="action_delete">Supprimer</string>
 
     <!-- Détail du ruban, calibration -->
-    <string name="calibration_needs_connection">Connecte ce ruban pour l\'identifier ou le calibrer.</string>
     <string name="device_identify">Identifier</string>
     <string name="device_identify_text">Fait clignoter le ruban 3 fois en blanc pour le reconnaître.</string>
     <string name="device_blink">Faire clignoter</string>
@@ -334,5 +332,42 @@
         <item quantity="one">Connexion impossible : %d ruban est déjà connecté. Le téléphone n\'accepte peut-être pas plus de connexions simultanées.</item>
         <item quantity="many">Connexion impossible : %d rubans sont déjà connectés. Le téléphone n\'accepte peut-être pas plus de connexions simultanées.</item>
         <item quantity="other">Connexion impossible : %d rubans sont déjà connectés. Le téléphone n\'accepte peut-être pas plus de connexions simultanées.</item>
+    </plurals>
+
+    <!-- Plusieurs rubans, groupes, minuteur -->
+    <string name="status_reconnecting">Reconnexion…</string>
+    <string name="status_reconnecting_in">Reconnexion dans %1$d s</string>
+    <string name="devices_known">Mes rubans</string>
+    <string name="devices_none">Aucun ruban pour l\'instant : lance un scan.</string>
+    <string name="devices_groups">Groupes</string>
+    <string name="devices_groups_text">Une commande envoyée à un groupe part en même temps vers chacun de ses rubans connectés.</string>
+    <string name="group_create">Créer un groupe</string>
+    <string name="group_edit">Modifier le groupe</string>
+    <string name="group_delete">Supprimer le groupe</string>
+    <string name="devices_scan">Trouver des rubans</string>
+    <string name="device_details_known">%1$s  ·  %2$d dBm  ·  connu</string>
+    <string name="device_connect_this">Piloter ce ruban</string>
+    <string name="device_label">Nom et icône</string>
+    <string name="device_nickname">Surnom</string>
+    <string name="device_sync_clock">Mettre à l\'heure</string>
+    <string name="device_sync_clock_text">Envoie l\'heure du téléphone au contrôleur, pour les horaires qu\'il exécute seul.</string>
+    <string name="device_forget">Oublier</string>
+    <string name="device_forget_title">Oublier ce ruban ?</string>
+    <string name="device_forget_text">Il sera déconnecté et retiré de ta liste et de tes groupes. Sa calibration sera perdue.</string>
+    <string name="target_choose">Choisir le ruban ou le groupe</string>
+    <string name="target_status">%1$s · %2$s</string>
+    <string name="target_group">Groupe : %1$s</string>
+    <string name="sleep_timer">Minuteur de sommeil</string>
+    <string name="sleep_timer_start">Baisser puis éteindre</string>
+    <string name="sleep_timer_cancel">Annuler le minuteur</string>
+    <plurals name="sleep_timer_left">
+        <item quantity="one">Extinction dans %d minute</item>
+        <item quantity="many">Extinction dans %d minutes</item>
+        <item quantity="other">Extinction dans %d minutes</item>
+    </plurals>
+    <plurals name="group_connected_count">
+        <item quantity="one">%1$d sur %2$d connecté</item>
+        <item quantity="many">%1$d sur %2$d connectés</item>
+        <item quantity="other">%1$d sur %2$d connectés</item>
     </plurals>
 </resources>
