@@ -1,4 +1,7 @@
-package fr.ledlibre
+package fr.ledlibre.ui
+
+import fr.ledlibre.R
+import fr.ledlibre.effects.AppEffect
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
@@ -64,10 +67,11 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun LedScreen(vm: LedViewModel) {
-    val status by vm.ble.status.collectAsStateWithLifecycle()
-    val devices by vm.ble.devices.collectAsStateWithLifecycle()
-    val message by vm.ble.message.collectAsStateWithLifecycle()
-    val preview = Color.hsv(vm.hue * 360f, vm.sat, vm.bri.coerceAtLeast(0.15f))
+    val s by vm.state.collectAsStateWithLifecycle()
+    val status by vm.status.collectAsStateWithLifecycle()
+    val devices by vm.devices.collectAsStateWithLifecycle()
+    val message by vm.message.collectAsStateWithLifecycle()
+    val preview = Color.hsv(s.hue * 360f, s.sat, s.bri.coerceAtLeast(0.15f))
     val connected = status == LinkStatus.CONNECTED
 
     Column(
@@ -99,11 +103,11 @@ fun LedScreen(vm: LedViewModel) {
                 LinkStatus.CONNECTED -> OutlinedButton(onClick = vm::disconnect) {
                     Text(stringResource(R.string.action_disconnect))
                 }
-                LinkStatus.SCANNING -> OutlinedButton(onClick = vm.ble::stopScan) {
+                LinkStatus.SCANNING -> OutlinedButton(onClick = vm::stopScan) {
                     Text(stringResource(R.string.action_stop_scan))
                 }
                 LinkStatus.CONNECTING -> CircularProgressIndicator(Modifier.size(28.dp))
-                LinkStatus.IDLE -> Button(onClick = vm.ble::startScan) { Text(stringResource(R.string.action_scan)) }
+                LinkStatus.IDLE -> Button(onClick = vm::startScan) { Text(stringResource(R.string.action_scan)) }
             }
         }
 
@@ -134,21 +138,21 @@ fun LedScreen(vm: LedViewModel) {
         Section(stringResource(R.string.section_color)) {
             Label(stringResource(R.string.label_hue))
             GradientSlider(
-                value = vm.hue,
+                value = s.hue,
                 onChange = vm::updateHue,
                 colors = (0..6).map { Color.hsv(it * 60f, 1f, 1f) },
             )
             Label(stringResource(R.string.label_saturation))
             GradientSlider(
-                value = vm.sat,
+                value = s.sat,
                 onChange = vm::updateSat,
-                colors = listOf(Color.White, Color.hsv(vm.hue * 360f, 1f, 1f)),
+                colors = listOf(Color.White, Color.hsv(s.hue * 360f, 1f, 1f)),
             )
             Label(stringResource(R.string.label_brightness))
             GradientSlider(
-                value = vm.bri,
+                value = s.bri,
                 onChange = vm::updateBri,
-                colors = listOf(Color.Black, Color.hsv(vm.hue * 360f, vm.sat, 1f)),
+                colors = listOf(Color.Black, Color.hsv(s.hue * 360f, s.sat, 1f)),
             )
             Label(stringResource(R.string.label_favorites))
             val addLabel = stringResource(R.string.favorite_add)
@@ -156,7 +160,7 @@ fun LedScreen(vm: LedViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                vm.favorites.forEachIndexed { i, f ->
+                s.favorites.forEachIndexed { i, f ->
                     Box(
                         Modifier
                             .size(40.dp)
@@ -183,9 +187,9 @@ fun LedScreen(vm: LedViewModel) {
 
         // ----- Effets -----
         Section(stringResource(R.string.section_effects)) {
-            Label(stringResource(R.string.label_speed, vm.speed))
+            Label(stringResource(R.string.label_speed, s.speed))
             Slider(
-                value = vm.speed.toFloat(),
+                value = s.speed.toFloat(),
                 onValueChange = { vm.updateSpeed(it.roundToInt()) },
                 valueRange = 1f..10f,
                 steps = 8,
@@ -195,8 +199,8 @@ fun LedScreen(vm: LedViewModel) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppEffect.entries.forEach { e ->
                     FilterChip(
-                        selected = vm.appEffect == e,
-                        onClick = { if (vm.appEffect == e) vm.stopAppEffect() else vm.startAppEffect(e) },
+                        selected = s.appEffect == e,
+                        onClick = { if (s.appEffect == e) vm.stopAppEffect() else vm.startAppEffect(e) },
                         label = { Text(stringResource(e.labelRes)) },
                     )
                 }
@@ -206,7 +210,7 @@ fun LedScreen(vm: LedViewModel) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 stringArrayResource(R.array.hw_effects).forEachIndexed { id, name ->
                     FilterChip(
-                        selected = vm.hwEffect == id,
+                        selected = s.hwEffect == id,
                         onClick = { vm.setHardwareEffect(id) },
                         label = { Text(name) },
                     )

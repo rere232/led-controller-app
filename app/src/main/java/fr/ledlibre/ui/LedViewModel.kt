@@ -1,0 +1,41 @@
+package fr.ledlibre.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import fr.ledlibre.LedLibreApp
+import fr.ledlibre.data.Favorite
+import fr.ledlibre.effects.AppEffect
+
+/**
+ * Adaptateur entre l'écran et [fr.ledlibre.service.LedController] : aucune logique ici,
+ * la connexion et les effets vivent dans le contrôleur, partagé par toute l'app.
+ */
+class LedViewModel(app: Application) : AndroidViewModel(app) {
+    private val controller = (app as LedLibreApp).container.controller
+
+    val state = controller.state
+    val status = controller.status
+    val devices = controller.foundDevices
+    val message = controller.message
+
+    fun startScan() = controller.startScan()
+    fun stopScan() = controller.stopScan()
+    fun autoConnect() = controller.autoConnect()
+    fun connect(address: String) = controller.connect(address)
+    fun disconnect() = controller.disconnect()
+
+    fun power(on: Boolean) = controller.power(on)
+    fun updateHue(v: Float) = controller.setHue(v)
+    fun updateSat(v: Float) = controller.setSat(v)
+    fun updateBri(v: Float) = controller.setBri(v)
+    fun applyFavorite(f: Favorite) = controller.applyFavorite(f)
+    fun addFavorite() = controller.addFavorite()
+    fun removeFavorite(index: Int) = controller.removeFavorite(index)
+    fun setHardwareEffect(id: Int) = controller.setHardwareEffect(id)
+    fun updateSpeed(v: Int) = controller.setSpeed(v)
+    fun startAppEffect(e: AppEffect) = controller.startAppEffect(e)
+    fun stopAppEffect() = controller.stopAppEffect()
+
+    /** Comme la v1 : quitter l'écran (pas une rotation) libère le ruban pour les autres apps. */
+    override fun onCleared() = controller.disconnect()
+}

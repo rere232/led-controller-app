@@ -31,6 +31,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import fr.ledlibre.ui.LedScreen
+import fr.ledlibre.ui.LedViewModel
 
 class MainActivity : ComponentActivity() {
     private val vm: LedViewModel by viewModels()

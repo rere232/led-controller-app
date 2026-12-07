@@ -7,6 +7,11 @@ import androidx.room.Room
 import fr.ledlibre.data.DeviceRepository
 import fr.ledlibre.data.LedDatabase
 import fr.ledlibre.data.SettingsRepository
+import fr.ledlibre.ble.LedBle
+import fr.ledlibre.service.LedController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 private val Context.settingsStore by preferencesDataStore(
     name = "settings",
@@ -21,4 +26,9 @@ class AppContainer(ctx: Context) {
 
     val settings = SettingsRepository(app.settingsStore)
     val devices = DeviceRepository(db.devices(), settings)
+
+    /** Portée de l'application : la connexion et les effets survivent aux changements d'écran. */
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val controller = LedController(LedBle(app, appScope), settings, devices, appScope)
 }
