@@ -51,6 +51,7 @@ fun MusicTab(vm: LedViewModel) {
     val level by vm.musicLevel.collectAsStateWithLifecycle()
     val failed by vm.musicFailed.collectAsStateWithLifecycle()
     val silent by vm.musicSilent.collectAsStateWithLifecycle()
+    val error by vm.musicError.collectAsStateWithLifecycle()
     var source by rememberSaveable { mutableStateOf(MusicSource.MIC) }
     var denied by rememberSaveable { mutableStateOf(false) }
     val askNotifications = rememberNotificationPermissionRequest()
@@ -109,7 +110,11 @@ fun MusicTab(vm: LedViewModel) {
             LinearProgressIndicator(progress = { level }, modifier = Modifier.fillMaxWidth())
         }
         if (denied) Text(stringResource(R.string.music_permission_denied), color = MaterialTheme.colorScheme.error)
-        if (failed) Text(stringResource(R.string.music_failed), color = MaterialTheme.colorScheme.error)
+        if (failed) {
+            Text(stringResource(R.string.music_failed), color = MaterialTheme.colorScheme.error)
+            // Détail technique, pour comprendre une panne sur un téléphone précis.
+            error?.let { Text(stringResource(R.string.music_error_detail, it), style = MaterialTheme.typography.bodySmall) }
+        }
         if (captureRefused) Text(stringResource(R.string.music_capture_refused), color = MaterialTheme.colorScheme.error)
         if (silent && s.music != null) {
             Text(

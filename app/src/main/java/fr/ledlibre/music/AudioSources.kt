@@ -56,7 +56,8 @@ class MicFrames : AudioFrames {
  */
 @RequiresApi(Build.VERSION_CODES.Q)
 class PlaybackFrames(private val projection: MediaProjection) : AudioFrames {
-    override val sampleRate = SAMPLE_RATE
+    override var sampleRate = SAMPLE_RATE
+        private set
 
     @SuppressLint("MissingPermission") // RECORD_AUDIO demandée par l'UI juste avant
     override fun frames(): Flow<FloatArray> = readFrames(onClose = { runCatching { projection.stop() } }) {
@@ -65,17 +66,29 @@ class PlaybackFrames(private val projection: MediaProjection) : AudioFrames {
             .addMatchingUsage(AudioAttributes.USAGE_GAME)
             .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
             .build()
-        val format = AudioFormat.Builder()
-            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setSampleRate(SAMPLE_RATE)
-            .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
-            .build()
-        val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        AudioRecord.Builder()
-            .setAudioFormat(format)
-            .setBufferSizeInBytes(maxOf(minBuf, MusicAnalyzer.FRAME_SIZE * 4))
-            .setAudioPlaybackCaptureConfig(config)
-            .build()
+        // 44,1 kHz d'abord, 48 kHz si le téléphone refuse (fréquence native de beaucoup de puces).
+        var lastError: Throwable? = null
+        for (rate in intArrayOf(SAMPLE_RATE, 48_000)) {
+            val record = runCatching {
+                val format = AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(rate)
+                    .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+                    .build()
+                val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+                AudioRecord.Builder()
+                    .setAudioFormat(format)
+                    .setBufferSizeInBytes(maxOf(minBuf, MusicAnalyzer.FRAME_SIZE * 4))
+                    .setAudioPlaybackCaptureConfig(config)
+                    .build()
+            }.onFailure { lastError = it }.getOrNull()
+            if (record != null && record.state == AudioRecord.STATE_INITIALIZED) {
+                sampleRate = rate
+                return@readFrames record
+            }
+            record?.release()
+        }
+        throw IllegalStateException("capture de lecture impossible", lastError)
     }
 }
 

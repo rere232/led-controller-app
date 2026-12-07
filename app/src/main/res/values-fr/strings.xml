@@ -440,4 +440,5 @@
     <string name="music_capture_refused">Capture refusée : sans elle, l\'app ne peut pas entendre ce que joue le téléphone.</string>
     <string name="music_silent_output">Aucun son capté. Certaines apps interdisent la capture (certains services de streaming), et les téléphones sous Android 8–9 ne le permettent pas toujours : essaie un autre lecteur, ou le micro.</string>
     <string name="music_silent_mic">Le micro n\'entend rien : une autre app l\'utilise-t-elle ?</string>
+    <string name="music_error_detail">Détail : %1$s</string>
 </resources>

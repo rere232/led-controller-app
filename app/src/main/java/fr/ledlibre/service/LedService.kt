@@ -59,8 +59,10 @@ class LedService : Service() {
                 .collect { (s, active) ->
                     if (active) wasActive = true
                     if (!active) {
-                        // Démarré pour une capture pas encore lancée : on attend qu'elle démarre.
-                        if (wasActive || !captureStarting) stopSelf()
+                        // On ne s'arrête qu'à la fin d'un travail qui a réellement tourné. Au démarrage,
+                        // rien ne tourne encore quand le service est lancé pour une capture audio :
+                        // s'arrêter ici tuait la capture que l'utilisateur venait d'autoriser.
+                        if (wasActive) stopSelf()
                     } else {
                         // Les deux sources du mode musique passent par RECORD_AUDIO : type « microphone »
                         // pour continuer écran éteint (Android 11+) ; « mediaProjection » pour la capture.
@@ -92,6 +94,8 @@ class LedService : Service() {
             ACTION_STOP_EFFECT -> controller.stopAnyEffect()
             ACTION_TOGGLE_POWER -> controller.togglePower()
             ACTION_CAPTURE_OUTPUT -> startOutputCapture(intent)
+            // Démarrage simple : si le travail est déjà fini, inutile de rester au premier plan.
+            else -> if (!controller.backgroundActive.value && !wasActive) stopSelf()
         }
         // Après la mort du processus, l'effet est perdu de toute façon : pas de redémarrage automatique.
         return START_NOT_STICKY
@@ -116,7 +120,6 @@ class LedService : Service() {
     private var usesMic = false
     private var usesProjection = false
     private var wasActive = false
-    private var captureStarting = false
     private var projection: android.media.projection.MediaProjection? = null
 
     /**
@@ -128,8 +131,7 @@ class LedService : Service() {
         val code = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
         @Suppress("DEPRECATION")
         val data: Intent? = intent.getParcelableExtra(EXTRA_RESULT_DATA)
-        captureStarting = true
-        val ok = runCatching {
+        val result = runCatching {
             usesMic = true
             usesProjection = true
             ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), foregroundType())
@@ -144,12 +146,11 @@ class LedService : Service() {
             }, android.os.Handler(mainLooper))
             projection = p
             controller.startMusic(MusicSource.OUTPUT, fr.ledlibre.music.PlaybackFrames(p))
-        }.isSuccess
-        captureStarting = false
-        if (!ok) {
+        }
+        result.exceptionOrNull()?.let { e ->
             usesProjection = false
             releaseProjection()
-            controller.reportMusicFailure()
+            controller.reportMusicFailure(e)
             if (!controller.backgroundActive.value) stopSelf()
         }
     }

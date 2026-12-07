@@ -54,6 +54,38 @@ class LedServiceTest {
         assertTrue(!org.robolectric.shadows.ShadowPowerManager.getLatestWakeLock()!!.isHeld)
     }
 
+    /**
+     * Régression : lancé pour une capture audio, le service est créé avant que la capture tourne.
+     * Il ne doit pas s'arrêter à ce moment-là (il tuait la capture tout juste autorisée).
+     */
+    @Test fun created_before_any_work_does_not_stop_itself() {
+        runBlocking { controller.awaitLoaded() }
+        controller.stopAnyEffect()
+        idle()
+        val service = Robolectric.buildService(LedService::class.java).create().get()
+        idle()
+        val shadow = shadowOf(service)
+        assertTrue("arrêté dès sa création", !shadow.isStoppedBySelf)
+        // Le travail démarre ensuite (comme la capture), puis s'arrête : là, le service s'arrête.
+        controller.startAppEffect(AppEffect.AURORA)
+        idle()
+        controller.stopAnyEffect()
+        idle()
+        assertTrue(shadow.isStoppedBySelf)
+        service.onDestroy()
+    }
+
+    @Test fun plain_start_with_nothing_running_stops() {
+        runBlocking { controller.awaitLoaded() }
+        controller.stopAnyEffect()
+        idle()
+        val service = Robolectric.buildService(LedService::class.java).create().get()
+        service.onStartCommand(Intent(app, LedService::class.java), 0, 1)
+        idle()
+        assertTrue(shadowOf(service).isStoppedBySelf)
+        service.onDestroy()
+    }
+
     @Test fun power_action_toggles() {
         runBlocking { controller.awaitLoaded() }
         controller.power(true)

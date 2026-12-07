@@ -221,7 +221,21 @@ class LedController(
         if (t is TargetRef.Device) _address.value = t.address
         _state.update { it.copy(target = t) }
         syncConnections()
-        if (persist) automation?.let { a -> scope.launch { a.update { it.copy(currentTarget = t) } } }
+        if (persist) targetToSave.value = t
+    }
+
+    /**
+     * Cible à mémoriser. Un seul collecteur, dans l'ordre : deux changements rapides ne peuvent pas
+     * finir enregistrés à l'envers (une sauvegarde lancée par changement le permettait).
+     */
+    private val targetToSave = MutableStateFlow<TargetRef?>(null)
+
+    init {
+        automation?.let { a ->
+            scope.launch {
+                targetToSave.collect { t -> if (t != null) a.update { it.copy(currentTarget = t) } }
+            }
+        }
     }
 
     private fun syncConnections() {
@@ -492,13 +506,17 @@ class LedController(
     fun startMusic(source: MusicSource, audio: AudioFrames) {
         stopAppEffect()
         _musicFailed.value = false
+        _musicError.value = null
         _musicSilent.value = false
         _state.update { it.copy(hwEffect = null, music = source) }
         effectJob = scope.launch {
-            val analyzer = MusicAnalyzer(audio.sampleRate)
-            val silence = SilenceDetector(audio.sampleRate)
+            // Créés à la première trame : la fréquence réelle n'est connue qu'une fois la source ouverte.
+            var analyzer: MusicAnalyzer? = null
+            var silence: SilenceDetector? = null
             try {
                 audio.frames().collect { frame ->
+                    val analyzer = analyzer ?: MusicAnalyzer(audio.sampleRate).also { analyzer = it }
+                    val silence = silence ?: SilenceDetector(audio.sampleRate).also { silence = it }
                     val silent = silence.feed(frame)
                     if (silent != _musicSilent.value) _musicSilent.value = silent
                     val s = _state.value
@@ -507,8 +525,8 @@ class LedController(
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
-            } catch (_: Exception) {
-                _musicFailed.value = true
+            } catch (e: Exception) {
+                reportMusicFailure(e)
             }
             ensureActive()
             effectJob = null
@@ -518,8 +536,14 @@ class LedController(
         }
     }
 
+    private val _musicError = MutableStateFlow<String?>(null)
+
+    /** Détail technique de la dernière panne de source audio (affiché pour le diagnostic). */
+    val musicError: StateFlow<String?> = _musicError.asStateFlow()
+
     /** La capture n'a pas pu démarrer (autorisation refusée, source indisponible). */
-    fun reportMusicFailure() {
+    fun reportMusicFailure(e: Throwable? = null) {
+        _musicError.value = e?.let { "${it::class.java.simpleName}: ${it.message}" }
         _musicFailed.value = true
     }
 
