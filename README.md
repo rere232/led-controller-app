@@ -6,6 +6,7 @@ Une app Android open source pour piloter les rubans LED « BJ_LED » (ceux qui u
 - **Pas de localisation** sur Android 12 et plus (seulement « Appareils à proximité »).
 - Fonctions : ON/OFF, couleur (roue, RVB, hex, blanc de 2700 à 6500 K), favoris nommés et réordonnables, scènes, les 32 effets du contrôleur avec réglage de vitesse, 4 effets calculés par l'app, calibration par ruban (blanc, ordre des canaux, gamma), export/import JSON.
 - Thèmes (Material You, 5 palettes, AMOLED, contraste élevé), français et anglais, écran Diagnostic.
+- Effets maison qui continuent écran éteint (notification avec ON/OFF et Stop), éditeur d'effets avec aperçu, Lever/Coucher de soleil, Police, Feu de cheminée, Aurore boréale, mode musique (analyse locale, rien n'est enregistré).
 
 Le protocole a été décodé par [8none1/bj_led](https://github.com/8none1/bj_led).
 
@@ -30,8 +31,9 @@ Ou en ligne de commande (JDK 17 et SDK Android requis, chemin du SDK dans `local
 | `protocol` | Trames BJ_LED et conversions de couleur, en pur Kotlin (aucune API Android) |
 | `ble` | `LedLink` (interface) et `LedBle` : scan, connexion, file d'écriture conflatée |
 | `data` | Réglages et favoris (DataStore, migrés depuis les SharedPreferences v1), appareils connus (Room) |
-| `effects` | Moteur des effets maison, testable sur horloge simulée |
-| `service` | `LedController` : point d'entrée unique pour piloter le ruban, vit avec l'application |
+| `effects` | Moteur des effets maison et effets à étapes, testables sur horloge simulée |
+| `music` | Analyse du son (FFT) et sources audio du mode musique |
+| `service` | `LedController` (point d'entrée unique, vit avec l'application) et `LedService` (foreground service des effets) |
 | `ui` | Compose : `navigation` (onglets, routes typées), `theme` (palettes, AMOLED, contraste), écrans par fonction, `diagnostic` |
 
 L'écran **Réglages → Diagnostic** sert à explorer le contrôleur : journal des trames envoyées, signal, services GATT, et envoi d'une trame hex libre (par exemple `69 96 02 01 01` pour allumer).

@@ -109,3 +109,30 @@ Exigences ambiguës rencontrées pendant le développement. Pour chacune, l'opti
 11. **30 trames par seconde.** La v1 espaçait les écritures de 12 ms (jusqu'à environ 80 par seconde). Elles sont maintenant espacées d'au moins 34 ms. Les effets maison (une trame toutes les 40 ms) ne changent pas.
 
 12. **Migration Room v1 → v2** automatique (`AutoMigration`), testée. Les schémas sont copiés dans les assets de l'APK de debug seulement, pour ce test.
+
+## Lot 3 — Arrière-plan et effets (7 décembre 2026)
+
+1. **« Un effet maison tourne 30 min écran éteint sans coupure ».** Ce critère ne se vérifie que sur un vrai téléphone.
+   → Le service tient un wake lock partiel, limité à 15 min et renouvelé toutes les 10 min, pendant tout effet. Les tests Robolectric vérifient le démarrage, la notification, les actions, le wake lock et l'arrêt automatique, mais pas la durée réelle.
+
+2. **Coupure BLE pendant un effet.** La reconnexion automatique avec backoff est prévue au lot 4.
+   → Si le ruban se déconnecte écran éteint, l'effet continue d'être calculé mais les trames ne partent plus, jusqu'à la reconnexion manuelle. Il faudra peut-être avancer la reconnexion si le critère des 30 min échoue sur le terrain.
+
+3. **Effets d'origine.** Police, Feu de cheminée et Aurore boréale sont des effets calculés (aléatoire et sinus), pas des listes d'étapes : ils ne sont donc pas modifiables dans l'éditeur. Lever et Coucher de soleil sont des effets à étapes générés, d'une durée réglable de 5 à 60 min (20 min par défaut).
+
+4. **Vitesse et effets de l'éditeur.** Le curseur de vitesse ne s'applique pas aux effets de l'éditeur : leurs durées sont celles des étapes. La luminosité, elle, s'applique en direct.
+
+5. **Scène avec un effet de l'éditeur.** Pas encore possible. Une scène exportée ne peut pas désigner un effet par son identifiant local ; il faudrait embarquer l'effet dans la scène. À trancher : embarquer, ou référencer par nom ?
+
+6. **Aperçus animés des effets du contrôleur.** Le contrôleur ne renvoie rien : l'aperçu est une simulation d'après le nom de l'effet. La famille B (noms inconnus) pulse en gris.
+
+7. **Mode musique.**
+   - L'analyse se fait sur 5 bandes : les basses (20 à 250 Hz) donnent la luminosité, la bande la plus forte donne la teinte dans la palette choisie (arc-en-ciel, chaude, froide). Le gain est automatique, avec un plafond qui décroît lentement.
+   - « Son du téléphone » utilise `Visualizer` sur la session 0. Android exige aussi RECORD_AUDIO pour cette source. Certains téléphones refusent, et un message s'affiche alors.
+   - Le micro intégré du contrôleur n'est pas proposé : sa trame BLE est inconnue (à capturer dans un log HCI).
+
+8. **Permission de notification** (Android 13+). Elle est demandée au premier lancement d'un effet. Refusée, l'effet tourne quand même, sans notification.
+
+9. **Optimisation de batterie.** L'app ouvre la liste système des optimisations (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`), qui ne demande aucune permission. Elle n'utilise pas la demande directe, qui exige `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`.
+
+10. **Nouvelles permissions** (aucune réseau ; le test du manifest passe toujours) : `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `FOREGROUND_SERVICE_MICROPHONE`, `WAKE_LOCK`, `POST_NOTIFICATIONS`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`.
