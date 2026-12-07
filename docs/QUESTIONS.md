@@ -73,8 +73,39 @@ Exigences ambiguës rencontrées pendant le développement. Pour chacune, l'opti
     → Aucun intent-filter : ils passent par un intent explicite vers `MainActivity`. `scene/{id}` ouvre l'éditeur de scène, car les scènes n'existent pas encore. Les liens reçus quand l'app est déjà ouverte (`onNewIntent`) seront gérés au lot 4.
 
 12. **Taille de l'APK.** La release non signée fait 8,5 Mo sans R8 (AppCompat, Navigation, Room), au-dessus de la cible de 8 Mo.
-    → R8 est prévu au lot 5 et devrait réduire nettement la taille. À avancer si la cible doit tenir dès maintenant.
+    → Tranché par le mainteneur : la limite de 8 Mo n'est pas prioritaire. R8 reste prévu au lot 5.
 
 13. **Robolectric** (tests Room et navigation) tourne sur le SDK 34 : le SDK 35 sous Robolectric exige Java 21, alors que le projet compile en Java 17.
 
 14. **Trame hex libre.** Limitée à 20 octets (MTU par défaut, sans négociation). Une trame qui suit la précédente de quelques millisecondes la remplace (file conflatée, clé `raw`). Le journal montre ce qui a réellement été écrit.
+
+## Lot 2 — Contrôle (7 décembre 2026)
+
+1. **« ON avec couleur » (`69 96 06 01 01 RR GG BB WW`).** Le sens de l'octet WW est inconnu (canal blanc ? luminosité ?).
+   → La trame est construite et testée (`BjProtocol.powerOnWithColor`, WW = 0) et un raccourci « ON + rouge » permet de l'essayer depuis le Diagnostic. Les scènes envoient pour l'instant ON puis la couleur, deux trames dont le fonctionnement est sûr. On passera à la trame unique une fois WW vérifié.
+
+2. **Noms des 10 effets de la famille B.** Ils sont à relever sur le vrai ruban.
+   → Noms provisoires « Effet B1 » à « Effet B10 » (`res/values*/effects.xml`), à remplacer.
+
+3. **Ordre des canaux.** La trame BLE est inconnue.
+   → L'app permute elle-même les octets avant l'envoi (6 ordres). Si la vraie commande est trouvée, on pourra la préférer.
+
+4. **Calibration et effets du contrôleur.** Le contrôleur calcule lui-même ses effets : la calibration ne peut pas s'y appliquer. Elle s'applique aux couleurs fixes, aux scènes et aux effets maison.
+
+5. **Gamma.** Interrupteur par ruban (gamma 2,2), désactivé par défaut pour garder le rendu de la v1.
+
+6. **Scène « par ruban ou groupe ».** Il n'y a pas encore de groupes (lot 4).
+   → Une scène contient un seul état, appliqué au ruban courant. Le modèle (`SceneState`) pourra devenir une liste d'états par cible au lot 4.
+
+7. **Import.** Fusionner ou remplacer ?
+   → Le plus simple : l'import remplace favoris et scènes, après une confirmation qui annonce les nombres. L'export se fait depuis Réglages > Sauvegarde ; pas d'export d'une scène seule pour l'instant.
+
+8. **Une scène « éteinte »** n'envoie que OFF, mais retient couleur, luminosité et vitesse pour le prochain allumage.
+
+9. **Accueil : « roue compacte ».** La roue complète est dans Couleur avancée ; l'accueil garde les sliders (plus compacts) et 8 favoris.
+
+10. **Grille d'effets avec aperçu animé** (écran Effets). Non faite au lot 2 : les 32 effets sont des puces nommées. Je propose de la faire au lot 3, avec l'éditeur d'effets et l'option « Réduire les animations ».
+
+11. **30 trames par seconde.** La v1 espaçait les écritures de 12 ms (jusqu'à environ 80 par seconde). Elles sont maintenant espacées d'au moins 34 ms. Les effets maison (une trame toutes les 40 ms) ne changent pas.
+
+12. **Migration Room v1 → v2** automatique (`AutoMigration`), testée. Les schémas sont copiés dans les assets de l'APK de debug seulement, pour ce test.

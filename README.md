@@ -4,7 +4,8 @@ Une app Android open source pour piloter les rubans LED « BJ_LED » (ceux qui u
 
 - **Aucune permission internet** : l'app ne peut physiquement rien envoyer sur le réseau.
 - **Pas de localisation** sur Android 12 et plus (seulement « Appareils à proximité »).
-- Fonctions : ON/OFF, couleur (teinte, saturation, luminosité), favoris, les 22 effets du contrôleur avec réglage de vitesse, et 4 effets calculés par l'app (arc-en-ciel doux, cycle des favoris, bougie, respiration).
+- Fonctions : ON/OFF, couleur (roue, RVB, hex, blanc de 2700 à 6500 K), favoris nommés et réordonnables, scènes, les 32 effets du contrôleur avec réglage de vitesse, 4 effets calculés par l'app, calibration par ruban (blanc, ordre des canaux, gamma), export/import JSON.
+- Thèmes (Material You, 5 palettes, AMOLED, contraste élevé), français et anglais, écran Diagnostic.
 
 Le protocole a été décodé par [8none1/bj_led](https://github.com/8none1/bj_led).
 
@@ -50,6 +51,8 @@ Les tests unitaires (`app/src/test`) couvrent les trames, les conversions, les e
 | ON | `69 96 02 01 01` |
 | OFF | `69 96 02 01 00` |
 | Couleur | `69 96 05 02 RR GG BB` |
-| Effet | `69 96 03 03 ID VITESSE` (ID de 00 à 15, vitesse de 01 = rapide à 0A = lent) |
+| Effet famille A (22) | `69 96 03 03 ID VITESSE` (ID de 00 à 15, vitesse de 01 = rapide à 0A = lent) |
+| Effet famille B (10) | `69 96 03 04 ID VITESSE` (ID de 00 à 09) |
+| ON avec couleur | `69 96 06 01 01 RR GG BB WW` (WW à vérifier) |
 
 Le contrôleur n'a pas de commande de luminosité : on réduit simplement les valeurs RVB.
