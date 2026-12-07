@@ -15,6 +15,7 @@ serialization = "1.7.3"
 appcompat = "1.7.0"
 splashscreen = "1.0.1"
 robolectric = "4.14.1"
+glance = "1.1.1"
 androidxTestCore = "1.6.1"
 
 [libraries]
@@ -42,6 +43,8 @@ androidx-compose-material3-window-size = { group = "androidx.compose.material3",
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
+androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
+androidx-glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-test-core = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }
 

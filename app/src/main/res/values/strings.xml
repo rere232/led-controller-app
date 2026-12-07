@@ -428,4 +428,19 @@
     <string name="intent_doc_power" translatable="false">fr.ledlibre.action.POWER  [on: boolean]</string>
     <string name="intent_doc_color" translatable="false">fr.ledlibre.action.SET_COLOR  color: \"#RRGGBB\"  [brightness: 0–100]</string>
     <string name="intent_doc_scene" translatable="false">fr.ledlibre.action.SET_SCENE  scene_id: long | scene_name: string</string>
+
+    <!-- Widgets -->
+    <string name="widget_power_label">LED On/Off</string>
+    <string name="widget_power_description">Turns the strip on or off.</string>
+    <string name="widget_scenes_label">LED scenes</string>
+    <string name="widget_scenes_description">Your pinned scenes, one tap each.</string>
+    <string name="widget_colors_label">LED colors</string>
+    <string name="widget_colors_description">Favorite colors, brightness and On/Off.</string>
+    <string name="widget_turn_on">Turn on</string>
+    <string name="widget_turn_off">Turn off</string>
+    <string name="widget_no_scenes">No scenes yet</string>
+    <string name="widget_brightness_down">Lower brightness</string>
+    <string name="widget_brightness_up">Raise brightness</string>
+    <string name="widget_minus_symbol" translatable="false">−</string>
+    <string name="widget_plus_symbol" translatable="false">+</string>
 </resources>

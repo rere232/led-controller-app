@@ -17,6 +17,8 @@ import fr.ledlibre.ble.LedBle
 import fr.ledlibre.service.LedController
 import fr.ledlibre.service.LedService
 import fr.ledlibre.quick.SceneShortcuts
+import fr.ledlibre.widgets.updateAllWidgets
+import kotlinx.coroutines.flow.debounce
 import fr.ledlibre.schedule.AlarmScheduler
 import fr.ledlibre.schedule.ScheduleRunner
 import kotlinx.coroutines.flow.combine
@@ -37,6 +39,7 @@ private val Context.settingsStore by preferencesDataStore(
 )
 
 /** Injection manuelle : une seule instance de chaque dépendance pour toute l'app. */
+@OptIn(kotlinx.coroutines.FlowPreview::class)
 class AppContainer(ctx: Context) {
     private val app = ctx.applicationContext
 
@@ -76,6 +79,15 @@ class AppContainer(ctx: Context) {
         appScope.launch {
             combine(schedules.rules, automation.settings.map { it.location }.distinctUntilChanged()) { r, _ -> r }
                 .collect { alarms.reschedule(it) }
+        }
+        // Widgets : redessinés quand l'état affiché change (ON/OFF, favoris, scènes).
+        appScope.launch {
+            combine(
+                controller.state.map { it.power to it.favorites }.distinctUntilChanged(),
+                scenes.scenes,
+            ) { a, b -> a to b }
+                .debounce(1_000)
+                .collect { updateAllWidgets(app) }
         }
         // Raccourcis d'app : les 3 scènes les plus utilisées.
         appScope.launch { scenes.mostUsed.collect { SceneShortcuts.update(app, it) } }

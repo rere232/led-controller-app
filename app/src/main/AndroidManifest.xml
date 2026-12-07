@@ -4,6 +4,13 @@
 
     <!-- Aucune permission INTERNET : l'app ne peut physiquement rien envoyer sur le réseau. -->
 
+    <!-- Glance (widgets) dépend de WorkManager, qui déclare ACCESS_NETWORK_STATE pour les tâches
+         à contrainte réseau. L'app n'en crée aucune : la permission est retirée du manifest fusionné
+         (vérifié par ManifestPermissionsTest). -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
 
     <!-- Android 11 et moins -->
@@ -75,6 +82,43 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <!-- Widgets d'écran d'accueil (Glance) -->
+        <receiver
+            android:name=".widgets.PowerWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_power_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_power_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.ScenesWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_scenes_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_scenes_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.ColorsWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_colors_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_colors_info" />
+        </receiver>
 
         <!-- Intents publics pour Tasker & co : ignorés tant que l'option est désactivée (par défaut). -->
         <receiver

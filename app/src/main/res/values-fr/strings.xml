@@ -423,4 +423,17 @@
     <string name="integrations_external">Autres apps (Tasker, Automate, MacroDroid…)</string>
     <string name="integrations_allow">Autoriser les autres apps à piloter les rubans</string>
     <string name="integrations_external_text">Désactivé par défaut. Activé, n\'importe quelle app du téléphone peut envoyer ces diffusions :</string>
+
+    <!-- Widgets -->
+    <string name="widget_power_label">LED ON/OFF</string>
+    <string name="widget_power_description">Allume ou éteint le ruban.</string>
+    <string name="widget_scenes_label">Scènes LED</string>
+    <string name="widget_scenes_description">Tes scènes épinglées, un tap chacune.</string>
+    <string name="widget_colors_label">Couleurs LED</string>
+    <string name="widget_colors_description">Couleurs favorites, luminosité et ON/OFF.</string>
+    <string name="widget_turn_on">Allumer</string>
+    <string name="widget_turn_off">Éteindre</string>
+    <string name="widget_no_scenes">Pas encore de scène</string>
+    <string name="widget_brightness_down">Baisser la luminosité</string>
+    <string name="widget_brightness_up">Augmenter la luminosité</string>
 </resources>
