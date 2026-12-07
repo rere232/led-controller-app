@@ -151,4 +151,33 @@
     </plurals>
     <string name="hw_family_a">Famille A (22 effets)</string>
     <string name="hw_family_b">Famille B (10 effets)</string>
+
+    <!-- Sauvegarde -->
+    <string name="backup_export_title">Exporter</string>
+    <string name="backup_export_text">Enregistre tes favoris et tes scènes dans un fichier JSON de ton choix.</string>
+    <string name="backup_export">Exporter…</string>
+    <string name="backup_import_title">Importer</string>
+    <string name="backup_import_text">Remplace tes favoris et tes scènes par ceux d\'une sauvegarde LED Libre.</string>
+    <string name="backup_import">Importer…</string>
+    <string name="backup_privacy">Le fichier reste là où tu le mets : rien n\'est envoyé nulle part.</string>
+    <string name="backup_confirm_title">Remplacer tes favoris et tes scènes ?</string>
+    <string name="backup_confirm_text">Tes favoris et tes scènes actuels seront remplacés.</string>
+    <string name="backup_confirm">Remplacer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="backup_counts">%1$s et %2$s</string>
+    <string name="backup_exported">Exporté : %1$s.</string>
+    <string name="backup_imported">Importé : %1$s.</string>
+    <string name="backup_not_a_backup">Ce fichier n\'est pas une sauvegarde LED Libre.</string>
+    <string name="backup_too_new">Cette sauvegarde vient d\'une version plus récente de LED Libre. Mets d\'abord l\'app à jour.</string>
+    <string name="backup_io_error">Impossible de lire ou d\'écrire le fichier.</string>
+    <plurals name="favorites_count">
+        <item quantity="one">%d favori</item>
+        <item quantity="many">%d favoris</item>
+        <item quantity="other">%d favoris</item>
+    </plurals>
+    <plurals name="scenes_count">
+        <item quantity="one">%d scène</item>
+        <item quantity="many">%d scènes</item>
+        <item quantity="other">%d scènes</item>
+    </plurals>
 </resources>

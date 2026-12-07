@@ -222,6 +222,9 @@ class LedController(
         it.copy(favorites = it.favorites.toMutableList().also { l -> l[index] = l[index].copy(name = name?.trim()?.ifEmpty { null }) })
     }
 
+    /** Import d'une sauvegarde : remplace tous les favoris. */
+    fun replaceFavorites(list: List<Favorite>) = _state.update { it.copy(favorites = list) }
+
     /** Glisser-déposer : déplace le favori [from] à la position [to]. */
     fun moveFavorite(from: Int, to: Int) = _state.update {
         if (from !in it.favorites.indices || to !in it.favorites.indices || from == to) return@update it

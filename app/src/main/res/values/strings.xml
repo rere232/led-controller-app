@@ -159,4 +159,31 @@
     <string name="gatt_indicate" translatable="false">INDICATE</string>
     <string name="hw_family_a">Family A (22 effects)</string>
     <string name="hw_family_b">Family B (10 effects)</string>
+
+    <!-- Sauvegarde -->
+    <string name="backup_export_title">Export</string>
+    <string name="backup_export_text">Saves your favorites and scenes to a JSON file of your choice.</string>
+    <string name="backup_export">Export…</string>
+    <string name="backup_import_title">Import</string>
+    <string name="backup_import_text">Replaces your favorites and scenes with those of a LED Libre backup file.</string>
+    <string name="backup_import">Import…</string>
+    <string name="backup_privacy">The file stays where you put it: nothing is sent anywhere.</string>
+    <string name="backup_confirm_title">Replace your favorites and scenes?</string>
+    <string name="backup_confirm_text">Your current favorites and scenes will be replaced.</string>
+    <string name="backup_confirm">Replace</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="backup_counts">%1$s and %2$s</string>
+    <string name="backup_exported">Exported: %1$s.</string>
+    <string name="backup_imported">Imported: %1$s.</string>
+    <string name="backup_not_a_backup">This file is not a LED Libre backup.</string>
+    <string name="backup_too_new">This backup comes from a newer version of LED Libre. Update the app first.</string>
+    <string name="backup_io_error">Could not read or write the file.</string>
+    <plurals name="favorites_count">
+        <item quantity="one">%d favorite</item>
+        <item quantity="other">%d favorites</item>
+    </plurals>
+    <plurals name="scenes_count">
+        <item quantity="one">%d scene</item>
+        <item quantity="other">%d scenes</item>
+    </plurals>
 </resources>

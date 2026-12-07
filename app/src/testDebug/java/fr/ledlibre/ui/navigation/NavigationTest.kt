@@ -110,7 +110,7 @@ class NavigationTest {
             R.string.settings_language to R.string.language_system,
             R.string.settings_behavior to R.string.coming_soon,
             R.string.settings_integrations to R.string.coming_soon,
-            R.string.settings_backup to R.string.coming_soon,
+            R.string.settings_backup to R.string.backup_export_title,
             R.string.settings_diagnostic to R.string.diagnostic_send_title,
             R.string.settings_about to R.string.about_license,
         )
