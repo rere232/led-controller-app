@@ -15,6 +15,26 @@ Le protocole a été décodé par [8none1/bj_led](https://github.com/8none1/bj_l
 3. Branche ton téléphone avec le débogage USB activé, puis clique sur ▶ *Run*.
    Ou bien *Build → Build App Bundle(s) / APK(s) → Build APK(s)*, et récupère l'APK dans `app/build/outputs/apk/debug/`.
 
+Ou en ligne de commande (JDK 17 et SDK Android requis, chemin du SDK dans `local.properties`) :
+
+```sh
+./gradlew build test lint        # compile, lance les tests et le lint
+./gradlew installDebug           # installe sur le téléphone branché
+```
+
+## Architecture
+
+| Package | Rôle |
+|---|---|
+| `protocol` | Trames BJ_LED et conversions de couleur, en pur Kotlin (aucune API Android) |
+| `ble` | `LedLink` (interface) et `LedBle` : scan, connexion, file d'écriture conflatée |
+| `data` | Réglages et favoris (DataStore, migrés depuis les SharedPreferences v1), appareils connus (Room) |
+| `effects` | Moteur des effets maison, testable sur horloge simulée |
+| `service` | `LedController` : point d'entrée unique pour piloter le ruban, vit avec l'application |
+| `ui` | Écran Compose et ViewModel (simple adaptateur vers le contrôleur) |
+
+Les tests unitaires (`app/src/test`) couvrent les trames, les conversions, les effets, le contrôleur (avec un faux `LedLink`), et vérifient que le manifest fusionné ne contient aucune permission réseau.
+
 ## Utilisation
 
 1. **Ferme complètement l'app MohuanLED** : le contrôleur n'accepte qu'une seule connexion à la fois.
