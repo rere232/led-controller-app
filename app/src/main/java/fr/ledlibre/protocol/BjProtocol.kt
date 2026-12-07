@@ -48,6 +48,30 @@ object BjProtocol {
     )
 
     /**
+     * Mise à l'heure du contrôleur : `69 96 06 07 <timestamp, 4 octets> 00`.
+     * Relevée dans les logs HCI. À vérifier sur le vrai ruban : ordre des octets (gros-boutiste
+     * supposé), heure locale ou UTC, sens du dernier octet (fuseau ?). [tail] permet d'essayer.
+     */
+    fun setClock(epochSeconds: Long, tail: Int = 0) = frame(
+        0x69, 0x96, 0x06, 0x07,
+        (epochSeconds ushr 24 and 0xFF).toInt(), (epochSeconds ushr 16 and 0xFF).toInt(),
+        (epochSeconds ushr 8 and 0xFF).toInt(), (epochSeconds and 0xFF).toInt(),
+        tail.coerceIn(0, 255),
+    )
+
+    /**
+     * Programmation exécutée par le contrôleur : `69 96 06 05 <action> <jours> <HH> <MM> 00`.
+     * Partiellement comprise : [days] est un masque (bit 7 = activée, bits 0 à 6 = jours),
+     * [action] vaut 0x01 dans les logs (ON ? numéro de programmation ?).
+     */
+    fun schedule(action: Int, days: Int, hour: Int, minute: Int) = frame(
+        0x69, 0x96, 0x06, 0x05, action.coerceIn(0, 255), days and 0xFF, hour.coerceIn(0, 23), minute.coerceIn(0, 59), 0x00,
+    )
+
+    /** Masque des jours pour [schedule] : bit 7 = activée, puis lundi = bit 0 … dimanche = bit 6 (supposé). */
+    fun scheduleDays(weekMask: Int, enabled: Boolean = true) = (weekMask and 0x7F) or (if (enabled) 0x80 else 0)
+
+    /**
      * Convertit la vitesse de l'UI (1 = lent ... 10 = rapide) en octet de vitesse du contrôleur
      * (0x01 = rapide ... 0x0A = lent).
      */
