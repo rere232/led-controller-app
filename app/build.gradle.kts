@@ -93,3 +93,7 @@ androidComponents {
         }
     }
 }
+
+// Le schéma Room d'une nouvelle version est écrit par KSP : il doit exister avant la fusion
+// des assets debug, où MigrationTestHelper le lit.
+tasks.matching { it.name == "mergeDebugAssets" }.configureEach { dependsOn("kspDebugKotlin") }

@@ -13,19 +13,19 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Une base créée par le lot 0 (v1) passe en v2 sans perdre les appareils. */
+/** Une base créée par le lot 0 (v1) passe en v3 sans perdre les appareils. */
 @RunWith(RobolectricTestRunner::class)
 class MigrationTest {
     private val dbName = "migration-test.db"
 
     @get:Rule val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), LedDatabase::class.java)
 
-    @Test fun v1_to_v2_keeps_devices_with_neutral_calibration() {
+    @Test fun v1_to_v3_keeps_devices_with_neutral_calibration() {
         helper.createDatabase(dbName, 1).apply {
             execSQL("INSERT INTO devices (address, name, lastConnectedAt) VALUES ('FF:FF:00:00:00:01', 'BJ_LED', 42)")
             close()
         }
-        helper.runMigrationsAndValidate(dbName, 2, true).close()
+        helper.runMigrationsAndValidate(dbName, 3, true).close()
 
         val db = Room.databaseBuilder(ApplicationProvider.getApplicationContext(), LedDatabase::class.java, dbName)
             .allowMainThreadQueries()
@@ -36,6 +36,7 @@ class MigrationTest {
             assertEquals(42L, device.lastConnectedAt)
             assertEquals(Calibration(), device.calibration())
             assertEquals(emptyList<SceneEntity>(), db.scenes().observeAll().first())
+            assertEquals(emptyList<EffectEntity>(), db.effects().all())
         }
         db.close()
     }

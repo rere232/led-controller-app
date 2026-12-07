@@ -13,6 +13,8 @@ data class Backup(
     val version: Int = VERSION,
     val favorites: List<Favorite> = emptyList(),
     val scenes: List<BackupScene> = emptyList(),
+    /** Effets maison (ajouté au lot 3 ; absent des fichiers plus anciens). */
+    val effects: List<fr.ledlibre.effects.StepEffect> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "ledlibre-backup"

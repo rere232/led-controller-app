@@ -6,6 +6,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import fr.ledlibre.data.AppearanceRepository
 import fr.ledlibre.data.DeviceRepository
+import fr.ledlibre.data.EffectRepository
 import fr.ledlibre.data.LedDatabase
 import fr.ledlibre.data.SceneRepository
 import fr.ledlibre.data.SettingsRepository
@@ -30,6 +31,7 @@ class AppContainer(ctx: Context) {
     val appearance = AppearanceRepository(app.settingsStore)
     val devices = DeviceRepository(db.devices(), settings)
     val scenes = SceneRepository(db.scenes())
+    val effects = EffectRepository(db.effects())
 
     /** Portée de l'application : la connexion et les effets survivent aux changements d'écran. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
