@@ -36,6 +36,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <!-- Programmations : alarmes exactes (demandées avec explication) et reprise après redémarrage. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".LedLibreApp"
         android:allowBackup="false"
@@ -61,6 +65,23 @@
             android:name=".service.LedService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|microphone" />
+
+        <receiver
+            android:name=".schedule.ScheduleReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".schedule.RescheduleReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <!-- Diffusions système uniquement (protégées) : redémarrage, heure, fuseau, mise à jour. -->
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Langue par app avant Android 13 : AppCompat mémorise le choix lui-même. -->
         <service

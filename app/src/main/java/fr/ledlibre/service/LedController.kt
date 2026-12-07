@@ -430,7 +430,8 @@ class LedController(
         _state.value.hwEffect?.let { broadcast(KEY_EFFECT, BjProtocol.effect(it.family, it.id, BjProtocol.speedByteFor(v))) }
     }
 
-    fun startAppEffect(e: AppEffect) {
+    /** [sunMinutes] : durée du lever/coucher pour cette fois (réveil lumineux), sinon le réglage. */
+    fun startAppEffect(e: AppEffect, sunMinutes: Int? = null) {
         stopAppEffect()
         _state.update { it.copy(hwEffect = null, appEffect = e) }
         val colors = _state.value.favorites.map { ColorMath.hsvToRgb(it.hue, it.sat, 1f) }
@@ -441,7 +442,7 @@ class LedController(
                 favoriteColors = colors,
                 live = ::liveParams,
                 emit = { c -> last = c; sendRgb(c) },
-                sunMinutes = _state.value.sunMinutes,
+                sunMinutes = sunMinutes ?: _state.value.sunMinutes,
             )
             // Effet joué une fois (lever, coucher) : fini, l'état garde la dernière couleur.
             // ensureActive : un effet remplacé entre-temps ne doit pas effacer le nouveau.

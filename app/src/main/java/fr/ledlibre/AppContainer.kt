@@ -16,6 +16,11 @@ import fr.ledlibre.data.SettingsRepository
 import fr.ledlibre.ble.LedBle
 import fr.ledlibre.service.LedController
 import fr.ledlibre.service.LedService
+import fr.ledlibre.schedule.AlarmScheduler
+import fr.ledlibre.schedule.ScheduleRunner
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import fr.ledlibre.music.AudioFrames
 import fr.ledlibre.music.MicFrames
 import fr.ledlibre.music.MusicSource
@@ -46,7 +51,7 @@ class AppContainer(ctx: Context) {
     val automation = AutomationRepository(app.settingsStore)
 
     /** Portée de l'application : la connexion et les effets survivent aux changements d'écran. */
-    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val controller = LedController(
         LedBle(app, appScope), settings, devices, scenes, appScope,
@@ -59,7 +64,18 @@ class AppContainer(ctx: Context) {
         MusicSource.OUTPUT -> OutputFrames()
     }
 
+    val scheduleRunner = ScheduleRunner(controller, schedules, effects, automation)
+    val alarms = AlarmScheduler(app, scheduleRunner)
+
+    /** Repose les alarmes de tous les horaires (au démarrage, après chaque modification, après un redémarrage). */
+    suspend fun rescheduleAlarms() = alarms.reschedule(schedules.all())
+
     init {
+        // Horaires ou position modifiés : on repose les alarmes.
+        appScope.launch {
+            combine(schedules.rules, automation.settings.map { it.location }.distinctUntilChanged()) { r, _ -> r }
+                .collect { alarms.reschedule(it) }
+        }
         // Un effet démarre : le foreground service prend le relais (il s'arrête seul ensuite).
         appScope.launch {
             controller.backgroundActive.collect { active -> if (active) LedService.start(app) }
