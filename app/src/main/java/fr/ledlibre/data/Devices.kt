@@ -24,7 +24,15 @@ data class DeviceEntity(
     @ColumnInfo(defaultValue = "1.0") val calB: Float = 1f,
     @ColumnInfo(defaultValue = "RGB") val channelOrder: String = ChannelOrder.RGB.name,
     @ColumnInfo(defaultValue = "0") val gamma: Boolean = false,
+    /** Surnom donné par l'utilisateur (lot 4). */
+    val nickname: String? = null,
+    @ColumnInfo(defaultValue = "STAR") val icon: String = SceneIcon.STAR.name,
 ) {
+    /** Nom affiché : surnom, sinon nom annoncé, sinon l'adresse. */
+    val displayName: String get() = nickname?.takeIf { it.isNotBlank() } ?: name ?: address
+
+    val iconKey: SceneIcon get() = SceneIcon.entries.firstOrNull { it.name == icon } ?: SceneIcon.STAR
+
     fun calibration() = Calibration(
         r = calR, g = calG, b = calB,
         order = ChannelOrder.entries.firstOrNull { it.name == channelOrder } ?: ChannelOrder.RGB,
@@ -51,6 +59,15 @@ interface DeviceDao {
     @Query("SELECT * FROM devices WHERE address = :address")
     fun observe(address: String): Flow<DeviceEntity?>
 
+    @Query("SELECT * FROM devices ORDER BY lastConnectedAt DESC")
+    fun observeAll(): Flow<List<DeviceEntity>>
+
+    @Query("UPDATE devices SET nickname = :nickname, icon = :icon WHERE address = :address")
+    suspend fun setLabel(address: String, nickname: String?, icon: String)
+
+    @Query("DELETE FROM devices WHERE address = :address")
+    suspend fun delete(address: String)
+
     @Query(
         "UPDATE devices SET calR = :r, calG = :g, calB = :b, channelOrder = :order, gamma = :gamma " +
             "WHERE address = :address"
@@ -76,6 +93,17 @@ class DeviceRepository(
     /** Calibration du ruban, neutre s'il est inconnu. */
     fun calibration(address: String): Flow<Calibration> =
         dao.observe(address).map { it?.calibration() ?: Calibration() }
+
+    /** Appareils mémorisés, le plus récent d'abord. */
+    val all: Flow<List<DeviceEntity>> get() = dao.observeAll()
+
+    suspend fun setLabel(address: String, nickname: String?, icon: SceneIcon) {
+        dao.insertIfAbsent(DeviceEntity(address, null, clock()))
+        dao.setLabel(address, nickname?.trim()?.ifEmpty { null }, icon.name)
+    }
+
+    /** Oublier : l'appareil disparaît de la liste (il réapparaîtra au prochain scan). */
+    suspend fun forget(address: String) = dao.delete(address)
 
     suspend fun setCalibration(address: String, c: Calibration) {
         dao.insertIfAbsent(DeviceEntity(address, null, clock()))

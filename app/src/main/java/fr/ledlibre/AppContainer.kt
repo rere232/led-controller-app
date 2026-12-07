@@ -5,7 +5,10 @@ import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import fr.ledlibre.data.AppearanceRepository
+import fr.ledlibre.data.AutomationRepository
 import fr.ledlibre.data.DeviceRepository
+import fr.ledlibre.data.GroupRepository
+import fr.ledlibre.data.ScheduleRepository
 import fr.ledlibre.data.EffectRepository
 import fr.ledlibre.data.LedDatabase
 import fr.ledlibre.data.SceneRepository
@@ -38,6 +41,9 @@ class AppContainer(ctx: Context) {
     val devices = DeviceRepository(db.devices(), settings)
     val scenes = SceneRepository(db.scenes())
     val effects = EffectRepository(db.effects())
+    val groups = GroupRepository(db.groups())
+    val schedules = ScheduleRepository(db.schedules())
+    val automation = AutomationRepository(app.settingsStore)
 
     /** Portée de l'application : la connexion et les effets survivent aux changements d'écran. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

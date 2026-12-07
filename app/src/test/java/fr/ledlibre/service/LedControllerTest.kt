@@ -80,6 +80,12 @@ class FakeDeviceDao : DeviceDao {
     }
     val observed = kotlinx.coroutines.flow.MutableStateFlow<Map<String, DeviceEntity>>(emptyMap())
     override fun observe(address: String) = observed.map { it[address] }
+    override fun observeAll() = observed.map { it.values.toList() }
+    override suspend fun setLabel(address: String, nickname: String?, icon: String) {
+        rows[address]?.let { rows[address] = it.copy(nickname = nickname, icon = icon) }
+        observed.value = rows.toMap()
+    }
+    override suspend fun delete(address: String) { rows.remove(address); observed.value = rows.toMap() }
     override suspend fun setCalibration(address: String, r: Float, g: Float, b: Float, order: String, gamma: Boolean) {
         rows[address]?.let { rows[address] = it.copy(calR = r, calG = g, calB = b, channelOrder = order, gamma = gamma) }
         observed.value = rows.toMap()
