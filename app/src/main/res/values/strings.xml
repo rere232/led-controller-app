@@ -263,4 +263,13 @@
     <string name="app_effect_aurora">Northern lights</string>
     <string name="app_effect_sunrise">Sunrise</string>
     <string name="app_effect_sunset">Sunset</string>
+
+    <!-- Notification du service -->
+    <string name="notif_channel">Running effects</string>
+    <string name="notif_channel_description">Shown while an effect runs with the screen off.</string>
+    <string name="notif_effect_running">Effect: %1$s</string>
+    <string name="notif_connected">LED Libre is controlling the strip</string>
+    <string name="notif_color">Color %1$s</string>
+    <string name="notif_power">On/Off</string>
+    <string name="notif_stop">Stop effect</string>
 </resources>

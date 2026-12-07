@@ -257,4 +257,13 @@
     <string name="app_effect_aurora">Aurore boréale</string>
     <string name="app_effect_sunrise">Lever de soleil</string>
     <string name="app_effect_sunset">Coucher de soleil</string>
+
+    <!-- Notification du service -->
+    <string name="notif_channel">Effets en cours</string>
+    <string name="notif_channel_description">Affichée tant qu\'un effet tourne écran éteint.</string>
+    <string name="notif_effect_running">Effet : %1$s</string>
+    <string name="notif_connected">LED Libre pilote le ruban</string>
+    <string name="notif_color">Couleur %1$s</string>
+    <string name="notif_power">ON/OFF</string>
+    <string name="notif_stop">Arrêter l\'effet</string>
 </resources>

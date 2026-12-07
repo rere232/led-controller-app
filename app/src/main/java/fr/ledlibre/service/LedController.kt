@@ -28,6 +28,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,7 +39,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import fr.ledlibre.effects.StepEffect
 import kotlinx.coroutines.launch
+
+/** Effet de l'éditeur en cours : [id] = 0 pour un essai depuis l'éditeur, non enregistré. */
+data class RunningCustom(val id: Long, val name: String)
 
 /** Effet du contrôleur sélectionné : famille A (22 effets) ou B (10). */
 data class HwEffect(val family: EffectFamily, val id: Int)
@@ -56,8 +63,14 @@ data class LedState(
     val favorites: List<Favorite> = emptyList(),
     /** Calibration du ruban courant. */
     val calibration: Calibration = Calibration(),
+    /** Effet maison de l'éditeur en cours (null sinon). */
+    val customEffect: RunningCustom? = null,
+    val sunMinutes: Int = 20,
 ) {
-    fun toSettings() = LedSettings(hue, sat, bri, speed, favorites)
+    fun toSettings() = LedSettings(hue, sat, bri, speed, favorites, sunMinutes)
+
+    /** Un effet calculé par l'app tourne : la connexion doit survivre à l'écran (foreground service). */
+    val effectRunning: Boolean get() = appEffect != null || customEffect != null
 
     /** Couleur choisie, à pleine luminosité, en ARGB (pastille, accent dynamique). */
     fun previewArgb(): Int = ColorMath.hsvToRgb(hue, sat, 1f).let { (0xFF shl 24) or (it.r shl 16) or (it.g shl 8) or it.b }
@@ -106,13 +119,21 @@ class LedController(
 
     private var effectJob: Job? = null
 
+    /** Vrai tant qu'un travail doit continuer écran éteint (effet maison, plus tard musique et groupes). */
+    val backgroundActive: StateFlow<Boolean> = _state.map { it.effectRunning }
+        .distinctUntilChanged()
+        .stateIn(scope, SharingStarted.Eagerly, false)
+
     private val loaded = CompletableDeferred<Unit>()
 
     init {
         scope.launch {
             val stored = settings.load()
             _state.update {
-                it.copy(hue = stored.hue, sat = stored.sat, bri = stored.bri, speed = stored.speed, favorites = stored.favorites)
+                it.copy(
+                    hue = stored.hue, sat = stored.sat, bri = stored.bri, speed = stored.speed,
+                    favorites = stored.favorites, sunMinutes = stored.sunMinutes,
+                )
             }
             loaded.complete(Unit)
             // Sauvegarde différée : un glissé de slider ne réécrit pas le fichier 60 fois par seconde.
@@ -165,6 +186,14 @@ class LedController(
         stopAppEffect()
         link.disconnect()
     }
+
+    /** L'écran se ferme : on libère le ruban, sauf si un effet doit continuer en arrière-plan. */
+    fun onUiClosed() {
+        if (!backgroundActive.value) disconnect()
+    }
+
+    /** Notification : ON/OFF selon la dernière commande envoyée. */
+    fun togglePower() = power(_state.value.power == false)
 
     // ---------- Commandes ----------
 
@@ -249,13 +278,48 @@ class LedController(
         stopAppEffect()
         _state.update { it.copy(hwEffect = null, appEffect = e) }
         val colors = _state.value.favorites.map { ColorMath.hsvToRgb(it.hue, it.sat, 1f) }
+        var last: Rgb? = null
         effectJob = scope.launch {
             engine.run(
                 effect = e,
                 favoriteColors = colors,
-                live = { _state.value.let { LiveParams(it.hue, it.sat, it.bri, it.speed) } },
-                emit = ::sendRgb,
+                live = ::liveParams,
+                emit = { c -> last = c; sendRgb(c) },
+                sunMinutes = _state.value.sunMinutes,
             )
+            // Effet joué une fois (lever, coucher) : fini, l'état garde la dernière couleur.
+            // ensureActive : un effet remplacé entre-temps ne doit pas effacer le nouveau.
+            ensureActive()
+            finishOnce(last)
+        }
+    }
+
+    /** Joue un effet de l'éditeur ([id] = 0 : essai sans enregistrement). */
+    fun startCustomEffect(id: Long, effect: StepEffect) {
+        stopAppEffect()
+        _state.update { it.copy(hwEffect = null, customEffect = RunningCustom(id, effect.name)) }
+        var last: Rgb? = null
+        effectJob = scope.launch {
+            engine.runSteps(effect, ::liveParams) { c -> last = c; sendRgb(c) }
+            ensureActive()
+            finishOnce(last)
+        }
+    }
+
+    fun setSunMinutes(m: Int) = _state.update { it.copy(sunMinutes = m.coerceIn(5, 60)) }
+
+    private fun liveParams() = _state.value.let { LiveParams(it.hue, it.sat, it.bri, it.speed) }
+
+    /** Fin naturelle d'un effet « une fois » : la couleur affichée devient la couleur choisie. */
+    private fun finishOnce(last: Rgb?) {
+        effectJob = null
+        _state.update { s ->
+            val base = s.copy(appEffect = null, customEffect = null)
+            if (last == null) return@update base
+            // Teinte et saturation de la dernière trame ; la luminosité reste celle du slider
+            // (un coucher de soleil finit éteint : la couleur garde alors la teinte choisie).
+            val hsv = ColorInput.rgbToHsv(last)
+            if (hsv.v == 0f) base else base.copy(hue = hsv.h, sat = hsv.s)
         }
     }
 
@@ -266,7 +330,7 @@ class LedController(
     fun stopAnyEffect() {
         val s = _state.value
         when {
-            s.appEffect != null -> stopAppEffect()
+            s.effectRunning -> stopAppEffect()
             s.hwEffect != null -> applyColor()
         }
     }
@@ -274,7 +338,7 @@ class LedController(
     fun stopAppEffect() {
         effectJob?.cancel()
         effectJob = null
-        _state.update { it.copy(appEffect = null) }
+        _state.update { it.copy(appEffect = null, customEffect = null) }
     }
 
     // ---------- Scènes ----------

@@ -12,6 +12,8 @@ import fr.ledlibre.data.SceneRepository
 import fr.ledlibre.data.SettingsRepository
 import fr.ledlibre.ble.LedBle
 import fr.ledlibre.service.LedController
+import fr.ledlibre.service.LedService
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,4 +39,11 @@ class AppContainer(ctx: Context) {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val controller = LedController(LedBle(app, appScope), settings, devices, scenes, appScope)
+
+    init {
+        // Un effet démarre : le foreground service prend le relais (il s'arrête seul ensuite).
+        appScope.launch {
+            controller.backgroundActive.collect { active -> if (active) LedService.start(app) }
+        }
+    }
 }

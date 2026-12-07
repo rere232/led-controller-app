@@ -57,6 +57,8 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     fun applyScene(scene: Scene) = controller.applyScene(scene)
     fun setCalibration(c: Calibration) = controller.setCalibration(c)
     fun blink() = controller.blink()
+    fun startCustomEffect(id: Long, effect: fr.ledlibre.effects.StepEffect) = controller.startCustomEffect(id, effect)
+    fun setSunMinutes(m: Int) = controller.setSunMinutes(m)
     fun updateSpeed(v: Int) = controller.setSpeed(v)
     fun startAppEffect(e: AppEffect) = controller.startAppEffect(e)
     fun stopAppEffect() = controller.stopAppEffect()
@@ -65,6 +67,9 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     fun readRssi() = controller.readRssi()
     fun clearLog() = controller.clearLog()
 
-    /** Comme la v1 : quitter l'écran (pas une rotation) libère le ruban pour les autres apps. */
-    override fun onCleared() = controller.disconnect()
+    /**
+     * Quitter l'écran (pas une rotation) libère le ruban pour les autres apps, comme en v1,
+     * sauf si un effet tourne : il continue dans le foreground service.
+     */
+    override fun onCleared() = controller.onUiClosed()
 }

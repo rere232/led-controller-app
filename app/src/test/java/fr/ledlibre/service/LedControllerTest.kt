@@ -23,6 +23,8 @@ import fr.ledlibre.protocol.Calibration
 import fr.ledlibre.protocol.ChannelOrder
 import fr.ledlibre.protocol.EffectFamily
 import fr.ledlibre.protocol.Rgb
+import fr.ledlibre.effects.EffectStep
+import fr.ledlibre.effects.StepEffect
 import fr.ledlibre.effects.AppEffect
 import fr.ledlibre.protocol.BjProtocol
 import kotlinx.coroutines.CoroutineScope
@@ -270,6 +272,43 @@ class LedControllerTest {
         delay(2_000)
         assertArrayEquals(BjProtocol.color(10, 20, 30), link.last("color"))
         assertTrue(link.count("color") >= 7)
+    }
+
+    @Test fun once_custom_effect_ends_on_its_last_color() = runBlocking {
+        ready()
+        val effect = StepEffect(
+            "Court",
+            listOf(EffectStep(Rgb(255, 0, 0), 0, 100), EffectStep(Rgb(0, 0, 255), 100, 0)),
+            loop = false,
+        )
+        controller.setBri(1f)
+        controller.startCustomEffect(0, effect)
+        assertTrue(controller.backgroundActive.value || controller.state.value.effectRunning)
+        delay(800)
+        val s = controller.state.value
+        assertNull(s.customEffect)
+        assertEquals(2f / 3f, s.hue, 1e-3f)
+        assertArrayEquals(BjProtocol.color(0, 0, 255), link.last("color"))
+    }
+
+    @Test fun background_flag_follows_effects() = runBlocking {
+        ready()
+        controller.startAppEffect(AppEffect.AURORA)
+        delay(100)
+        assertTrue(controller.backgroundActive.value)
+        controller.onUiClosed()
+        assertEquals(LinkStatus.IDLE, link.status.value) // jamais connecté ici, mais pas de déconnexion forcée
+        assertEquals(AppEffect.AURORA, controller.state.value.appEffect)
+        controller.stopAnyEffect()
+        delay(100)
+        assertTrue(!controller.backgroundActive.value)
+    }
+
+    @Test fun ui_closed_disconnects_when_nothing_runs() {
+        ready()
+        controller.connect("FF:FF:00:00:00:01")
+        controller.onUiClosed()
+        assertNull(link.connectedTo)
     }
 
     @Test fun favorites_add_and_remove() {

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Petite icône de notification : silhouette blanche du logo (le système la colore). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,2a8,8 0,0 1,8 8h-8z" />
+    <path android:fillColor="#B3FFFFFF" android:pathData="M20,10a8,8 0,0 1,-8 8v-8z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,18a8,8 0,0 1,-8 -8h8z" />
+    <path android:fillColor="#B3FFFFFF" android:pathData="M4,10a8,8 0,0 1,8 -8v8z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M9,19.5h6v1.5h-6z" />
+</vector>

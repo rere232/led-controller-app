@@ -15,6 +15,8 @@ data class LedSettings(
     val bri: Float = 1f,       // 0..1
     val speed: Int = 5,        // 1 lent .. 10 rapide
     val favorites: List<Favorite> = FavoritesCodec.DEFAULTS,
+    /** Durée du lever et du coucher de soleil, en minutes (5 à 60). */
+    val sunMinutes: Int = 20,
 )
 
 /**
@@ -31,6 +33,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             sat = p[SAT] ?: d.sat,
             bri = p[BRI] ?: d.bri,
             speed = (p[SPEED] ?: d.speed).coerceIn(1, 10),
+            sunMinutes = (p[SUN_MINUTES] ?: d.sunMinutes).coerceIn(5, 60),
             favorites = p[FAVORITES_JSON]?.let(FavoritesCodec::decodeJson) ?: FavoritesCodec.decode(p[FAVORITES]),
         )
     }
@@ -41,6 +44,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             it[SAT] = s.sat
             it[BRI] = s.bri
             it[SPEED] = s.speed
+            it[SUN_MINUTES] = s.sunMinutes
             it[FAVORITES_JSON] = FavoritesCodec.encodeJson(s.favorites)
             it.remove(FAVORITES) // format v1, remplacé par le JSON
         }
@@ -64,6 +68,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         private val SAT = floatPreferencesKey("sat")
         private val BRI = floatPreferencesKey("bri")
         private val SPEED = intPreferencesKey("speed")
+        private val SUN_MINUTES = intPreferencesKey("sun_minutes")
         private val FAVORITES = stringPreferencesKey("favs")
         private val FAVORITES_JSON = stringPreferencesKey("favorites_json")
         private val LEGACY_LAST = stringPreferencesKey("last")
