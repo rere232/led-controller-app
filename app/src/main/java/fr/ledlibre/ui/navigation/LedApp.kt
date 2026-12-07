@@ -48,6 +48,7 @@ import fr.ledlibre.ui.color.AdvancedColorScreen
 import fr.ledlibre.ui.devices.DeviceDetailScreen
 import fr.ledlibre.ui.devices.DevicesScreen
 import fr.ledlibre.ui.diagnostic.DiagnosticScreen
+import fr.ledlibre.ui.effects.EffectEditorScreen
 import fr.ledlibre.ui.effects.EffectsScreen
 import fr.ledlibre.ui.home.HomeScreen
 import fr.ledlibre.ui.screens.PlaceholderPage
@@ -57,6 +58,7 @@ import fr.ledlibre.ui.scenes.ScenesScreen
 import fr.ledlibre.ui.settings.AboutScreen
 import fr.ledlibre.ui.settings.AppearanceScreen
 import fr.ledlibre.ui.settings.BackupScreen
+import fr.ledlibre.ui.settings.BehaviorScreen
 import fr.ledlibre.ui.settings.LanguageScreen
 import fr.ledlibre.ui.settings.SettingsScreen
 import fr.ledlibre.ui.theme.LedTheme
@@ -159,9 +161,13 @@ private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modif
         }
         navigation<EffectsGraph>(startDestination = Effects) {
             composable<Effects>(deepLinks = listOf(navDeepLink<Effects>(basePath = DeepLinks.EFFECTS))) {
-                EffectsScreen(vm, devices, settings, onCreateEffect = { nav.navigate(EffectEditor(0)) })
+                EffectsScreen(
+                    vm, devices, settings,
+                    onCreateEffect = { nav.navigate(EffectEditor(0)) },
+                    onEditEffect = { nav.navigate(EffectEditor(it)) },
+                )
             }
-            composable<EffectEditor> { PlaceholderPage(stringResource(R.string.title_effect_editor), back) }
+            composable<EffectEditor> { EffectEditorScreen(it.toRoute<EffectEditor>().id, vm, back) }
         }
         navigation<ScenesGraph>(startDestination = Scenes) {
             composable<Scenes> {
@@ -196,7 +202,7 @@ private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modif
         }
         composable<SettingsAppearance> { AppearanceScreen(back) }
         composable<SettingsLanguage> { LanguageScreen(back) }
-        composable<SettingsBehavior> { PlaceholderPage(stringResource(R.string.settings_behavior), back) }
+        composable<SettingsBehavior> { BehaviorScreen(back) }
         composable<SettingsIntegrations> { PlaceholderPage(stringResource(R.string.settings_integrations), back) }
         composable<SettingsBackup> { BackupScreen(back) }
         composable<Diagnostic> { DiagnosticScreen(vm, back) }

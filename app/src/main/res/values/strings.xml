@@ -37,8 +37,6 @@
 
     <!-- Effets -->
     <string name="label_speed">Speed: %1$d/10</string>
-    <string name="label_app_effects">App effects (keep the app open, brightness adjustable)</string>
-    <string name="label_hw_effects">Controller effects (keep running even when the app is closed)</string>
     <string name="app_effect_rainbow">Soft rainbow</string>
     <string name="app_effect_favorites">Favorites cycle</string>
     <string name="app_effect_candle">Candle</string>
@@ -272,4 +270,51 @@
     <string name="notif_color">Color %1$s</string>
     <string name="notif_power">On/Off</string>
     <string name="notif_stop">Stop effect</string>
+
+    <!-- Réglages > Comportement -->
+    <string name="behavior_background_title">Effects with the screen off</string>
+    <string name="behavior_background_text">While a custom effect runs, LED Libre keeps the connection in a background service and shows a notification with the current color, an On/Off button and a Stop button. The service stops by itself when the effect ends.</string>
+    <string name="behavior_notification_title">Notification</string>
+    <string name="behavior_notification_on">Allowed: the notification appears while an effect runs.</string>
+    <string name="behavior_notification_off">Not allowed: effects still run, but without the notification and its buttons.</string>
+    <string name="behavior_open_settings">Open notification settings</string>
+    <string name="behavior_battery_title">Battery optimization</string>
+    <string name="behavior_battery_text">Some phones stop background apps aggressively. If an effect stops by itself with the screen off, exempt LED Libre from battery optimization. This is optional: everything else works without it.</string>
+    <string name="behavior_battery_unrestricted">LED Libre is not restricted.</string>
+    <string name="behavior_battery_optimized">LED Libre is optimized (default).</string>
+    <string name="behavior_open_battery_settings">Open battery settings</string>
+
+    <!-- Effets maison, éditeur -->
+    <string name="label_app_effects_bg">App effects (keep running with the screen off, brightness adjustable)</string>
+    <string name="sun_duration">Sunrise and sunset duration: %1$d min</string>
+    <string name="my_effects">My effects</string>
+    <string name="my_effects_empty">No custom effects yet: create one, or import a file shared by someone.</string>
+    <string name="effect_steps_loop">%1$s · loop</string>
+    <string name="effect_steps_once">%1$s · once</string>
+    <string name="effect_play">Play</string>
+    <string name="effect_edit">Edit</string>
+    <string name="effect_share">Share as a file</string>
+    <string name="effect_import">Import…</string>
+    <string name="effect_file_ok">Done.</string>
+    <string name="effect_file_error">This file is not a LED Libre effect, or could not be read.</string>
+    <string name="effect_new">New effect</string>
+    <string name="effect_loop">Play in a loop</string>
+    <string name="effect_preview">Preview</string>
+    <string name="effect_total_duration">Total duration: %1$s</string>
+    <string name="effect_try_on_strip">Try on the strip</string>
+    <string name="effect_step">Step %1$d</string>
+    <string name="effect_step_color">Step color</string>
+    <string name="effect_step_delete">Delete the step</string>
+    <string name="effect_transition">Transition: %1$s</string>
+    <string name="effect_hold">Hold: %1$s</string>
+    <string name="curve_linear">Linear</string>
+    <string name="curve_ease">Smooth</string>
+    <string name="curve_step">Jump</string>
+    <string name="effect_add_step">Add a step</string>
+    <string name="duration_seconds">%1$s s</string>
+    <string name="duration_minutes">%1$d min</string>
+    <plurals name="effect_steps">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
 </resources>

@@ -34,8 +34,6 @@
 
     <!-- Effets -->
     <string name="label_speed">Vitesse : %1$d/10</string>
-    <string name="label_app_effects">Effets de l\'app (garder l\'app ouverte, luminosité réglable)</string>
-    <string name="label_hw_effects">Effets du contrôleur (tournent même app fermée)</string>
     <string name="app_effect_rainbow">Arc-en-ciel doux</string>
     <string name="app_effect_favorites">Cycle des favoris</string>
     <string name="app_effect_candle">Bougie</string>
@@ -266,4 +264,52 @@
     <string name="notif_color">Couleur %1$s</string>
     <string name="notif_power">ON/OFF</string>
     <string name="notif_stop">Arrêter l\'effet</string>
+
+    <!-- Réglages > Comportement -->
+    <string name="behavior_background_title">Effets écran éteint</string>
+    <string name="behavior_background_text">Pendant un effet maison, LED Libre garde la connexion dans un service d\'arrière-plan et affiche une notification avec la couleur actuelle, un bouton ON/OFF et un bouton Stop. Le service s\'arrête tout seul à la fin de l\'effet.</string>
+    <string name="behavior_notification_title">Notification</string>
+    <string name="behavior_notification_on">Autorisée : la notification s\'affiche pendant un effet.</string>
+    <string name="behavior_notification_off">Refusée : les effets tournent quand même, mais sans notification ni boutons.</string>
+    <string name="behavior_open_settings">Ouvrir les réglages de notification</string>
+    <string name="behavior_battery_title">Optimisation de la batterie</string>
+    <string name="behavior_battery_text">Certains téléphones arrêtent vite les apps en arrière-plan. Si un effet s\'arrête tout seul écran éteint, retire LED Libre de l\'optimisation de la batterie. C\'est facultatif : tout le reste fonctionne sans.</string>
+    <string name="behavior_battery_unrestricted">LED Libre n\'est pas restreinte.</string>
+    <string name="behavior_battery_optimized">LED Libre est optimisée (par défaut).</string>
+    <string name="behavior_open_battery_settings">Ouvrir les réglages de batterie</string>
+
+    <!-- Effets maison, éditeur -->
+    <string name="label_app_effects_bg">Effets de l\'app (continuent écran éteint, luminosité réglable)</string>
+    <string name="sun_duration">Durée du lever et du coucher : %1$d min</string>
+    <string name="my_effects">Mes effets</string>
+    <string name="my_effects_empty">Pas encore d\'effet maison : crée-en un, ou importe un fichier partagé.</string>
+    <string name="effect_steps_loop">%1$s · en boucle</string>
+    <string name="effect_steps_once">%1$s · une fois</string>
+    <string name="effect_play">Lancer</string>
+    <string name="effect_edit">Modifier</string>
+    <string name="effect_share">Partager en fichier</string>
+    <string name="effect_import">Importer…</string>
+    <string name="effect_file_ok">C\'est fait.</string>
+    <string name="effect_file_error">Ce fichier n\'est pas un effet LED Libre, ou il est illisible.</string>
+    <string name="effect_new">Nouvel effet</string>
+    <string name="effect_loop">Lire en boucle</string>
+    <string name="effect_preview">Aperçu</string>
+    <string name="effect_total_duration">Durée totale : %1$s</string>
+    <string name="effect_try_on_strip">Essayer sur le ruban</string>
+    <string name="effect_step">Étape %1$d</string>
+    <string name="effect_step_color">Couleur de l\'étape</string>
+    <string name="effect_step_delete">Supprimer l\'étape</string>
+    <string name="effect_transition">Transition : %1$s</string>
+    <string name="effect_hold">Maintien : %1$s</string>
+    <string name="curve_linear">Linéaire</string>
+    <string name="curve_ease">Douce</string>
+    <string name="curve_step">Saut</string>
+    <string name="effect_add_step">Ajouter une étape</string>
+    <string name="duration_seconds">%1$s s</string>
+    <string name="duration_minutes">%1$d min</string>
+    <plurals name="effect_steps">
+        <item quantity="one">%d étape</item>
+        <item quantity="many">%d étapes</item>
+        <item quantity="other">%d étapes</item>
+    </plurals>
 </resources>

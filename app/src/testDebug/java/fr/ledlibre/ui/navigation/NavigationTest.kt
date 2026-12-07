@@ -63,7 +63,8 @@ class NavigationTest {
     @Test fun every_page_opens() {
         val vm = LedViewModel(ApplicationProvider.getApplicationContext<LedLibreApp>())
         rule.setContent {
-            LedTheme(AppearanceSettings(), ledColor = null) { LedApp(vm, WindowWidthSizeClass.Compact) }
+            // Animations réduites : les aperçus d'effets animés empêcheraient Compose d'être « au repos ».
+            LedTheme(AppearanceSettings(reduceMotion = true), ledColor = null) { LedApp(vm, WindowWidthSizeClass.Compact) }
         }
 
         // Accueil et Couleur avancée
@@ -82,8 +83,11 @@ class NavigationTest {
         assertShown(R.string.hw_brightness_note)
         clickText(R.string.effects_tab_app)
         clickText(R.string.action_create_effect)
-        assertShown(R.string.title_effect_editor)
-        back()
+        assertShown(R.string.effect_new)
+        rule.onAllNodes(hasText(s(R.string.scene_name))).onFirst().performTextInput("Vague")
+        clickText(R.string.action_save)
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText("Vague")).fetchSemanticsNodes().isNotEmpty() &&
+            rule.onAllNodes(hasText(s(R.string.effect_new))).fetchSemanticsNodes().isEmpty() }
         clickText(R.string.effects_tab_music)
         assertShown(R.string.coming_soon)
 
@@ -120,7 +124,7 @@ class NavigationTest {
         val pages = listOf(
             R.string.settings_appearance to R.string.appearance_mode,
             R.string.settings_language to R.string.language_system,
-            R.string.settings_behavior to R.string.coming_soon,
+            R.string.settings_behavior to R.string.behavior_battery_title,
             R.string.settings_integrations to R.string.coming_soon,
             R.string.settings_backup to R.string.backup_export_title,
             R.string.settings_diagnostic to R.string.diagnostic_send_title,
