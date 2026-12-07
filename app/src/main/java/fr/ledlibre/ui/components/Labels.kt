@@ -16,6 +16,11 @@ val AppEffect.labelRes: Int
         AppEffect.FAVORITES -> R.string.app_effect_favorites
         AppEffect.CANDLE -> R.string.app_effect_candle
         AppEffect.BREATHE -> R.string.app_effect_breathe
+        AppEffect.POLICE -> R.string.app_effect_police
+        AppEffect.FIREPLACE -> R.string.app_effect_fireplace
+        AppEffect.AURORA -> R.string.app_effect_aurora
+        AppEffect.SUNRISE -> R.string.app_effect_sunrise
+        AppEffect.SUNSET -> R.string.app_effect_sunset
     }
 
 @Composable

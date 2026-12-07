@@ -250,4 +250,11 @@
     <string name="calibration_reset">Réinitialiser</string>
     <string name="diagnostic_on_with_color">ON + rouge</string>
     <string name="diagnostic_effect_b">Effet B1</string>
+
+    <!-- Effets maison ajoutés au lot 3 -->
+    <string name="app_effect_police">Police</string>
+    <string name="app_effect_fireplace">Feu de cheminée</string>
+    <string name="app_effect_aurora">Aurore boréale</string>
+    <string name="app_effect_sunrise">Lever de soleil</string>
+    <string name="app_effect_sunset">Coucher de soleil</string>
 </resources>

@@ -3,7 +3,8 @@ package fr.ledlibre.protocol
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-/** Couleur 8 bits par canal. */
+/** Couleur 8 bits par canal. Sérialisable pour l'export des effets maison. */
+@kotlinx.serialization.Serializable
 data class Rgb(val r: Int, val g: Int, val b: Int)
 
 /** Conversions de couleur en pur Kotlin (testables sans téléphone). */

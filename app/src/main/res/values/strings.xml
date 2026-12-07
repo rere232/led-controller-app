@@ -256,4 +256,11 @@
     <string name="calibration_reset">Reset</string>
     <string name="diagnostic_on_with_color">ON + red</string>
     <string name="diagnostic_effect_b">Effect B1</string>
+
+    <!-- Effets maison ajoutés au lot 3 -->
+    <string name="app_effect_police">Police</string>
+    <string name="app_effect_fireplace">Fireplace</string>
+    <string name="app_effect_aurora">Northern lights</string>
+    <string name="app_effect_sunrise">Sunrise</string>
+    <string name="app_effect_sunset">Sunset</string>
 </resources>
