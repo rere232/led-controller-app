@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 
@@ -74,17 +75,15 @@ private fun PermissionGate(onGranted: () -> Unit, content: @Composable () -> Uni
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("LED Libre", style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
             Text(
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-                    "L'app a besoin de l'autorisation « Appareils à proximité » pour trouver ton ruban. " +
-                        "Pas de localisation, et pas d'accès internet du tout."
-                else
-                    "Sur Android 11 et moins, le système exige la localisation pour scanner en Bluetooth. " +
-                        "L'app n'a de toute façon aucun accès internet.",
+                stringResource(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) R.string.permission_rationale_nearby
+                    else R.string.permission_rationale_location
+                ),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Button(onClick = { launcher.launch(perms) }) { Text("Autoriser") }
+            Button(onClick = { launcher.launch(perms) }) { Text(stringResource(R.string.permission_grant)) }
         }
     }
 }

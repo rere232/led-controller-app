@@ -1,5 +1,7 @@
 package fr.ledlibre
 
+import fr.ledlibre.ble.LedBle
+import fr.ledlibre.ble.LinkStatus
 import fr.ledlibre.protocol.BjProtocol
 import fr.ledlibre.protocol.ColorMath
 
@@ -20,12 +22,7 @@ import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 /** Effets calculés par l'app (l'app doit rester ouverte). */
-enum class AppEffect(val label: String) {
-    RAINBOW("Arc-en-ciel doux"),
-    FAVORITES("Cycle des favoris"),
-    CANDLE("Bougie"),
-    BREATHE("Respiration"),
-}
+enum class AppEffect { RAINBOW, FAVORITES, CANDLE, BREATHE }
 
 class LedViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -56,7 +53,7 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
 
     fun autoConnect() {
         val last = prefs.getString("last", null)
-        if (last != null && ble.status.value == LedBle.Status.IDLE) ble.connect(last)
+        if (last != null && ble.status.value == LinkStatus.IDLE) ble.connect(last)
     }
 
     fun connect(address: String) {

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">LED Libre</string>
+
+    <!-- Connexion -->
+    <string name="status_idle">Not connected</string>
+    <string name="status_scanning">Searching…</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_connected">Connected</string>
+    <string name="action_scan">Scan</string>
+    <string name="action_stop_scan">Stop</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="device_unnamed">Unnamed</string>
+    <string name="device_details">%1$s  ·  %2$d dBm</string>
+
+    <!-- Messages BLE -->
+    <string name="msg_bluetooth_off">Turn on Bluetooth</string>
+    <string name="msg_scan_failed">Scan failed (code %1$d)</string>
+    <string name="msg_no_device_found">No BJ_LED found. Close the MohuanLED app (only one connection at a time).</string>
+    <string name="msg_disconnected">Disconnected</string>
+    <string name="msg_connection_lost">Connection lost (code %1$d)</string>
+    <string name="msg_not_bj_led">EE01 characteristic not found: this may not be a BJ_LED</string>
+
+    <!-- Alimentation -->
+    <string name="section_power">Power</string>
+    <string name="power_on">ON</string>
+    <string name="power_off">OFF</string>
+
+    <!-- Couleur -->
+    <string name="section_color">Color</string>
+    <string name="label_hue">Hue</string>
+    <string name="label_saturation">Saturation</string>
+    <string name="label_brightness">Brightness</string>
+    <string name="label_favorites">Favorites (long press to delete)</string>
+    <string name="favorite_add_symbol" translatable="false">+</string>
+    <string name="favorite_add">Add to favorites</string>
+
+    <!-- Effets -->
+    <string name="section_effects">Effects</string>
+    <string name="label_speed">Speed: %1$d/10</string>
+    <string name="label_app_effects">App effects (keep the app open, brightness adjustable)</string>
+    <string name="label_hw_effects">Controller effects (keep running even when the app is closed)</string>
+    <string name="app_effect_rainbow">Soft rainbow</string>
+    <string name="app_effect_favorites">Favorites cycle</string>
+    <string name="app_effect_candle">Candle</string>
+    <string name="app_effect_breathe">Breathing</string>
+
+    <string name="footer">No internet access · protocol: github.com/8none1/bj_led</string>
+
+    <!-- Permissions -->
+    <string name="permission_rationale_nearby">The app needs the “Nearby devices” permission to find your LED strip. No location, and no internet access at all.</string>
+    <string name="permission_rationale_location">On Android 11 and below, the system requires location to scan for Bluetooth devices. The app has no internet access anyway.</string>
+    <string name="permission_grant">Allow</string>
+</resources>

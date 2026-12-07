@@ -1,4 +1,4 @@
-package fr.ledlibre
+package fr.ledlibre.ble
 
 import fr.ledlibre.protocol.BjProtocol
 
@@ -30,18 +30,14 @@ import kotlinx.coroutines.withTimeoutOrNull
  * (si tu glisses un slider, seule la dernière couleur est envoyée, pas 300 trames en retard).
  */
 @SuppressLint("MissingPermission") // les permissions sont demandées dans MainActivity
-class LedBle(private val ctx: Context, private val scope: CoroutineScope) {
+class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedLink {
 
-    enum class Status { IDLE, SCANNING, CONNECTING, CONNECTED }
-
-    data class Found(val address: String, val name: String?, val rssi: Int)
-
-    private val _status = MutableStateFlow(Status.IDLE)
-    val status: StateFlow<Status> = _status
-    private val _devices = MutableStateFlow<List<Found>>(emptyList())
-    val devices: StateFlow<List<Found>> = _devices
-    private val _message = MutableStateFlow<String?>(null)
-    val message: StateFlow<String?> = _message
+    private val _status = MutableStateFlow(LinkStatus.IDLE)
+    override val status: StateFlow<LinkStatus> = _status
+    private val _devices = MutableStateFlow<List<FoundDevice>>(emptyList())
+    override val devices: StateFlow<List<FoundDevice>> = _devices
+    private val _message = MutableStateFlow<LinkMessage?>(null)
+    override val message: StateFlow<LinkMessage?> = _message
 
     private val adapter get() = ctx.getSystemService(BluetoothManager::class.java)?.adapter
 
@@ -65,27 +61,27 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) {
             val name = result.scanRecord?.deviceName ?: result.device.name
             val addr = result.device.address
             if (name == BjProtocol.DEVICE_NAME || addr.startsWith("FF:FF")) {
-                val list = _devices.value.filter { it.address != addr } + Found(addr, name, result.rssi)
+                val list = _devices.value.filter { it.address != addr } + FoundDevice(addr, name, result.rssi)
                 _devices.value = list.sortedByDescending { it.rssi }
             }
         }
 
         override fun onScanFailed(errorCode: Int) {
-            _message.value = "Échec du scan (code $errorCode)"
-            _status.value = Status.IDLE
+            _message.value = LinkMessage.ScanFailed(errorCode)
+            _status.value = LinkStatus.IDLE
         }
     }
 
-    fun startScan() {
+    override fun startScan() {
         val a = adapter
         if (a == null || !a.isEnabled) {
-            _message.value = "Active le Bluetooth"
+            _message.value = LinkMessage.BluetoothOff
             return
         }
         val scanner = a.bluetoothLeScanner ?: return
         _message.value = null
         _devices.value = emptyList()
-        _status.value = Status.SCANNING
+        _status.value = LinkStatus.SCANNING
         val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
         scanner.startScan(null, settings, scanCb)
         scanTimeout?.cancel()
@@ -94,34 +90,34 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) {
             scanTimeout = null
             stopScan()
             if (_devices.value.isEmpty()) {
-                _message.value = "Aucun BJ_LED trouvé. Ferme l'app MohuanLED (une seule connexion à la fois)."
+                _message.value = LinkMessage.NoDeviceFound
             }
         }
     }
 
-    fun stopScan() {
+    override fun stopScan() {
         scanTimeout?.cancel()
         runCatching { adapter?.bluetoothLeScanner?.stopScan(scanCb) }
-        if (_status.value == Status.SCANNING) _status.value = Status.IDLE
+        if (_status.value == LinkStatus.SCANNING) _status.value = LinkStatus.IDLE
     }
 
     // ---------- Connexion ----------
 
-    fun connect(address: String) {
+    override fun connect(address: String) {
         stopScan()
         disconnect()
         val a = adapter
         if (a == null || !a.isEnabled) {
-            _message.value = "Active le Bluetooth"
+            _message.value = LinkMessage.BluetoothOff
             return
         }
         val device = runCatching { a.getRemoteDevice(address) }.getOrNull() ?: return
         _message.value = null
-        _status.value = Status.CONNECTING
+        _status.value = LinkStatus.CONNECTING
         gatt = device.connectGatt(ctx, false, gattCb, BluetoothDevice.TRANSPORT_LE)
     }
 
-    fun disconnect() {
+    override fun disconnect() {
         val g = gatt
         gatt = null
         writeChar = null
@@ -130,7 +126,7 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) {
             runCatching { it.disconnect() }
             runCatching { it.close() }
         }
-        if (_status.value != Status.SCANNING) _status.value = Status.IDLE
+        if (_status.value != LinkStatus.SCANNING) _status.value = LinkStatus.IDLE
     }
 
     private val gattCb = object : BluetoothGattCallback() {
@@ -143,9 +139,9 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) {
                 gatt = null
                 writeAck?.complete(Unit)
                 runCatching { g.close() }
-                _status.value = Status.IDLE
-                _message.value = if (statusCode == BluetoothGatt.GATT_SUCCESS) "Déconnecté"
-                else "Connexion perdue (code $statusCode)"
+                _status.value = LinkStatus.IDLE
+                _message.value = if (statusCode == BluetoothGatt.GATT_SUCCESS) LinkMessage.Disconnected
+                else LinkMessage.ConnectionLost(statusCode)
             }
         }
 
@@ -153,12 +149,12 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) {
             val c = g.services.flatMap { it.characteristics }
                 .firstOrNull { it.uuid == BjProtocol.WRITE_UUID }
             if (c == null) {
-                _message.value = "Caractéristique EE01 introuvable : ce n'est peut-être pas un BJ_LED"
+                _message.value = LinkMessage.NotABjLed
                 disconnect()
                 return
             }
             writeChar = c
-            _status.value = Status.CONNECTED
+            _status.value = LinkStatus.CONNECTED
             wake.trySend(Unit)
         }
 
@@ -169,8 +165,7 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) {
 
     // ---------- Envoi ----------
 
-    /** Met une trame en file. Une nouvelle trame avec la même clé remplace l'ancienne. */
-    fun send(key: String, data: ByteArray) {
+    override fun send(key: String, data: ByteArray) {
         synchronized(lock) {
             pending.remove(key)
             pending[key] = data

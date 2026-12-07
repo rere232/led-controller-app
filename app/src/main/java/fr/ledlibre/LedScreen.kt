@@ -1,5 +1,12 @@
 package fr.ledlibre
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import fr.ledlibre.ble.LinkMessage
+import fr.ledlibre.ble.LinkStatus
+
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -61,7 +68,7 @@ fun LedScreen(vm: LedViewModel) {
     val devices by vm.ble.devices.collectAsStateWithLifecycle()
     val message by vm.ble.message.collectAsStateWithLifecycle()
     val preview = Color.hsv(vm.hue * 360f, vm.sat, vm.bri.coerceAtLeast(0.15f))
-    val connected = status == LedBle.Status.CONNECTED
+    val connected = status == LinkStatus.CONNECTED
 
     Column(
         Modifier
@@ -76,34 +83,38 @@ fun LedScreen(vm: LedViewModel) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(preview))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("LED Libre", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
                 Text(
                     when (status) {
-                        LedBle.Status.IDLE -> "Non connecté"
-                        LedBle.Status.SCANNING -> "Recherche…"
-                        LedBle.Status.CONNECTING -> "Connexion…"
-                        LedBle.Status.CONNECTED -> "Connecté"
+                        LinkStatus.IDLE -> stringResource(R.string.status_idle)
+                        LinkStatus.SCANNING -> stringResource(R.string.status_scanning)
+                        LinkStatus.CONNECTING -> stringResource(R.string.status_connecting)
+                        LinkStatus.CONNECTED -> stringResource(R.string.status_connected)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = if (connected) Color(0xFF7CFF6B) else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             when (status) {
-                LedBle.Status.CONNECTED -> OutlinedButton(onClick = vm::disconnect) { Text("Déconnecter") }
-                LedBle.Status.SCANNING -> OutlinedButton(onClick = vm.ble::stopScan) { Text("Stop") }
-                LedBle.Status.CONNECTING -> CircularProgressIndicator(Modifier.size(28.dp))
-                LedBle.Status.IDLE -> Button(onClick = vm.ble::startScan) { Text("Scanner") }
+                LinkStatus.CONNECTED -> OutlinedButton(onClick = vm::disconnect) {
+                    Text(stringResource(R.string.action_disconnect))
+                }
+                LinkStatus.SCANNING -> OutlinedButton(onClick = vm.ble::stopScan) {
+                    Text(stringResource(R.string.action_stop_scan))
+                }
+                LinkStatus.CONNECTING -> CircularProgressIndicator(Modifier.size(28.dp))
+                LinkStatus.IDLE -> Button(onClick = vm.ble::startScan) { Text(stringResource(R.string.action_scan)) }
             }
         }
 
-        message?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        message?.let { Text(messageText(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
         if (!connected && devices.isNotEmpty()) {
             Card {
                 devices.forEach { d ->
                     ListItem(
-                        headlineContent = { Text(d.name ?: "Sans nom") },
-                        supportingContent = { Text("${d.address}  ·  ${d.rssi} dBm") },
+                        headlineContent = { Text(d.name ?: stringResource(R.string.device_unnamed)) },
+                        supportingContent = { Text(stringResource(R.string.device_details, d.address, d.rssi)) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         modifier = Modifier.clickable { vm.connect(d.address) },
                     )
@@ -112,34 +123,35 @@ fun LedScreen(vm: LedViewModel) {
         }
 
         // ----- Alimentation -----
-        Section("Alimentation") {
+        Section(stringResource(R.string.section_power)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { vm.power(true) }, modifier = Modifier.weight(1f)) { Text("ON") }
-                FilledTonalButton(onClick = { vm.power(false) }, modifier = Modifier.weight(1f)) { Text("OFF") }
+                Button(onClick = { vm.power(true) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.power_on)) }
+                FilledTonalButton(onClick = { vm.power(false) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.power_off)) }
             }
         }
 
         // ----- Couleur -----
-        Section("Couleur") {
-            Label("Teinte")
+        Section(stringResource(R.string.section_color)) {
+            Label(stringResource(R.string.label_hue))
             GradientSlider(
                 value = vm.hue,
                 onChange = vm::updateHue,
                 colors = (0..6).map { Color.hsv(it * 60f, 1f, 1f) },
             )
-            Label("Saturation")
+            Label(stringResource(R.string.label_saturation))
             GradientSlider(
                 value = vm.sat,
                 onChange = vm::updateSat,
                 colors = listOf(Color.White, Color.hsv(vm.hue * 360f, 1f, 1f)),
             )
-            Label("Luminosité")
+            Label(stringResource(R.string.label_brightness))
             GradientSlider(
                 value = vm.bri,
                 onChange = vm::updateBri,
                 colors = listOf(Color.Black, Color.hsv(vm.hue * 360f, vm.sat, 1f)),
             )
-            Label("Favoris (appui long pour supprimer)")
+            Label(stringResource(R.string.label_favorites))
+            val addLabel = stringResource(R.string.favorite_add)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -162,15 +174,16 @@ fun LedScreen(vm: LedViewModel) {
                         .size(40.dp)
                         .clip(CircleShape)
                         .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape)
-                        .clickable { vm.addFavorite() },
+                        .clickable(onClickLabel = addLabel) { vm.addFavorite() }
+                        .semantics { contentDescription = addLabel },
                     contentAlignment = Alignment.Center,
-                ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+                ) { Text(stringResource(R.string.favorite_add_symbol), style = MaterialTheme.typography.titleLarge) }
             }
         }
 
         // ----- Effets -----
-        Section("Effets") {
-            Label("Vitesse : ${vm.speed}/10")
+        Section(stringResource(R.string.section_effects)) {
+            Label(stringResource(R.string.label_speed, vm.speed))
             Slider(
                 value = vm.speed.toFloat(),
                 onValueChange = { vm.updateSpeed(it.roundToInt()) },
@@ -178,18 +191,18 @@ fun LedScreen(vm: LedViewModel) {
                 steps = 8,
             )
 
-            Label("Effets de l'app (garder l'app ouverte, luminosité réglable)")
+            Label(stringResource(R.string.label_app_effects))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppEffect.entries.forEach { e ->
                     FilterChip(
                         selected = vm.appEffect == e,
                         onClick = { if (vm.appEffect == e) vm.stopAppEffect() else vm.startAppEffect(e) },
-                        label = { Text(e.label) },
+                        label = { Text(stringResource(e.labelRes)) },
                     )
                 }
             }
 
-            Label("Effets du contrôleur (tournent même app fermée)")
+            Label(stringResource(R.string.label_hw_effects))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 stringArrayResource(R.array.hw_effects).forEachIndexed { id, name ->
                     FilterChip(
@@ -202,7 +215,7 @@ fun LedScreen(vm: LedViewModel) {
         }
 
         Text(
-            "Aucun accès internet · protocole : github.com/8none1/bj_led",
+            stringResource(R.string.footer),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -254,4 +267,22 @@ private fun GradientSlider(value: Float, onChange: (Float) -> Unit, colors: List
                 drawCircle(Color.Black.copy(alpha = 0.45f), radius = r * 0.78f, center = center, style = Stroke(2.dp.toPx()))
             }
     )
+}
+
+private val AppEffect.labelRes: Int
+    @StringRes get() = when (this) {
+        AppEffect.RAINBOW -> R.string.app_effect_rainbow
+        AppEffect.FAVORITES -> R.string.app_effect_favorites
+        AppEffect.CANDLE -> R.string.app_effect_candle
+        AppEffect.BREATHE -> R.string.app_effect_breathe
+    }
+
+@Composable
+private fun messageText(m: LinkMessage): String = when (m) {
+    LinkMessage.BluetoothOff -> stringResource(R.string.msg_bluetooth_off)
+    is LinkMessage.ScanFailed -> stringResource(R.string.msg_scan_failed, m.code)
+    LinkMessage.NoDeviceFound -> stringResource(R.string.msg_no_device_found)
+    LinkMessage.Disconnected -> stringResource(R.string.msg_disconnected)
+    is LinkMessage.ConnectionLost -> stringResource(R.string.msg_connection_lost, m.code)
+    LinkMessage.NotABjLed -> stringResource(R.string.msg_not_bj_led)
 }

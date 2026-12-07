@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Connexion -->
+    <string name="status_idle">Non connecté</string>
+    <string name="status_scanning">Recherche…</string>
+    <string name="status_connecting">Connexion…</string>
+    <string name="status_connected">Connecté</string>
+    <string name="action_scan">Scanner</string>
+    <string name="action_stop_scan">Stop</string>
+    <string name="action_disconnect">Déconnecter</string>
+    <string name="device_unnamed">Sans nom</string>
+    <string name="device_details">%1$s  ·  %2$d dBm</string>
+
+    <!-- Messages BLE -->
+    <string name="msg_bluetooth_off">Active le Bluetooth</string>
+    <string name="msg_scan_failed">Échec du scan (code %1$d)</string>
+    <string name="msg_no_device_found">Aucun BJ_LED trouvé. Ferme l\'app MohuanLED (une seule connexion à la fois).</string>
+    <string name="msg_disconnected">Déconnecté</string>
+    <string name="msg_connection_lost">Connexion perdue (code %1$d)</string>
+    <string name="msg_not_bj_led">Caractéristique EE01 introuvable : ce n\'est peut-être pas un BJ_LED</string>
+
+    <!-- Alimentation -->
+    <string name="section_power">Alimentation</string>
+    <string name="power_on">ON</string>
+    <string name="power_off">OFF</string>
+
+    <!-- Couleur -->
+    <string name="section_color">Couleur</string>
+    <string name="label_hue">Teinte</string>
+    <string name="label_saturation">Saturation</string>
+    <string name="label_brightness">Luminosité</string>
+    <string name="label_favorites">Favoris (appui long pour supprimer)</string>
+    <string name="favorite_add">Ajouter aux favoris</string>
+
+    <!-- Effets -->
+    <string name="section_effects">Effets</string>
+    <string name="label_speed">Vitesse : %1$d/10</string>
+    <string name="label_app_effects">Effets de l\'app (garder l\'app ouverte, luminosité réglable)</string>
+    <string name="label_hw_effects">Effets du contrôleur (tournent même app fermée)</string>
+    <string name="app_effect_rainbow">Arc-en-ciel doux</string>
+    <string name="app_effect_favorites">Cycle des favoris</string>
+    <string name="app_effect_candle">Bougie</string>
+    <string name="app_effect_breathe">Respiration</string>
+
+    <string name="footer">Aucun accès internet · protocole : github.com/8none1/bj_led</string>
+
+    <!-- Permissions -->
+    <string name="permission_rationale_nearby">L\'app a besoin de l\'autorisation « Appareils à proximité » pour trouver ton ruban. Pas de localisation, et pas d\'accès internet du tout.</string>
+    <string name="permission_rationale_location">Sur Android 11 et moins, le système exige la localisation pour scanner en Bluetooth. L\'app n\'a de toute façon aucun accès internet.</string>
+    <string name="permission_grant">Autoriser</string>
+</resources>
