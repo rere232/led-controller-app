@@ -13,6 +13,16 @@ import fr.ledlibre.data.DeviceEntity
 import fr.ledlibre.data.DeviceRepository
 import fr.ledlibre.data.Favorite
 import fr.ledlibre.data.SettingsRepository
+import fr.ledlibre.data.Look
+import fr.ledlibre.data.Scene
+import fr.ledlibre.data.SceneDao
+import fr.ledlibre.data.SceneEntity
+import fr.ledlibre.data.SceneRepository
+import fr.ledlibre.data.SceneState
+import fr.ledlibre.protocol.Calibration
+import fr.ledlibre.protocol.ChannelOrder
+import fr.ledlibre.protocol.EffectFamily
+import fr.ledlibre.protocol.Rgb
 import fr.ledlibre.effects.AppEffect
 import fr.ledlibre.protocol.BjProtocol
 import kotlinx.coroutines.CoroutineScope
@@ -74,17 +84,38 @@ class FakeDeviceDao : DeviceDao {
     }
 }
 
+class FakeSceneDao : SceneDao {
+    private val rows = MutableStateFlow<List<SceneEntity>>(emptyList())
+    private var nextId = 1L
+    override fun observeAll() = rows
+    override suspend fun all() = rows.value
+    override suspend fun get(id: Long) = rows.value.firstOrNull { it.id == id }
+    override suspend fun upsert(scene: SceneEntity): Long {
+        val id = if (scene.id == 0L) nextId++ else scene.id
+        rows.value = rows.value.filter { it.id != id } + scene.copy(id = id)
+        return id
+    }
+    override suspend fun insertAll(scenes: List<SceneEntity>) { scenes.forEach { upsert(it) } }
+    override suspend fun delete(id: Long) { rows.value = rows.value.filter { it.id != id } }
+    override suspend fun deleteAll() { rows.value = emptyList() }
+    override suspend fun markUsed(id: Long) {
+        rows.value = rows.value.map { if (it.id == id) it.copy(useCount = it.useCount + 1) else it }
+    }
+}
+
 class LedControllerTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val link = FakeLink()
     private val dao = FakeDeviceDao()
+    private val sceneDao = FakeSceneDao()
+    private val sceneRepo = SceneRepository(sceneDao)
     private val settings by lazy {
         SettingsRepository(PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile("s.preferences_pb") })
     }
     private val controller by lazy {
-        LedController(link, settings, DeviceRepository(dao, settings) { 1_000L }, scope)
+        LedController(link, settings, DeviceRepository(dao, settings) { 1_000L }, sceneRepo, scope)
     }
 
     @After fun tearDown() = scope.cancel()
@@ -145,6 +176,100 @@ class LedControllerTest {
         val frame = (Hex.parse("69 96 02 01 01") as Hex.Result.Ok).bytes
         controller.sendRaw(frame)
         assertArrayEquals(BjProtocol.power(true), link.last("raw"))
+    }
+
+    @Test fun family_b_effect_and_speed() {
+        ready()
+        controller.setHardwareEffect(EffectFamily.B, 4)
+        assertEquals(HwEffect(EffectFamily.B, 4), controller.state.value.hwEffect)
+        controller.setSpeed(10)
+        assertArrayEquals(BjProtocol.effect(EffectFamily.B, 4, 1), link.last("effect"))
+    }
+
+    @Test fun rgb_input_sets_hue_sat_and_brightness() {
+        ready()
+        controller.setRgb(Rgb(0, 0, 128))
+        assertArrayEquals(BjProtocol.color(0, 0, 128), link.last("color"))
+        assertEquals(2f / 3f, controller.state.value.hue, 1e-3f)
+        assertEquals(128f / 255f, controller.state.value.bri, 1e-3f)
+    }
+
+    @Test fun kelvin_input() {
+        ready()
+        controller.setKelvin(2700)
+        assertArrayEquals(BjProtocol.color(255, 167, 87), link.last("color"))
+    }
+
+    @Test fun calibration_is_applied_to_every_color() = runBlocking {
+        ready()
+        controller.setRgb(Rgb(255, 255, 255))
+        // Sans ruban connu : calibration gardée en mémoire seulement.
+        controller.setCalibration(Calibration(g = 0.5f, order = ChannelOrder.GRB))
+        controller.setRgb(Rgb(200, 100, 50))
+        // G réduit de moitié, puis octets dans l'ordre G, R, B.
+        assertArrayEquals(BjProtocol.color(50, 200, 50), link.last("color"))
+    }
+
+    @Test fun calibration_of_connected_strip_is_loaded() = runBlocking {
+        ready()
+        link.devices.value = listOf(FoundDevice("FF:FF:00:00:00:01", "BJ_LED", -50))
+        controller.connect("FF:FF:00:00:00:01")
+        delay(100)
+        controller.setCalibration(Calibration(r = 0.5f))
+        delay(200)
+        assertEquals(Calibration(r = 0.5f), controller.state.value.calibration)
+        controller.setRgb(Rgb(255, 0, 0))
+        assertArrayEquals(BjProtocol.color(128, 0, 0), link.last("color"))
+    }
+
+    @Test fun scene_applied_then_captured_gives_same_state() {
+        ready()
+        val states = listOf(
+            SceneState(true, Look.Color(0.25f, 0.5f), bri = 0.6f, speed = 3),
+            SceneState(true, Look.Hardware(EffectFamily.B, 2), bri = 0.9f, speed = 8),
+            SceneState(true, Look.App(AppEffect.BREATHE), bri = 0.3f, speed = 6),
+            SceneState(power = false, look = Look.Color(0.25f, 0.5f), bri = 0.6f, speed = 3),
+        )
+        for (s in states) {
+            controller.applySceneState(s)
+            assertEquals(s, controller.state.value.toSceneState())
+        }
+        controller.stopAppEffect()
+    }
+
+    @Test fun scene_sends_power_on_then_look() {
+        ready()
+        controller.applySceneState(SceneState(true, Look.Hardware(EffectFamily.A, 7), bri = 1f, speed = 10))
+        assertArrayEquals(BjProtocol.power(true), link.last("power"))
+        assertArrayEquals(BjProtocol.effect(7, 1), link.last("effect"))
+    }
+
+    @Test fun applying_a_saved_scene_counts_its_use() = runBlocking {
+        ready()
+        val id = sceneRepo.save(Scene(name = "Soir", state = SceneState(true, Look.Color(0.1f, 1f))))
+        assertTrue(controller.applyScene(id))
+        delay(100)
+        assertEquals(1, sceneDao.get(id)?.useCount)
+    }
+
+    @Test fun favorites_reorder_and_rename() {
+        ready()
+        val before = controller.state.value.favorites
+        controller.moveFavorite(0, 2)
+        assertEquals(listOf(before[1], before[2], before[0]), controller.state.value.favorites.take(3))
+        controller.renameFavorite(2, "  Rouge  ")
+        assertEquals("Rouge", controller.state.value.favorites[2].name)
+        controller.renameFavorite(2, " ")
+        assertNull(controller.state.value.favorites[2].name)
+    }
+
+    @Test fun blink_flashes_white_three_times() = runBlocking {
+        ready()
+        controller.setRgb(Rgb(10, 20, 30))
+        controller.blink()
+        delay(2_000)
+        assertArrayEquals(BjProtocol.color(10, 20, 30), link.last("color"))
+        assertTrue(link.count("color") >= 7)
     }
 
     @Test fun favorites_add_and_remove() {

@@ -25,4 +25,18 @@
         <item>Color jump</item>
         <item>RGB jump</item>
     </string-array>
+
+    <!-- Family B (command 0x04): names to be identified on a real strip. -->
+    <string-array name="hw_effects_b">
+        <item>Effect B1</item>
+        <item>Effect B2</item>
+        <item>Effect B3</item>
+        <item>Effect B4</item>
+        <item>Effect B5</item>
+        <item>Effect B6</item>
+        <item>Effect B7</item>
+        <item>Effect B8</item>
+        <item>Effect B9</item>
+        <item>Effect B10</item>
+    </string-array>
 </resources>

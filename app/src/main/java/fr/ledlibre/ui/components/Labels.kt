@@ -5,7 +5,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import fr.ledlibre.R
 import fr.ledlibre.ble.LinkMessage
+import androidx.compose.ui.res.stringArrayResource
 import fr.ledlibre.effects.AppEffect
+import fr.ledlibre.protocol.EffectFamily
+import fr.ledlibre.service.HwEffect
 
 val AppEffect.labelRes: Int
     @StringRes get() = when (this) {
@@ -24,3 +27,15 @@ fun messageText(m: LinkMessage): String = when (m) {
     is LinkMessage.ConnectionLost -> stringResource(R.string.msg_connection_lost, m.code)
     LinkMessage.NotABjLed -> stringResource(R.string.msg_not_bj_led)
 }
+
+/** Noms des effets du contrôleur, par famille (index = id envoyé). */
+@Composable
+fun hwEffectNames(family: EffectFamily): Array<String> = stringArrayResource(
+    when (family) {
+        EffectFamily.A -> R.array.hw_effects
+        EffectFamily.B -> R.array.hw_effects_b
+    }
+)
+
+@Composable
+fun hwEffectName(e: HwEffect): String = hwEffectNames(e.family).getOrElse(e.id) { "" }

@@ -2,22 +2,30 @@ package fr.ledlibre.service
 
 import fr.ledlibre.ble.FoundDevice
 import fr.ledlibre.ble.GattServiceInfo
-import fr.ledlibre.ble.SentFrame
 import fr.ledlibre.ble.LedLink
 import fr.ledlibre.ble.LinkMessage
 import fr.ledlibre.ble.LinkStatus
+import fr.ledlibre.ble.SentFrame
 import fr.ledlibre.data.DeviceRepository
 import fr.ledlibre.data.Favorite
 import fr.ledlibre.data.LedSettings
+import fr.ledlibre.data.Look
+import fr.ledlibre.data.Scene
+import fr.ledlibre.data.SceneRepository
+import fr.ledlibre.data.SceneState
 import fr.ledlibre.data.SettingsRepository
 import fr.ledlibre.effects.AppEffect
 import fr.ledlibre.effects.AppEffectEngine
 import fr.ledlibre.effects.LiveParams
 import fr.ledlibre.protocol.BjProtocol
+import fr.ledlibre.protocol.Calibration
+import fr.ledlibre.protocol.ColorInput
 import fr.ledlibre.protocol.ColorMath
+import fr.ledlibre.protocol.EffectFamily
 import fr.ledlibre.protocol.Rgb
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,9 +34,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** Effet du contrôleur sélectionné : famille A (22 effets) ou B (10). */
+data class HwEffect(val family: EffectFamily, val id: Int)
 
 /** État complet affiché par l'UI. */
 data class LedState(
@@ -36,25 +49,43 @@ data class LedState(
     val sat: Float = 1f,          // 0..1
     val bri: Float = 1f,          // 0..1
     val speed: Int = 5,           // 1 lent .. 10 rapide
-    val hwEffect: Int? = null,
+    /** Dernière commande ON/OFF envoyée ; null tant qu'aucune (le contrôleur ne renvoie jamais son état). */
+    val power: Boolean? = null,
+    val hwEffect: HwEffect? = null,
     val appEffect: AppEffect? = null,
     val favorites: List<Favorite> = emptyList(),
+    /** Calibration du ruban courant. */
+    val calibration: Calibration = Calibration(),
 ) {
     fun toSettings() = LedSettings(hue, sat, bri, speed, favorites)
 
     /** Couleur choisie, à pleine luminosité, en ARGB (pastille, accent dynamique). */
     fun previewArgb(): Int = ColorMath.hsvToRgb(hue, sat, 1f).let { (0xFF shl 24) or (it.r shl 16) or (it.g shl 8) or it.b }
+
+    /** Couleur choisie, luminosité comprise (avant calibration). */
+    fun rgb(): Rgb = ColorMath.hsvToRgb(hue, sat, bri)
+
+    /** État actuel sous forme de scène. */
+    fun toSceneState() = SceneState(
+        power = power ?: true,
+        look = appEffect?.let { Look.App(it) }
+            ?: hwEffect?.let { Look.Hardware(it.family, it.id) }
+            ?: Look.Color(hue, sat),
+        bri = bri,
+        speed = speed,
+    )
 }
 
 /**
  * Point d'entrée unique pour piloter le ruban : l'UI aujourd'hui, puis le service,
  * les widgets et les intents. Vit aussi longtemps que l'application, pas que l'écran.
  */
-@OptIn(FlowPreview::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class LedController(
     private val link: LedLink,
     private val settings: SettingsRepository,
     private val devices: DeviceRepository,
+    private val scenes: SceneRepository,
     private val scope: CoroutineScope,
     private val engine: AppEffectEngine = AppEffectEngine(),
 ) {
@@ -92,6 +123,18 @@ class LedController(
                 .debounce(SAVE_DEBOUNCE_MS)
                 .collect { settings.save(it) }
         }
+        // Calibration du ruban courant : rechargée quand on change de ruban ou de réglage.
+        scope.launch {
+            _address.flatMapLatest { a -> if (a == null) flowOf(Calibration()) else devices.calibration(a) }
+                .distinctUntilChanged()
+                .collect { cal ->
+                    val changed = cal != _state.value.calibration
+                    _state.update { it.copy(calibration = cal) }
+                    // Couleur fixe affichée : on la renvoie pour voir la calibration tout de suite.
+                    val s = _state.value
+                    if (changed && s.appEffect == null && s.hwEffect == null && s.power != false) sendRgb(s.rgb())
+                }
+        }
     }
 
     suspend fun awaitLoaded() = loaded.await()
@@ -127,6 +170,7 @@ class LedController(
 
     fun power(on: Boolean) {
         stopAppEffect()
+        _state.update { it.copy(power = on) }
         link.send(KEY_POWER, BjProtocol.power(on))
     }
 
@@ -146,27 +190,56 @@ class LedController(
         if (_state.value.appEffect == null) applyColor()
     }
 
+    /** Roue chromatique : teinte et saturation d'un seul geste. */
+    fun setHueSat(h: Float, s: Float) {
+        _state.update { it.copy(hue = h, sat = s) }
+        applyColor()
+    }
+
+    /** Saisie RVB, hex ou Kelvin : la luminosité devient la valeur (V) de la couleur. */
+    fun setRgb(c: Rgb) {
+        val hsv = ColorInput.rgbToHsv(c)
+        _state.update { it.copy(hue = hsv.h, sat = hsv.s, bri = hsv.v) }
+        applyColor()
+    }
+
+    fun setKelvin(kelvin: Int) = setRgb(ColorInput.kelvinToRgb(kelvin))
+
     fun applyFavorite(f: Favorite) {
         _state.update { it.copy(hue = f.hue, sat = f.sat) }
         applyColor()
     }
 
-    fun addFavorite() = _state.update { it.copy(favorites = it.favorites + Favorite(it.hue, it.sat)) }
+    fun addFavorite(name: String? = null) =
+        _state.update { it.copy(favorites = it.favorites + Favorite(it.hue, it.sat, name?.takeIf(String::isNotBlank))) }
 
     fun removeFavorite(index: Int) = _state.update {
         if (index in it.favorites.indices) it.copy(favorites = it.favorites.filterIndexed { i, _ -> i != index }) else it
     }
 
-    fun setHardwareEffect(id: Int) {
+    fun renameFavorite(index: Int, name: String?) = _state.update {
+        if (index !in it.favorites.indices) return@update it
+        it.copy(favorites = it.favorites.toMutableList().also { l -> l[index] = l[index].copy(name = name?.trim()?.ifEmpty { null }) })
+    }
+
+    /** Glisser-déposer : déplace le favori [from] à la position [to]. */
+    fun moveFavorite(from: Int, to: Int) = _state.update {
+        if (from !in it.favorites.indices || to !in it.favorites.indices || from == to) return@update it
+        it.copy(favorites = it.favorites.toMutableList().also { l -> l.add(to, l.removeAt(from)) })
+    }
+
+    fun setHardwareEffect(id: Int) = setHardwareEffect(EffectFamily.A, id)
+
+    fun setHardwareEffect(family: EffectFamily, id: Int) {
         stopAppEffect()
-        _state.update { it.copy(hwEffect = id) }
-        link.send(KEY_EFFECT, BjProtocol.effect(id, BjProtocol.speedByteFor(_state.value.speed)))
+        _state.update { it.copy(hwEffect = HwEffect(family, id)) }
+        link.send(KEY_EFFECT, BjProtocol.effect(family, id, BjProtocol.speedByteFor(_state.value.speed)))
     }
 
     fun setSpeed(v: Int) {
         if (v == _state.value.speed) return
         _state.update { it.copy(speed = v) }
-        _state.value.hwEffect?.let { link.send(KEY_EFFECT, BjProtocol.effect(it, BjProtocol.speedByteFor(v))) }
+        _state.value.hwEffect?.let { link.send(KEY_EFFECT, BjProtocol.effect(it.family, it.id, BjProtocol.speedByteFor(v))) }
     }
 
     fun startAppEffect(e: AppEffect) {
@@ -201,6 +274,77 @@ class LedController(
         _state.update { it.copy(appEffect = null) }
     }
 
+    // ---------- Scènes ----------
+
+    /** Applique un état complet : ON/OFF, puis couleur ou effet, luminosité et vitesse. */
+    fun applySceneState(s: SceneState) {
+        stopAppEffect()
+        if (!s.power) {
+            // Rien d'autre que OFF n'est envoyé, mais l'état est retenu pour le prochain allumage.
+            _state.update {
+                when (val look = s.look) {
+                    is Look.Color -> it.copy(hue = look.hue, sat = look.sat, hwEffect = null)
+                    is Look.Hardware -> it.copy(hwEffect = HwEffect(look.family, look.id))
+                    is Look.App -> it.copy(hwEffect = null)
+                }.copy(bri = s.bri, speed = s.speed)
+            }
+            power(false)
+            return
+        }
+        _state.update { it.copy(power = true, bri = s.bri, speed = s.speed, hwEffect = null) }
+        link.send(KEY_POWER, BjProtocol.power(true))
+        when (val look = s.look) {
+            is Look.Color -> {
+                _state.update { it.copy(hue = look.hue, sat = look.sat) }
+                applyColor()
+            }
+            is Look.Hardware -> setHardwareEffect(look.family, look.id)
+            is Look.App -> startAppEffect(look.effect)
+        }
+    }
+
+    fun applyScene(scene: Scene) {
+        applySceneState(scene.state)
+        if (scene.id != 0L) scope.launch { scenes.markUsed(scene.id) }
+    }
+
+    /** Pour les widgets, la tuile et les intents (lot 4). */
+    suspend fun applyScene(id: Long): Boolean {
+        val scene = scenes.get(id) ?: return false
+        applyScene(scene)
+        return true
+    }
+
+    // ---------- Calibration ----------
+
+    /** Enregistre la calibration du ruban courant ; elle s'applique aussitôt. */
+    fun setCalibration(c: Calibration) {
+        val address = _address.value
+        if (address == null) {
+            _state.update { it.copy(calibration = c) }
+            return
+        }
+        scope.launch { devices.setCalibration(address, c) }
+    }
+
+    /** Identification : 3 flashs blancs, puis retour à la couleur choisie. */
+    fun blink() {
+        stopAppEffect()
+        scope.launch {
+            repeat(3) {
+                link.send(KEY_COLOR, BjProtocol.color(255, 255, 255))
+                kotlinx.coroutines.delay(BLINK_MS)
+                link.send(KEY_COLOR, BjProtocol.color(0, 0, 0))
+                kotlinx.coroutines.delay(BLINK_MS)
+            }
+            val s = _state.value
+            when (val hw = s.hwEffect) {
+                null -> sendRgb(s.rgb())
+                else -> link.send(KEY_EFFECT, BjProtocol.effect(hw.family, hw.id, BjProtocol.speedByteFor(s.speed)))
+            }
+        }
+    }
+
     // ---------- Diagnostic ----------
 
     /** Trame libre saisie dans l'écran Diagnostic, envoyée telle quelle. */
@@ -215,11 +359,14 @@ class LedController(
     private fun applyColor() {
         stopAppEffect()
         _state.update { it.copy(hwEffect = null) }
-        val s = _state.value
-        sendRgb(ColorMath.hsvToRgb(s.hue, s.sat, s.bri))
+        sendRgb(_state.value.rgb())
     }
 
-    private fun sendRgb(c: Rgb) = link.send(KEY_COLOR, BjProtocol.color(c.r, c.g, c.b))
+    /** Toute couleur passe par la calibration du ruban (facteurs, gamma, ordre des canaux). */
+    private fun sendRgb(c: Rgb) {
+        val out = _state.value.calibration.apply(c)
+        link.send(KEY_COLOR, BjProtocol.color(out.r, out.g, out.b))
+    }
 
     companion object {
         const val KEY_POWER = "power"
@@ -227,5 +374,6 @@ class LedController(
         const val KEY_EFFECT = "effect"
         const val KEY_RAW = "raw"
         private const val SAVE_DEBOUNCE_MS = 300L
+        private const val BLINK_MS = 250L
     }
 }

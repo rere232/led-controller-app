@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -38,6 +37,7 @@ import fr.ledlibre.ui.components.GradientSlider
 import fr.ledlibre.ui.components.Label
 import fr.ledlibre.ui.components.Section
 import fr.ledlibre.ui.components.TabPage
+import fr.ledlibre.ui.components.hwEffectName
 import fr.ledlibre.ui.components.labelRes
 import fr.ledlibre.ui.components.messageText
 import fr.ledlibre.ui.theme.LedTheme
@@ -71,7 +71,7 @@ fun HomeScreen(vm: LedViewModel, onDevices: () -> Unit, onSettings: () -> Unit, 
 
         // Effet en cours, avec bouton Stop.
         val effectName = s.appEffect?.let { stringResource(it.labelRes) }
-            ?: s.hwEffect?.let { stringArrayResource(R.array.hw_effects).getOrNull(it) }
+            ?: s.hwEffect?.let { hwEffectName(it) }
         if (effectName != null) {
             Section(stringResource(R.string.running_effect, effectName)) {
                 OutlinedButton(onClick = vm::stopAnyEffect) { Text(stringResource(R.string.action_stop_effect)) }

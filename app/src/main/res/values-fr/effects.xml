@@ -25,4 +25,18 @@
         <item>Saut couleurs</item>
         <item>Saut RVB</item>
     </string-array>
+
+    <!-- Famille B (commande 0x04) : noms à relever sur le vrai ruban. -->
+    <string-array name="hw_effects_b">
+        <item>Effet B1</item>
+        <item>Effet B2</item>
+        <item>Effet B3</item>
+        <item>Effet B4</item>
+        <item>Effet B5</item>
+        <item>Effet B6</item>
+        <item>Effet B7</item>
+        <item>Effet B8</item>
+        <item>Effet B9</item>
+        <item>Effet B10</item>
+    </string-array>
 </resources>

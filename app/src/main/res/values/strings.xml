@@ -157,4 +157,6 @@
     <string name="gatt_write_no_response" translatable="false">WRITE_NO_RESPONSE</string>
     <string name="gatt_notify" translatable="false">NOTIFY</string>
     <string name="gatt_indicate" translatable="false">INDICATE</string>
+    <string name="hw_family_a">Family A (22 effects)</string>
+    <string name="hw_family_b">Family B (10 effects)</string>
 </resources>

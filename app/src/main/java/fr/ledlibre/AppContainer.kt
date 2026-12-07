@@ -34,5 +34,5 @@ class AppContainer(ctx: Context) {
     /** Portée de l'application : la connexion et les effets survivent aux changements d'écran. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    val controller = LedController(LedBle(app, appScope), settings, devices, appScope)
+    val controller = LedController(LedBle(app, appScope), settings, devices, scenes, appScope)
 }

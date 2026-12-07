@@ -15,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ledlibre.R
@@ -25,7 +24,10 @@ import fr.ledlibre.ui.components.ComingSoon
 import fr.ledlibre.ui.components.Label
 import fr.ledlibre.ui.components.Section
 import fr.ledlibre.ui.components.TabPage
+import fr.ledlibre.ui.components.hwEffectNames
 import fr.ledlibre.ui.components.labelRes
+import fr.ledlibre.protocol.EffectFamily
+import fr.ledlibre.service.HwEffect
 import fr.ledlibre.ui.theme.LedTheme
 import kotlin.math.roundToInt
 
@@ -66,9 +68,16 @@ private fun ControllerEffects(vm: LedViewModel) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
-            stringArrayResource(R.array.hw_effects).forEachIndexed { id, name ->
-                FilterChip(selected = s.hwEffect == id, onClick = { vm.setHardwareEffect(id) }, label = { Text(name) })
+        EffectFamily.entries.forEach { family ->
+            Label(stringResource(if (family == EffectFamily.A) R.string.hw_family_a else R.string.hw_family_b))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
+                hwEffectNames(family).forEachIndexed { id, name ->
+                    FilterChip(
+                        selected = s.hwEffect == HwEffect(family, id),
+                        onClick = { vm.setHardwareEffect(family, id) },
+                        label = { Text(name) },
+                    )
+                }
             }
         }
     }

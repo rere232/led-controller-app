@@ -149,4 +149,6 @@
         <item quantity="many">%d trames envoyées</item>
         <item quantity="other">%d trames envoyées</item>
     </plurals>
+    <string name="hw_family_a">Famille A (22 effets)</string>
+    <string name="hw_family_b">Famille B (10 effets)</string>
 </resources>

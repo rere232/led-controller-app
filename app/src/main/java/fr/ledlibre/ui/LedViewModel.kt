@@ -4,6 +4,10 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import fr.ledlibre.LedLibreApp
 import fr.ledlibre.data.Favorite
+import fr.ledlibre.data.Scene
+import fr.ledlibre.protocol.Calibration
+import fr.ledlibre.protocol.EffectFamily
+import fr.ledlibre.protocol.Rgb
 import fr.ledlibre.effects.AppEffect
 
 /**
@@ -36,6 +40,16 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     fun addFavorite() = controller.addFavorite()
     fun removeFavorite(index: Int) = controller.removeFavorite(index)
     fun setHardwareEffect(id: Int) = controller.setHardwareEffect(id)
+    fun setHardwareEffect(family: EffectFamily, id: Int) = controller.setHardwareEffect(family, id)
+    fun setHueSat(h: Float, s: Float) = controller.setHueSat(h, s)
+    fun setRgb(c: Rgb) = controller.setRgb(c)
+    fun setKelvin(k: Int) = controller.setKelvin(k)
+    fun addFavorite(name: String?) = controller.addFavorite(name)
+    fun renameFavorite(index: Int, name: String?) = controller.renameFavorite(index, name)
+    fun moveFavorite(from: Int, to: Int) = controller.moveFavorite(from, to)
+    fun applyScene(scene: Scene) = controller.applyScene(scene)
+    fun setCalibration(c: Calibration) = controller.setCalibration(c)
+    fun blink() = controller.blink()
     fun updateSpeed(v: Int) = controller.setSpeed(v)
     fun startAppEffect(e: AppEffect) = controller.startAppEffect(e)
     fun stopAppEffect() = controller.stopAppEffect()
