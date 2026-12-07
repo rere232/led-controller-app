@@ -128,4 +128,33 @@
     <string name="about_source">Source code: %1$s</string>
     <string name="about_protocol">BJ_LED protocol decoded by %1$s</string>
     <string name="source_url" translatable="false">github.com/rere232/led-controller-app</string>
+
+    <!-- Diagnostic -->
+    <string name="diagnostic_connection">Connection</string>
+    <string name="diagnostic_rssi">Signal: %1$d dBm</string>
+    <string name="diagnostic_rssi_unknown">Signal: unknown</string>
+    <string name="diagnostic_send_title">Send a raw frame</string>
+    <string name="diagnostic_hex_label">Hexadecimal frame</string>
+    <string name="diagnostic_send">Send</string>
+    <string name="diagnostic_needs_connection">Connect a strip to send frames.</string>
+    <string name="hex_invalid_character">Only 0–9 and A–F, separated by spaces if you like.</string>
+    <string name="hex_odd_length">Each byte needs two digits.</string>
+    <plurals name="hex_too_long">
+        <item quantity="one">At most %d byte per frame.</item>
+        <item quantity="other">At most %d bytes per frame.</item>
+    </plurals>
+    <string name="diagnostic_services">Services found</string>
+    <string name="diagnostic_no_services">Nothing yet: connect a strip.</string>
+    <string name="diagnostic_characteristic">  %1$s  (%2$s)</string>
+    <string name="diagnostic_clear_log">Clear the log</string>
+    <string name="diagnostic_write_refused">Frames in red were refused by Android.</string>
+    <plurals name="diagnostic_frame_count">
+        <item quantity="one">%d frame sent</item>
+        <item quantity="other">%d frames sent</item>
+    </plurals>
+    <string name="gatt_read" translatable="false">READ</string>
+    <string name="gatt_write" translatable="false">WRITE</string>
+    <string name="gatt_write_no_response" translatable="false">WRITE_NO_RESPONSE</string>
+    <string name="gatt_notify" translatable="false">NOTIFY</string>
+    <string name="gatt_indicate" translatable="false">INDICATE</string>
 </resources>

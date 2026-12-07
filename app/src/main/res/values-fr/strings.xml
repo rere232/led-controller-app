@@ -123,4 +123,30 @@
     <string name="about_license">Licence : MIT</string>
     <string name="about_source">Code source : %1$s</string>
     <string name="about_protocol">Protocole BJ_LED décodé par %1$s</string>
+
+    <!-- Diagnostic -->
+    <string name="diagnostic_connection">Connexion</string>
+    <string name="diagnostic_rssi">Signal : %1$d dBm</string>
+    <string name="diagnostic_rssi_unknown">Signal : inconnu</string>
+    <string name="diagnostic_send_title">Envoyer une trame libre</string>
+    <string name="diagnostic_hex_label">Trame en hexadécimal</string>
+    <string name="diagnostic_send">Envoyer</string>
+    <string name="diagnostic_needs_connection">Connecte un ruban pour envoyer des trames.</string>
+    <string name="hex_invalid_character">Uniquement 0–9 et A–F, séparés par des espaces si tu veux.</string>
+    <string name="hex_odd_length">Chaque octet s\'écrit avec deux chiffres.</string>
+    <plurals name="hex_too_long">
+        <item quantity="one">%d octet au maximum par trame.</item>
+        <item quantity="many">%d octets au maximum par trame.</item>
+        <item quantity="other">%d octets au maximum par trame.</item>
+    </plurals>
+    <string name="diagnostic_services">Services trouvés</string>
+    <string name="diagnostic_no_services">Rien pour l\'instant : connecte un ruban.</string>
+    <string name="diagnostic_characteristic">  %1$s  (%2$s)</string>
+    <string name="diagnostic_clear_log">Vider le journal</string>
+    <string name="diagnostic_write_refused">Les trames en rouge ont été refusées par Android.</string>
+    <plurals name="diagnostic_frame_count">
+        <item quantity="one">%d trame envoyée</item>
+        <item quantity="many">%d trames envoyées</item>
+        <item quantity="other">%d trames envoyées</item>
+    </plurals>
 </resources>

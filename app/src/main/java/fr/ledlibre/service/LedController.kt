@@ -1,6 +1,8 @@
 package fr.ledlibre.service
 
 import fr.ledlibre.ble.FoundDevice
+import fr.ledlibre.ble.GattServiceInfo
+import fr.ledlibre.ble.SentFrame
 import fr.ledlibre.ble.LedLink
 import fr.ledlibre.ble.LinkMessage
 import fr.ledlibre.ble.LinkStatus
@@ -62,6 +64,9 @@ class LedController(
     val status: StateFlow<LinkStatus> get() = link.status
     val foundDevices: StateFlow<List<FoundDevice>> get() = link.devices
     val message: StateFlow<LinkMessage?> get() = link.message
+    val sentLog: StateFlow<List<SentFrame>> get() = link.sentLog
+    val services: StateFlow<List<GattServiceInfo>> get() = link.services
+    val rssi: StateFlow<Int?> get() = link.rssi
 
     private val _address = MutableStateFlow<String?>(null)
 
@@ -196,6 +201,15 @@ class LedController(
         _state.update { it.copy(appEffect = null) }
     }
 
+    // ---------- Diagnostic ----------
+
+    /** Trame libre saisie dans l'écran Diagnostic, envoyée telle quelle. */
+    fun sendRaw(bytes: ByteArray) = link.send(KEY_RAW, bytes)
+
+    fun readRssi() = link.readRssi()
+
+    fun clearLog() = link.clearLog()
+
     // ---------- Interne ----------
 
     private fun applyColor() {
@@ -211,6 +225,7 @@ class LedController(
         const val KEY_POWER = "power"
         const val KEY_COLOR = "color"
         const val KEY_EFFECT = "effect"
+        const val KEY_RAW = "raw"
         private const val SAVE_DEBOUNCE_MS = 300L
     }
 }

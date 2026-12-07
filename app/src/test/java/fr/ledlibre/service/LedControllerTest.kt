@@ -2,6 +2,9 @@ package fr.ledlibre.service
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import fr.ledlibre.ble.FoundDevice
+import fr.ledlibre.ble.GattServiceInfo
+import fr.ledlibre.ble.SentFrame
+import fr.ledlibre.protocol.Hex
 import fr.ledlibre.ble.LedLink
 import fr.ledlibre.ble.LinkMessage
 import fr.ledlibre.ble.LinkStatus
@@ -33,6 +36,10 @@ class FakeLink : LedLink {
     override val status = MutableStateFlow(LinkStatus.IDLE)
     override val devices = MutableStateFlow<List<FoundDevice>>(emptyList())
     override val message = MutableStateFlow<LinkMessage?>(null)
+    override val sentLog = MutableStateFlow<List<SentFrame>>(emptyList())
+    override val services = MutableStateFlow<List<GattServiceInfo>>(emptyList())
+    override val rssi = MutableStateFlow<Int?>(null)
+    var rssiReads = 0
     private val sent = mutableListOf<Pair<String, ByteArray>>()
     var connectedTo: String? = null
 
@@ -42,6 +49,8 @@ class FakeLink : LedLink {
     override fun disconnect() { connectedTo = null; status.value = LinkStatus.IDLE }
 
     @Synchronized override fun send(key: String, data: ByteArray) { sent += key to data }
+    override fun readRssi() { rssiReads++ }
+    override fun clearLog() { sentLog.value = emptyList() }
     @Synchronized fun last(key: String) = sent.last { it.first == key }.second
     @Synchronized fun count(key: String) = sent.count { it.first == key }
 }
@@ -116,6 +125,13 @@ class LedControllerTest {
         controller.startAppEffect(AppEffect.CANDLE)
         controller.stopAnyEffect()
         assertNull(controller.state.value.appEffect)
+    }
+
+    @Test fun raw_frame_is_sent_unchanged() {
+        ready()
+        val frame = (Hex.parse("69 96 02 01 01") as Hex.Result.Ok).bytes
+        controller.sendRaw(frame)
+        assertArrayEquals(BjProtocol.power(true), link.last("raw"))
     }
 
     @Test fun favorites_add_and_remove() {

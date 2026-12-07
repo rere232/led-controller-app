@@ -1,6 +1,8 @@
 package fr.ledlibre.ble
 
 import fr.ledlibre.protocol.BjProtocol
+import fr.ledlibre.protocol.Hex
+import kotlinx.coroutines.flow.update
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
@@ -38,6 +40,12 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
     override val devices: StateFlow<List<FoundDevice>> = _devices
     private val _message = MutableStateFlow<LinkMessage?>(null)
     override val message: StateFlow<LinkMessage?> = _message
+    private val _sentLog = MutableStateFlow<List<SentFrame>>(emptyList())
+    override val sentLog: StateFlow<List<SentFrame>> = _sentLog
+    private val _services = MutableStateFlow<List<GattServiceInfo>>(emptyList())
+    override val services: StateFlow<List<GattServiceInfo>> = _services
+    private val _rssi = MutableStateFlow<Int?>(null)
+    override val rssi: StateFlow<Int?> = _rssi
 
     private val adapter get() = ctx.getSystemService(BluetoothManager::class.java)?.adapter
 
@@ -113,6 +121,7 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
         }
         val device = runCatching { a.getRemoteDevice(address) }.getOrNull() ?: return
         _message.value = null
+        _services.value = emptyList()
         _status.value = LinkStatus.CONNECTING
         gatt = device.connectGatt(ctx, false, gattCb, BluetoothDevice.TRANSPORT_LE)
     }
@@ -122,6 +131,7 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
         gatt = null
         writeChar = null
         writeAck?.complete(Unit)
+        _rssi.value = null
         g?.let {
             runCatching { it.disconnect() }
             runCatching { it.close() }
@@ -138,6 +148,7 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
                 writeChar = null
                 gatt = null
                 writeAck?.complete(Unit)
+                _rssi.value = null
                 runCatching { g.close() }
                 _status.value = LinkStatus.IDLE
                 _message.value = if (statusCode == BluetoothGatt.GATT_SUCCESS) LinkMessage.Disconnected
@@ -146,6 +157,10 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
         }
 
         override fun onServicesDiscovered(g: BluetoothGatt, statusCode: Int) {
+            // Gardé même si ce n'est pas un BJ_LED : c'est justement utile au diagnostic.
+            _services.value = g.services.map { s ->
+                GattServiceInfo(s.uuid.toString(), s.characteristics.map { GattCharInfo(it.uuid.toString(), it.propertySet()) })
+            }
             val c = g.services.flatMap { it.characteristics }
                 .firstOrNull { it.uuid == BjProtocol.WRITE_UUID }
             if (c == null) {
@@ -156,6 +171,10 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
             writeChar = c
             _status.value = LinkStatus.CONNECTED
             wake.trySend(Unit)
+        }
+
+        override fun onReadRemoteRssi(g: BluetoothGatt, rssi: Int, statusCode: Int) {
+            if (statusCode == BluetoothGatt.GATT_SUCCESS) _rssi.value = rssi
         }
 
         override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, statusCode: Int) {
@@ -179,9 +198,9 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
             while (true) {
                 val g = gatt ?: break
                 val c = writeChar ?: break
-                val data = synchronized(lock) {
+                val (key, data) = synchronized(lock) {
                     val k = pending.keys.firstOrNull()
-                    if (k != null) pending.remove(k) else null
+                    if (k != null) k to pending.remove(k)!! else null
                 } ?: break
 
                 val ack = CompletableDeferred<Unit>()
@@ -190,12 +209,30 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
                     BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
                 else BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
 
-                if (write(g, c, data, type)) {
+                val written = write(g, c, data, type)
+                if (written) {
                     withTimeoutOrNull(500) { ack.await() }
                 }
+                _sentLog.update { it.appendCapped(SentFrame(System.currentTimeMillis(), key, Hex.format(data), written)) }
                 delay(12)
             }
         }
+    }
+
+    override fun readRssi() {
+        runCatching { gatt?.readRemoteRssi() }
+    }
+
+    override fun clearLog() {
+        _sentLog.value = emptyList()
+    }
+
+    private fun BluetoothGattCharacteristic.propertySet(): Set<GattProperty> = buildSet {
+        if (properties and BluetoothGattCharacteristic.PROPERTY_READ != 0) add(GattProperty.READ)
+        if (properties and BluetoothGattCharacteristic.PROPERTY_WRITE != 0) add(GattProperty.WRITE)
+        if (properties and BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE != 0) add(GattProperty.WRITE_NO_RESPONSE)
+        if (properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0) add(GattProperty.NOTIFY)
+        if (properties and BluetoothGattCharacteristic.PROPERTY_INDICATE != 0) add(GattProperty.INDICATE)
     }
 
     private fun write(g: BluetoothGatt, c: BluetoothGattCharacteristic, data: ByteArray, type: Int): Boolean =
