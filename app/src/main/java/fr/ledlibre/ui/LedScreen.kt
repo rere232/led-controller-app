@@ -1,6 +1,8 @@
 package fr.ledlibre.ui
 
 import fr.ledlibre.R
+import fr.ledlibre.ui.theme.SliderThumb
+import fr.ledlibre.ui.theme.SliderThumbOutline
 import fr.ledlibre.effects.AppEffect
 
 import androidx.annotation.StringRes
@@ -96,7 +98,7 @@ fun LedScreen(vm: LedViewModel) {
                         LinkStatus.CONNECTED -> stringResource(R.string.status_connected)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (connected) Color(0xFF7CFF6B) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             when (status) {
@@ -166,7 +168,7 @@ fun LedScreen(vm: LedViewModel) {
                             .size(40.dp)
                             .clip(CircleShape)
                             .background(Color.hsv(f.hue * 360f, f.sat, 1f))
-                            .border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                             .combinedClickable(
                                 onClick = { vm.applyFavorite(f) },
                                 onLongClick = { vm.removeFavorite(i) },
@@ -177,7 +179,7 @@ fun LedScreen(vm: LedViewModel) {
                     Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                         .clickable(onClickLabel = addLabel) { vm.addFavorite() }
                         .semantics { contentDescription = addLabel },
                     contentAlignment = Alignment.Center,
@@ -267,8 +269,8 @@ private fun GradientSlider(value: Float, onChange: (Float) -> Unit, colors: List
                 val r = size.height / 2f
                 drawRoundRect(Brush.horizontalGradient(colors), cornerRadius = CornerRadius(r, r))
                 val center = Offset(r + value * (size.width - 2 * r), r)
-                drawCircle(Color.White, radius = r * 0.78f, center = center)
-                drawCircle(Color.Black.copy(alpha = 0.45f), radius = r * 0.78f, center = center, style = Stroke(2.dp.toPx()))
+                drawCircle(SliderThumb, radius = r * 0.78f, center = center)
+                drawCircle(SliderThumbOutline, radius = r * 0.78f, center = center, style = Stroke(2.dp.toPx()))
             }
     )
 }

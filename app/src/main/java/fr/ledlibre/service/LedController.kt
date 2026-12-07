@@ -39,6 +39,9 @@ data class LedState(
     val favorites: List<Favorite> = emptyList(),
 ) {
     fun toSettings() = LedSettings(hue, sat, bri, speed, favorites)
+
+    /** Couleur choisie, à pleine luminosité, en ARGB (pastille, accent dynamique). */
+    fun previewArgb(): Int = ColorMath.hsvToRgb(hue, sat, 1f).let { (0xFF shl 24) or (it.r shl 16) or (it.g shl 8) or it.b }
 }
 
 /**

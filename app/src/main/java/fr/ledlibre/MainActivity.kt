@@ -18,7 +18,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +30,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.ledlibre.data.AppearanceSettings
+import fr.ledlibre.ui.theme.LedTheme
 import fr.ledlibre.ui.LedScreen
 import fr.ledlibre.ui.LedViewModel
 
@@ -39,8 +41,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val container = (application as LedLibreApp).container
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
+            val appearance by container.appearance.settings.collectAsStateWithLifecycle(AppearanceSettings())
+            val led by container.controller.state.collectAsStateWithLifecycle()
+            LedTheme(appearance, ledColor = led.previewArgb()) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     PermissionGate(onGranted = { vm.autoConnect() }) {
                         LedScreen(vm)

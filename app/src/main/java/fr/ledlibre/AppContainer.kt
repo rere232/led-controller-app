@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
+import fr.ledlibre.data.AppearanceRepository
 import fr.ledlibre.data.DeviceRepository
 import fr.ledlibre.data.LedDatabase
 import fr.ledlibre.data.SettingsRepository
@@ -25,6 +26,7 @@ class AppContainer(ctx: Context) {
     private val db = Room.databaseBuilder(app, LedDatabase::class.java, "ledlibre.db").build()
 
     val settings = SettingsRepository(app.settingsStore)
+    val appearance = AppearanceRepository(app.settingsStore)
     val devices = DeviceRepository(db.devices(), settings)
 
     /** Portée de l'application : la connexion et les effets survivent aux changements d'écran. */
