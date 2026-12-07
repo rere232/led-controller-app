@@ -7,6 +7,7 @@ Une app Android open source pour piloter les rubans LED « BJ_LED » (ceux qui u
 - Fonctions : ON/OFF, couleur (roue, RVB, hex, blanc de 2700 à 6500 K), favoris nommés et réordonnables, scènes, les 32 effets du contrôleur avec réglage de vitesse, 4 effets calculés par l'app, calibration par ruban (blanc, ordre des canaux, gamma), export/import JSON.
 - Thèmes (Material You, 5 palettes, AMOLED, contraste élevé), français et anglais, écran Diagnostic.
 - Effets maison qui continuent écran éteint (notification avec ON/OFF et Stop), éditeur d'effets avec aperçu, Lever/Coucher de soleil, Police, Feu de cheminée, Aurore boréale, mode musique (analyse locale, rien n'est enregistré).
+- Plusieurs rubans et groupes (reconnexion automatique), programmations (app ou contrôleur), réveil lumineux, coucher du soleil calculé sans GPS, minuteur de sommeil, tuile Paramètres rapides, widgets, raccourcis, intents pour Tasker.
 
 Le protocole a été décodé par [8none1/bj_led](https://github.com/8none1/bj_led).
 
@@ -58,3 +59,15 @@ Les tests unitaires (`app/src/test`) couvrent les trames, les conversions, les e
 | ON avec couleur | `69 96 06 01 01 RR GG BB WW` (WW à vérifier) |
 
 Le contrôleur n'a pas de commande de luminosité : on réduit simplement les valeurs RVB.
+
+## Intents pour Tasker, Automate, MacroDroid
+
+Désactivés par défaut : active d'abord **Réglages → Intégrations → Autoriser les autres apps**. Les commandes s'appliquent à la cible choisie sur la même page. Envoie une diffusion (broadcast) vers le paquet `fr.ledlibre` :
+
+| Action | Extras |
+|---|---|
+| `fr.ledlibre.action.POWER` | `on` (booléen, facultatif : sans lui, bascule ON/OFF) |
+| `fr.ledlibre.action.SET_COLOR` | `color` (texte `#RRGGBB`), `brightness` (entier 0–100, facultatif) |
+| `fr.ledlibre.action.SET_SCENE` | `scene_id` (long) ou `scene_name` (texte, sans tenir compte des majuscules) |
+
+Exemple avec adb : `adb shell am broadcast -a fr.ledlibre.action.SET_COLOR -p fr.ledlibre --es color "#FF8000"`

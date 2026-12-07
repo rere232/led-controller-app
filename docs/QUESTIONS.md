@@ -136,3 +136,33 @@ Exigences ambiguës rencontrées pendant le développement. Pour chacune, l'opti
 9. **Optimisation de batterie.** L'app ouvre la liste système des optimisations (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`), qui ne demande aucune permission. Elle n'utilise pas la demande directe, qui exige `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`.
 
 10. **Nouvelles permissions** (aucune réseau ; le test du manifest passe toujours) : `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `FOREGROUND_SERVICE_MICROPHONE`, `WAKE_LOCK`, `POST_NOTIFICATIONS`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`.
+
+## Lot 4 — Multi-rubans et automatisation (7 décembre 2026)
+
+1. **Glance et `ACCESS_NETWORK_STATE`** (à trancher). Glance dépend de WorkManager, qui déclare cette permission. Le cahier des charges exige à la fois Glance, « aucune permission ACCESS_NETWORK_STATE ni dépendance qui en ajoute une », et « pas de XML de layout ». Or des widgets sans Glance demanderaient des layouts XML (`RemoteViews`).
+   → Glance est gardé et la permission est retirée du manifest fusionné (`tools:node="remove"`). WorkManager n'en a besoin que pour des tâches à contrainte réseau, que l'app ne crée jamais. `ManifestPermissionsTest` garantit qu'elle ne revient pas.
+   → À trancher : accepter ce retrait, ou renoncer à Glance (et autoriser des layouts XML pour les widgets).
+
+2. **Trames d'horloge et de programmation du contrôleur.** Elles ne sont que partiellement comprises.
+   - Horloge : on suppose le timestamp en gros-boutiste, en heure locale, et le dernier octet à 00.
+   - Programmation : on suppose l'octet d'action à 01 pour ON et 00 pour OFF, et le masque de jours avec lundi = bit 0 et bit 7 = activé.
+   - Un seul horaire contrôleur est sûr : on ignore si le contrôleur en stocke plusieurs, et comment (numéro d'emplacement ?).
+   → Tout est isolé dans `BjProtocol.setClock` / `schedule` / `scheduleDays`, avec un test. À vérifier sur le vrai ruban avec l'écran Diagnostic. Le critère du lot (allumage à 7 h ± 1 min téléphone éteint) en dépend.
+
+3. **Cible des commandes.** « Ruban courant » désigne le dernier ruban utilisé. Changer de cible libère les rubans hors cible, car les connexions BLE simultanées sont limitées. Un horaire, la tuile ou un widget peut viser un autre ruban ou groupe : la cible de l'app change alors le temps de la commande.
+
+4. **Scènes « par ruban ou groupe ».** Une scène reste un état unique, appliqué à toute la cible (chaque ruban avec sa calibration). Des états différents par ruban dans une même scène n'existent pas encore.
+
+5. **Limite de connexions simultanées.** Elle n'est pas mesurée automatiquement. Quand une connexion échoue (GATT 133, 257…) alors que d'autres rubans sont connectés, un message l'évoque. Le nombre réel dépend du téléphone : à noter lors des essais.
+
+6. **Erreur GATT 133.** L'app ferme, attend 600 ms, réessaie 3 fois, puis passe au backoff (1 s, 2 s, 5 s, 10 s, puis 30 s). La reconnexion s'arrête seulement quand l'utilisateur change de cible ou oublie le ruban.
+
+7. **Coucher du soleil.** Il est calculé localement (algorithme NOAA, précis à 1 ou 2 min) depuis une ville de la liste intégrée ou des coordonnées saisies. Sans position, un horaire « au coucher du soleil » ne se déclenche pas.
+
+8. **Alarmes exactes.** `SCHEDULE_EXACT_ALARM` est demandée avec explication, dans un bandeau du Planning. Sans elle, l'alarme est inexacte (`setAndAllowWhileIdle`, quelques minutes de retard possibles). `USE_EXACT_ALARM`, réservée aux réveils, n'est pas utilisée.
+
+9. **Tuile, widgets, raccourcis, intents publics.** Ils agissent sur la « cible de la tuile et des widgets » (Réglages > Intégrations), par défaut le ruban courant. Les intents publics sont ignorés tant que « Autoriser les autres apps » est désactivé, ce qui est le réglage par défaut. Quand l'option est activée, n'importe quelle app peut les envoyer : il n'y a pas de permission personnalisée, c'est le plus simple pour Tasker.
+
+10. **Démarrage du service depuis l'arrière-plan.** Les horaires passent par une alarme exacte, une exemption d'Android. La tuile, les widgets et les intents peuvent être refusés par Android 14+ dans certains cas ; la commande s'exécute quand même tant que le processus vit. À vérifier sur le téléphone.
+
+11. **Nouvelles permissions** : `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` (reposer les alarmes après un redémarrage).
