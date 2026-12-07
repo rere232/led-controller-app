@@ -31,9 +31,11 @@ Ou en ligne de commande (JDK 17 et SDK Android requis, chemin du SDK dans `local
 | `data` | Réglages et favoris (DataStore, migrés depuis les SharedPreferences v1), appareils connus (Room) |
 | `effects` | Moteur des effets maison, testable sur horloge simulée |
 | `service` | `LedController` : point d'entrée unique pour piloter le ruban, vit avec l'application |
-| `ui` | Écran Compose et ViewModel (simple adaptateur vers le contrôleur) |
+| `ui` | Compose : `navigation` (onglets, routes typées), `theme` (palettes, AMOLED, contraste), écrans par fonction, `diagnostic` |
 
-Les tests unitaires (`app/src/test`) couvrent les trames, les conversions, les effets, le contrôleur (avec un faux `LedLink`), et vérifient que le manifest fusionné ne contient aucune permission réseau.
+L'écran **Réglages → Diagnostic** sert à explorer le contrôleur : journal des trames envoyées, signal, services GATT, et envoi d'une trame hex libre (par exemple `69 96 02 01 01` pour allumer).
+
+Les tests unitaires (`app/src/test`) couvrent les trames, les conversions, les effets, le contrôleur (avec un faux `LedLink`), et vérifient que le manifest fusionné ne contient aucune permission réseau. Room et la navigation sont testés sous Robolectric (vrai SQLite, toutes les pages ouvertes une à une).
 
 ## Utilisation
 

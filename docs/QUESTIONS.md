@@ -36,3 +36,45 @@ Exigences ambiguës rencontrées pendant le développement. Pour chacune, l'opti
 
 11. **Tests Room.** Le DAO Room n'est testé que par un faux (dans `LedControllerTest`). Le vrai SQL demanderait Robolectric ou des tests instrumentés.
     → Reporté. Le schéma est exporté dans `app/schemas/` pour les futures migrations.
+
+## Lot 1 — Navigation, apparence, diagnostic (7 décembre 2026)
+
+1. **Schéma de navigation absent.** Le Markdown exporté contient `[embedded content: navigation · 4 onglets, 6 sous-pages]` sans le schéma.
+   → Onglets déduits du tableau des écrans : Accueil, Effets, Scènes, Planning. Sous-pages retenues : Couleur avancée, Éditeur d'effet, Éditeur de scène, Éditeur d'horaire, Appareils (+ détail d'un ruban) et Réglages (+ ses 7 sous-pages).
+
+2. **Sélecteur de ruban ou groupe dans l'en-tête.** Il n'y a pas encore de groupes (lot 4).
+   → L'en-tête montre la pastille de couleur et l'état de la connexion, et ouvre Appareils. Le vrai sélecteur arrivera au lot 4.
+
+3. **Contenu de l'Accueil** (roue compacte, 8 favoris, 4 scènes épinglées).
+   → Pour ne rien perdre de la v1 : sliders teinte/saturation/luminosité, tous les favoris, ON/OFF, effet en cours avec Stop. La roue et les scènes arrivent au lot 2.
+
+4. **Bouton Stop d'un effet du contrôleur.** Le protocole n'a pas de commande « arrêter l'effet ».
+   → Stop renvoie la couleur choisie.
+
+5. **Accent perso « réutilisant la roue chromatique ».** La roue n'existe qu'au lot 2.
+   → Mêmes curseurs teinte/saturation que l'accueil, à remplacer par la roue au lot 2.
+
+6. **Palettes « Material Color Utilities ou équivalent local ».**
+   → Équivalent local en pur Kotlin : tons CIELAB (L\* = ton Material), sans dépendance. Le contraste WCAG AA (7:1 en contraste élevé) est vérifié par un test pour chaque palette et chaque mode.
+
+7. **Accent dynamique « (on/off) ».**
+   → Interprété comme un interrupteur. L'accent suit la couleur choisie dans l'app : le contrôleur ne renvoie jamais son état réel.
+
+8. **Material You + contraste élevé.** Le système ne fournit pas de variante contrastée.
+   → Le thème est régénéré à partir de la couleur primaire du système, avec les tons contrastés.
+
+9. **Densité compacte.**
+   → Seuls les espacements diminuent ; les cibles tactiles restent à 48 dp (exigence d'accessibilité).
+
+10. **Changement de langue « sans redémarrage ».** AppCompat recrée l'activité, c'est ainsi qu'Android applique une langue.
+    → L'app ne redémarre pas, et l'état (connexion, couleur, effet) est conservé, car il vit dans le `LedController`. Le thème, lui, change sans recréer l'activité.
+
+11. **Liens internes `ledlibre://scene/{id}` et `ledlibre://effects`.** Ils ne doivent servir qu'aux widgets, à la tuile et aux raccourcis.
+    → Aucun intent-filter : ils passent par un intent explicite vers `MainActivity`. `scene/{id}` ouvre l'éditeur de scène, car les scènes n'existent pas encore. Les liens reçus quand l'app est déjà ouverte (`onNewIntent`) seront gérés au lot 4.
+
+12. **Taille de l'APK.** La release non signée fait 8,5 Mo sans R8 (AppCompat, Navigation, Room), au-dessus de la cible de 8 Mo.
+    → R8 est prévu au lot 5 et devrait réduire nettement la taille. À avancer si la cible doit tenir dès maintenant.
+
+13. **Robolectric** (tests Room et navigation) tourne sur le SDK 34 : le SDK 35 sous Robolectric exige Java 21, alors que le projet compile en Java 17.
+
+14. **Trame hex libre.** Limitée à 20 octets (MTU par défaut, sans négociation). Une trame qui suit la précédente de quelques millisecondes la remplace (file conflatée, clé `raw`). Le journal montre ce qui a réellement été écrit.
