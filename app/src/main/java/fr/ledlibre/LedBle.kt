@@ -1,5 +1,7 @@
 package fr.ledlibre
 
+import fr.ledlibre.protocol.BjProtocol
+
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt

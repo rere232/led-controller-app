@@ -1,5 +1,6 @@
 package fr.ledlibre
 
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -48,6 +49,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
@@ -189,7 +191,7 @@ fun LedScreen(vm: LedViewModel) {
 
             Label("Effets du contrôleur (tournent même app fermée)")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BjProtocol.EFFECTS.forEachIndexed { id, name ->
+                stringArrayResource(R.array.hw_effects).forEachIndexed { id, name ->
                     FilterChip(
                         selected = vm.hwEffect == id,
                         onClick = { vm.setHardwareEffect(id) },

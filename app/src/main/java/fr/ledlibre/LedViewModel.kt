@@ -1,8 +1,10 @@
 package fr.ledlibre
 
+import fr.ledlibre.protocol.BjProtocol
+import fr.ledlibre.protocol.ColorMath
+
 import android.app.Application
 import android.content.Context
-import android.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -102,14 +104,14 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     fun setHardwareEffect(id: Int) {
         stopAppEffect()
         hwEffect = id
-        ble.send("effect", BjProtocol.effect(id, 11 - speed))
+        ble.send("effect", BjProtocol.effect(id, BjProtocol.speedByteFor(speed)))
     }
 
     fun updateSpeed(v: Int) {
         if (v == speed) return
         speed = v
         save()
-        hwEffect?.let { ble.send("effect", BjProtocol.effect(it, 11 - speed)) }
+        hwEffect?.let { ble.send("effect", BjProtocol.effect(it, BjProtocol.speedByteFor(speed))) }
     }
 
     fun startAppEffect(e: AppEffect) {
@@ -139,9 +141,9 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
                         for (s in 0..steps) {
                             val t = s.toFloat() / steps
                             sendRgb(
-                                lerp(a[0], b[0], t) * bri,
-                                lerp(a[1], b[1], t) * bri,
-                                lerp(a[2], b[2], t) * bri,
+                                ColorMath.lerp(a[0], b[0], t) * bri,
+                                ColorMath.lerp(a[1], b[1], t) * bri,
+                                ColorMath.lerp(a[2], b[2], t) * bri,
                             )
                             delay(40)
                         }
@@ -198,11 +200,9 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun rgbOf(h: Float, s: Float, v: Float): FloatArray {
-        val c = Color.HSVToColor(floatArrayOf((h * 360f).coerceIn(0f, 359.99f), s, v))
-        return floatArrayOf(Color.red(c).toFloat(), Color.green(c).toFloat(), Color.blue(c).toFloat())
+        val c = ColorMath.hsvToRgb(h, s, v)
+        return floatArrayOf(c.r.toFloat(), c.g.toFloat(), c.b.toFloat())
     }
-
-    private fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
 
     private fun save() {
         prefs.edit()

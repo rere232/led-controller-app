@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Effets intégrés au contrôleur : l'index est l'id envoyé (BjProtocol.effect). 22 entrées. -->
+    <string-array name="hw_effects">
+        <item>Boucle couleurs</item>
+        <item>Fondu rouge</item>
+        <item>Fondu vert</item>
+        <item>Fondu bleu</item>
+        <item>Fondu jaune</item>
+        <item>Fondu cyan</item>
+        <item>Fondu magenta</item>
+        <item>Fondu blanc</item>
+        <item>Rouge ↔ vert</item>
+        <item>Rouge ↔ bleu</item>
+        <item>Vert ↔ bleu</item>
+        <item>Fondu arc-en-ciel</item>
+        <item>Stroboscope couleurs</item>
+        <item>Strobo rouge</item>
+        <item>Strobo vert</item>
+        <item>Strobo bleu</item>
+        <item>Strobo jaune</item>
+        <item>Strobo cyan</item>
+        <item>Strobo magenta</item>
+        <item>Strobo blanc</item>
+        <item>Saut couleurs</item>
+        <item>Saut RVB</item>
+    </string-array>
+</resources>

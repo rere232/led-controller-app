@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Built-in controller effects: the index is the id sent (BjProtocol.effect). 22 entries. -->
+    <string-array name="hw_effects">
+        <item>Color loop</item>
+        <item>Red fade</item>
+        <item>Green fade</item>
+        <item>Blue fade</item>
+        <item>Yellow fade</item>
+        <item>Cyan fade</item>
+        <item>Magenta fade</item>
+        <item>White fade</item>
+        <item>Red ↔ green</item>
+        <item>Red ↔ blue</item>
+        <item>Green ↔ blue</item>
+        <item>Rainbow fade</item>
+        <item>Color strobe</item>
+        <item>Red strobe</item>
+        <item>Green strobe</item>
+        <item>Blue strobe</item>
+        <item>Yellow strobe</item>
+        <item>Cyan strobe</item>
+        <item>Magenta strobe</item>
+        <item>White strobe</item>
+        <item>Color jump</item>
+        <item>RGB jump</item>
+    </string-array>
+</resources>
