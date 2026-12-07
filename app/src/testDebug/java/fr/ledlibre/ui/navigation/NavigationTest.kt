@@ -1,0 +1,126 @@
+package fr.ledlibre.ui.navigation
+
+import android.content.Context
+import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
+import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import fr.ledlibre.LedLibreApp
+import fr.ledlibre.R
+import fr.ledlibre.data.AppearanceSettings
+import fr.ledlibre.ui.LedViewModel
+import fr.ledlibre.ui.theme.LedTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/**
+ * Critère du lot 1 : toutes les pages s'ouvrent. Parcourt chaque onglet, chaque sous-page
+ * et chaque réglage, sans téléphone (Robolectric), avec un vrai NavHost.
+ */
+@RunWith(RobolectricTestRunner::class)
+class NavigationTest {
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val ctx: Context = ApplicationProvider.getApplicationContext()
+    private fun s(@StringRes id: Int) = ctx.getString(id)
+
+    private fun text(@StringRes id: Int): SemanticsNodeInteraction =
+        rule.onAllNodes(hasText(s(id))).onFirst()
+
+    private fun clickText(@StringRes id: Int) {
+        rule.onAllNodes(hasText(s(id)) and hasClickAction()).onFirst().performScrollTo().performClick()
+        rule.waitForIdle()
+    }
+
+    private fun clickIcon(@StringRes description: Int) {
+        rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(s(description)) and hasClickAction())
+            .onFirst().performClick()
+        rule.waitForIdle()
+    }
+
+    private fun back() = clickIcon(R.string.action_back)
+
+    private fun tab(@StringRes label: Int) {
+        // L'élément de la barre du bas porte le libellé de l'onglet.
+        rule.onAllNodes(hasText(s(label)) and hasClickAction()).onFirst().performClick()
+        rule.waitForIdle()
+    }
+
+    private fun assertShown(@StringRes id: Int) {
+        text(id).assertExists()
+    }
+
+    @Test fun every_page_opens() {
+        val vm = LedViewModel(ApplicationProvider.getApplicationContext<LedLibreApp>())
+        rule.setContent {
+            LedTheme(AppearanceSettings(), ledColor = null) { LedApp(vm, WindowWidthSizeClass.Compact) }
+        }
+
+        // Accueil et Couleur avancée
+        assertShown(R.string.section_power)
+        clickText(R.string.title_advanced_color)
+        assertShown(R.string.coming_soon)
+        back()
+        assertShown(R.string.section_power)
+
+        // Effets : Contrôleur, Maison (+ éditeur), Musique
+        tab(R.string.tab_effects)
+        assertShown(R.string.hw_brightness_note)
+        clickText(R.string.effects_tab_app)
+        clickText(R.string.action_create_effect)
+        assertShown(R.string.title_effect_editor)
+        back()
+        clickText(R.string.effects_tab_music)
+        assertShown(R.string.coming_soon)
+
+        // L'onglet garde son état : on revient sur Effets > Musique après un passage par l'Accueil.
+        tab(R.string.tab_home)
+        assertShown(R.string.section_power)
+        tab(R.string.tab_effects)
+        assertShown(R.string.coming_soon)
+
+        // Scènes et Planning (+ éditeurs)
+        tab(R.string.tab_scenes)
+        clickText(R.string.action_create_scene)
+        assertShown(R.string.title_scene_editor)
+        back()
+        tab(R.string.tab_planning)
+        clickText(R.string.action_create_schedule)
+        assertShown(R.string.title_schedule_editor)
+        back()
+
+        // Appareils, depuis l'en-tête
+        clickIcon(R.string.title_devices)
+        assertShown(R.string.action_scan)
+        back()
+
+        // Réglages et toutes leurs sous-pages
+        clickIcon(R.string.title_settings)
+        val pages = listOf(
+            R.string.settings_appearance to R.string.appearance_mode,
+            R.string.settings_language to R.string.language_system,
+            R.string.settings_behavior to R.string.coming_soon,
+            R.string.settings_integrations to R.string.coming_soon,
+            R.string.settings_backup to R.string.coming_soon,
+            R.string.settings_diagnostic to R.string.diagnostic_send_title,
+            R.string.settings_about to R.string.about_license,
+        )
+        for ((item, content) in pages) {
+            clickText(item)
+            assertShown(content)
+            back()
+            assertShown(R.string.settings_about)
+        }
+        back()
+        assertShown(R.string.tab_planning)
+    }
+}
