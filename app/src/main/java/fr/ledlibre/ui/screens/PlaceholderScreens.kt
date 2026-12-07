@@ -15,14 +15,6 @@ import fr.ledlibre.ui.components.TabPage
  */
 
 @Composable
-fun ScenesScreen(vm: LedViewModel, onDevices: () -> Unit, onSettings: () -> Unit, onCreate: () -> Unit) {
-    TabPage(stringResource(R.string.tab_scenes), vm, onDevices, onSettings) {
-        ComingSoon()
-        Button(onClick = onCreate) { Text(stringResource(R.string.action_create_scene)) }
-    }
-}
-
-@Composable
 fun PlanningScreen(vm: LedViewModel, onDevices: () -> Unit, onSettings: () -> Unit, onCreate: () -> Unit) {
     TabPage(stringResource(R.string.tab_planning), vm, onDevices, onSettings) {
         ComingSoon()

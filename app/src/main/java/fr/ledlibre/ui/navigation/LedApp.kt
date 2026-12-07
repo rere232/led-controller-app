@@ -52,7 +52,8 @@ import fr.ledlibre.ui.effects.EffectsScreen
 import fr.ledlibre.ui.home.HomeScreen
 import fr.ledlibre.ui.screens.PlaceholderPage
 import fr.ledlibre.ui.screens.PlanningScreen
-import fr.ledlibre.ui.screens.ScenesScreen
+import fr.ledlibre.ui.scenes.SceneEditorScreen
+import fr.ledlibre.ui.scenes.ScenesScreen
 import fr.ledlibre.ui.settings.AboutScreen
 import fr.ledlibre.ui.settings.AppearanceScreen
 import fr.ledlibre.ui.settings.BackupScreen
@@ -147,7 +148,13 @@ private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modif
         popExitTransition = { exit },
     ) {
         navigation<HomeGraph>(startDestination = Home) {
-            composable<Home> { HomeScreen(vm, devices, settings, onAdvancedColor = { nav.navigate(ColorAdvanced) }) }
+            composable<Home> {
+                HomeScreen(
+                    vm, devices, settings,
+                    onAdvancedColor = { nav.navigate(ColorAdvanced) },
+                    onScenes = { nav.navigateToTab(Tab.SCENES) },
+                )
+            }
             composable<ColorAdvanced> { AdvancedColorScreen(vm, back) }
         }
         navigation<EffectsGraph>(startDestination = Effects) {
@@ -157,9 +164,15 @@ private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modif
             composable<EffectEditor> { PlaceholderPage(stringResource(R.string.title_effect_editor), back) }
         }
         navigation<ScenesGraph>(startDestination = Scenes) {
-            composable<Scenes> { ScenesScreen(vm, devices, settings, onCreate = { nav.navigate(SceneEditor(0)) }) }
+            composable<Scenes> {
+                ScenesScreen(
+                    vm, devices, settings,
+                    onCreate = { nav.navigate(SceneEditor(0)) },
+                    onEdit = { nav.navigate(SceneEditor(it)) },
+                )
+            }
             composable<SceneEditor>(deepLinks = listOf(navDeepLink<SceneEditor>(basePath = DeepLinks.SCENE_BASE))) {
-                PlaceholderPage(stringResource(R.string.title_scene_editor), back)
+                SceneEditorScreen(it.toRoute<SceneEditor>().id, vm, back)
             }
         }
         navigation<PlanningGraph>(startDestination = Planning) {

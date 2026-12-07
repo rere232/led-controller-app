@@ -13,8 +13,8 @@ class BackupCodecTest {
         scenes = listOf(
             BackupScene("Lecture", SceneIcon.HOME, false, SceneState(true, Look.Color(0.08f, 0.6f), 0.7f, 3)),
             BackupScene("Fête", SceneIcon.PLAY, true, SceneState(true, Look.Hardware(EffectFamily.B, 7), 1f, 9)),
-            BackupScene("Bougie", SceneIcon.NIGHT, false, SceneState(true, Look.App(AppEffect.CANDLE), 0.4f, 5)),
-            BackupScene("Nuit", SceneIcon.NIGHT, false, SceneState(power = false)),
+            BackupScene("Bougie", SceneIcon.FACE, false, SceneState(true, Look.App(AppEffect.CANDLE), 0.4f, 5)),
+            BackupScene("Nuit", SceneIcon.FACE, false, SceneState(power = false)),
         ),
     )
 
@@ -46,7 +46,7 @@ class BackupCodecTest {
     }
 
     @Test fun scenes_convert_without_local_ids() {
-        val s = Scene(id = 42, name = "Soir", icon = SceneIcon.SUN, pinned = true, state = SceneState())
+        val s = Scene(id = 42, name = "Soir", icon = SceneIcon.THUMB_UP, pinned = true, state = SceneState())
         assertEquals(s.copy(id = 0), BackupScene.from(s).toScene())
     }
 }

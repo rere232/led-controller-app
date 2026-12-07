@@ -37,19 +37,29 @@ import fr.ledlibre.ui.components.GradientSlider
 import fr.ledlibre.ui.components.Label
 import fr.ledlibre.ui.components.Section
 import fr.ledlibre.ui.components.TabPage
+import fr.ledlibre.ui.scenes.SceneCard
+import androidx.compose.foundation.layout.width
 import fr.ledlibre.ui.components.hwEffectName
 import fr.ledlibre.ui.components.labelRes
 import fr.ledlibre.ui.components.messageText
 import fr.ledlibre.ui.theme.LedTheme
 
 private const val HOME_FAVORITES = 8
+private const val HOME_SCENES = 4
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
-fun HomeScreen(vm: LedViewModel, onDevices: () -> Unit, onSettings: () -> Unit, onAdvancedColor: () -> Unit) {
+fun HomeScreen(
+    vm: LedViewModel,
+    onDevices: () -> Unit,
+    onSettings: () -> Unit,
+    onAdvancedColor: () -> Unit,
+    onScenes: () -> Unit,
+) {
     val s by vm.state.collectAsStateWithLifecycle()
     val status by vm.status.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
+    val scenes by vm.scenes.collectAsStateWithLifecycle()
     val spacing = LedTheme.spacing
 
     TabPage(stringResource(R.string.tab_home), vm, onDevices, onSettings) {
@@ -67,6 +77,21 @@ fun HomeScreen(vm: LedViewModel, onDevices: () -> Unit, onSettings: () -> Unit, 
                 }
                 FilledTonalButton(onClick = { vm.power(false) }, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.power_off))
+                }
+            }
+        }
+
+        // Scènes épinglées (4 au plus).
+        val pinned = scenes.filter { it.pinned }.take(HOME_SCENES)
+        if (pinned.isNotEmpty()) {
+            Section(stringResource(R.string.home_pinned_scenes)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.item),
+                    verticalArrangement = Arrangement.spacedBy(spacing.item),
+                ) {
+                    pinned.forEach { sc ->
+                        SceneCard(sc, onApply = { vm.applyScene(sc) }, onEdit = onScenes, modifier = Modifier.width(150.dp))
+                    }
                 }
             }
         }

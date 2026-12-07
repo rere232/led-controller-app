@@ -79,7 +79,6 @@
     <string name="title_effect_editor">Effect editor</string>
 
     <!-- Scènes et planning -->
-    <string name="action_create_scene">Create a scene</string>
     <string name="title_scene_editor">Scene editor</string>
     <string name="action_create_schedule">Add a schedule</string>
     <string name="title_schedule_editor">Schedule editor</string>
@@ -213,4 +212,32 @@
     <string name="action_move_down">Move down</string>
     <string name="label_name_optional">Name (optional)</string>
     <string name="action_ok">OK</string>
+
+    <!-- Scènes -->
+    <string name="scenes_empty">No scenes yet. Set the strip as you like, then save it as a scene.</string>
+    <string name="scenes_hint">Tap to apply, long press to edit.</string>
+    <string name="scene_create_from_current">Create from current state</string>
+    <string name="scene_new">New scene</string>
+    <string name="scene_name">Name</string>
+    <string name="scene_state">State</string>
+    <string name="scene_recapture">Use current state</string>
+    <string name="scene_try">Try</string>
+    <string name="scene_icon">Icon</string>
+    <string name="scene_pin">Pin to home screen</string>
+    <string name="scene_apply">Apply</string>
+    <string name="scene_edit">Edit</string>
+    <string name="scene_off">Off</string>
+    <string name="scene_summary_color">%1$s · %2$d%%</string>
+    <string name="scene_summary_effect">%1$s · speed %2$d</string>
+    <string name="scene_icon_star">Star</string>
+    <string name="scene_icon_home">Home</string>
+    <string name="scene_icon_favorite">Heart</string>
+    <string name="scene_icon_play">Play</string>
+    <string name="scene_icon_person">Person</string>
+    <string name="scene_icon_face">Face</string>
+    <string name="scene_icon_thumb_up">Thumb up</string>
+    <string name="scene_icon_notifications">Bell</string>
+    <string name="home_pinned_scenes">Scenes</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
 </resources>

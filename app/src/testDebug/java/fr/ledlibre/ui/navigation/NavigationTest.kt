@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import fr.ledlibre.LedLibreApp
 import fr.ledlibre.R
@@ -94,9 +95,16 @@ class NavigationTest {
 
         // Scènes et Planning (+ éditeurs)
         tab(R.string.tab_scenes)
-        clickText(R.string.action_create_scene)
-        assertShown(R.string.title_scene_editor)
-        back()
+        assertShown(R.string.scenes_empty)
+        clickText(R.string.scene_create_from_current)
+        assertShown(R.string.scene_new)
+        rule.onAllNodes(hasText(s(R.string.scene_name))).onFirst().performTextInput("Soirée")
+        clickText(R.string.action_save)
+        // Retour à la grille : la scène y est.
+        // L'indication n'apparaît que sur la grille, quand elle contient au moins une scène.
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText(s(R.string.scenes_hint))).fetchSemanticsNodes().isNotEmpty() }
+        text(R.string.scenes_hint).assertExists()
+        rule.onAllNodes(hasText("Soirée")).onFirst().assertExists()
         tab(R.string.tab_planning)
         clickText(R.string.action_create_schedule)
         assertShown(R.string.title_schedule_editor)

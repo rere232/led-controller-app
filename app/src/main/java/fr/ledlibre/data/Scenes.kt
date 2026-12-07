@@ -41,7 +41,7 @@ data class SceneState(
 
 /** Icônes proposées pour une scène (clés stables, mappées sur des icônes Material dans l'UI). */
 @Serializable
-enum class SceneIcon { STAR, HOME, FAVORITE, NIGHT, SUN, PLAY, PERSON, NOTIFICATION }
+enum class SceneIcon { STAR, HOME, FAVORITE, PLAY, PERSON, FACE, THUMB_UP, NOTIFICATIONS }
 
 @Serializable
 data class Scene(

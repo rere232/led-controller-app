@@ -5,6 +5,10 @@ import androidx.lifecycle.AndroidViewModel
 import fr.ledlibre.LedLibreApp
 import fr.ledlibre.data.Favorite
 import fr.ledlibre.data.Scene
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import fr.ledlibre.protocol.Calibration
 import fr.ledlibre.protocol.EffectFamily
 import fr.ledlibre.protocol.Rgb
@@ -25,6 +29,9 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     val sentLog = controller.sentLog
     val services = controller.services
     val rssi = controller.rssi
+
+    val scenes: StateFlow<List<Scene>> = (app as LedLibreApp).container.scenes.scenes
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun startScan() = controller.startScan()
     fun stopScan() = controller.stopScan()

@@ -26,8 +26,8 @@ class SceneRepositoryTest {
     private val samples = listOf(
         Scene(name = "Lecture", icon = SceneIcon.HOME, state = SceneState(true, Look.Color(0.08f, 0.6f), 0.7f, 3)),
         Scene(name = "Fête", icon = SceneIcon.PLAY, pinned = true, state = SceneState(true, Look.Hardware(EffectFamily.B, 7), 1f, 9)),
-        Scene(name = "Bougie", icon = SceneIcon.NIGHT, state = SceneState(true, Look.App(AppEffect.CANDLE), 0.4f, 5)),
-        Scene(name = "Nuit", icon = SceneIcon.NIGHT, state = SceneState(power = false)),
+        Scene(name = "Bougie", icon = SceneIcon.FACE, state = SceneState(true, Look.App(AppEffect.CANDLE), 0.4f, 5)),
+        Scene(name = "Nuit", icon = SceneIcon.FACE, state = SceneState(power = false)),
     )
 
     @Test fun every_kind_of_scene_round_trips() = runBlocking {
