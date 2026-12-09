@@ -58,14 +58,27 @@ Le contrôleur sait faire plus que ce qu'utilise la v1 : une 2ᵉ famille d'effe
 
 ## Pilotes de contrôleurs (en développement)
 
-Chaque modèle de contrôleur a son **pilote**, compilé dans l'app (pas de code chargé à l'exécution) : détection (nom annoncé, services BLE de l'annonce), service et caractéristique d'écriture, trames, capacités. L'app choisit le pilote automatiquement ; l'utilisateur peut le forcer par ruban (Appareils → Détails → Type de contrôleur). Dans un groupe mixte, chaque ruban reçoit les trames de son pilote, et l'UI masque ce qu'aucun ruban de la cible ne sait faire.
+Chaque modèle de contrôleur a son **pilote**, compilé dans l'app (pas de code chargé à l'exécution). L'app choisit le pilote automatiquement ; l'utilisateur peut le forcer par ruban (Appareils → Détails → Type de contrôleur, choix enregistré en base). Dans un groupe mixte, chaque ruban reçoit les trames de son pilote, et l'UI masque ce qu'aucun ruban de la cible ne sait faire.
+
+**Couche d'abstraction** (`protocol/drivers`, pur Kotlin, testée sans téléphone) :
+
+| Élément | Rôle |
+| --- | --- |
+| `LedDriver` | `id` stable, `maturity` (vérifié / non testé), `connection`, `capabilities`, `match(ScanInfo)`, `encode(LedCommand)` |
+| `ScanInfo` | Ce que montre l'annonce BLE : nom, services, données fabricant |
+| `ConnectionSpec` | Service et caractéristique d'écriture, type d'écriture (auto, avec ou sans réponse), caractéristique de notifications, trames d'initialisation |
+| `LedCommand` | Ce que l'app demande : `Power`, `Color`, `Effect` (vitesse 1 à 10), `SetClock`, `Schedule` |
+| `Capabilities` | Fonctions (`Feature`) et catalogue d'effets intégrés ; union sur les rubans d'une cible |
+| `Drivers` | Registre : détection (meilleur score), choix manuel, pilote par défaut, recherche de la connexion parmi les services GATT |
+
+`encode` renvoie une liste de trames (une commande peut en demander plusieurs, envoyées dans l'ordre) ; une liste vide signifie « ne sait pas faire » et rien n'est envoyé. La couche BLE se connecte d'après la `ConnectionSpec` du pilote de chaque ruban (puis celles des autres pilotes si elle n'est pas trouvée), s'abonne aux notifications avant d'écrire, envoie les trames d'initialisation en tête de file, et journalise les notifications reçues dans le Diagnostic. Les pilotes BJ_LED produisent exactement les mêmes octets qu'avant cette couche (`DriversTest`, `CapturedFramesTest`).
 
 | Pilote | Détection | Trames | Capacités | État |
 | --- | --- | --- | --- | --- |
 | BJ_LED_M | nom `BJ_LED_M*` ; pilote par défaut pour les autres `BJ_LED_*` et les appareils annonçant le service EEA0 | vérifiées par capture HCI (`CapturedFramesTest`) | ON/OFF, couleur avec luminosité, effets A et B, horloge, horaires contrôleur | Vérifié sur matériel |
 | BJ_LED classique | nom exact `BJ_LED` | trames de la v1 (couleur sur 3 octets, 8none1/bj_led) | ON/OFF, couleur, effets A | Non revérifié |
 
-Prévu : ELK-BLEDOM (porté depuis son intégration Home Assistant open source, source et commit cités pour chaque trame, marqué « non testé sur matériel »). Reportés : LEDnetWF/Zengge (protocole avec séquences, sommes de contrôle et retours d'état, non géré par la couche BLE actuelle), profils déclaratifs JSON. Guide pour ajouter un pilote : `CONTRIBUTING.md`.
+Prévu : ELK-BLEDOM (porté depuis son intégration Home Assistant open source, source et commit cités pour chaque trame, `DriverMaturity.UNTESTED`). Reportés : LEDnetWF/Zengge (protocole avec séquences, sommes de contrôle et retours d'état, non géré par la couche BLE actuelle), profils déclaratifs JSON. Guide pour ajouter un pilote : `CONTRIBUTING.md`.
 
 ## Architecture cible
 

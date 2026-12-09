@@ -223,3 +223,10 @@ Capture HCI de MohuanLED sur un BJ_LED_M (fichier local, non commité). Elle a r
    - Permission bloquée : lien vers les réglages.
    - Ruban introuvable : message existant.
    - Ruban pris par une autre app : Android ne le distingue pas d'un ruban absent, donc après plusieurs échecs sans autre ruban connecté, un message unique évoque les deux causes.
+
+## Couche d'abstraction des pilotes
+
+- **Pilote du ruban introuvable à la connexion** : si la caractéristique attendue par le pilote d'un ruban n'existe pas, la couche BLE essaie les connexions des autres pilotes (comme avant), mais les trames restent celles du pilote du ruban. Option la plus simple ; à revoir si un pilote réel en a besoin.
+- **Notifications** : seulement journalisées dans le Diagnostic, pas encore transmises au pilote (aucun pilote actuel n'en reçoit). Si l'abonnement ne répond pas en 1,5 s, la connexion est utilisée quand même.
+- **Commande en plusieurs trames** : chaque trame a sa clé (`color`, `color.1`…) dans la file conflatée ; une nouvelle commande remplace l'ancienne trame par trame. Suffisant pour des trames indépendantes ; un protocole à séquence (LEDnetWF) demandera une file dédiée.
+- **BJ_LED classique** marqué « non testé » (`UNTESTED`) : ses trames viennent de la v1 et de 8none1/bj_led, pas revérifiées sur un vrai BJ_LED.
