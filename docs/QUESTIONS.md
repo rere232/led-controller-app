@@ -187,3 +187,26 @@ Capture HCI de MohuanLED sur un BJ_LED_M (fichier local, non commité). Elle a r
    → Limite : les apps qui interdisent la capture (certains services de streaming) restent muettes. L'app le signale après 4 s de silence et propose le micro.
 2. **Type du foreground service** : les deux sources passent par RECORD_AUDIO, donc le type « microphone » vaut désormais pour les deux. Avant, la source « son du téléphone » était coupée écran éteint. S'y ajoute le type « mediaProjection » pendant une capture de lecture.
 3. **Nouvelle permission** : `FOREGROUND_SERVICE_MEDIA_PROJECTION` (Android 14+), sans rapport avec le réseau.
+
+## Lot 5 — Finitions (9 décembre 2026)
+
+1. **Allemand, italien, espagnol.** Le cahier des charges exige des traductions « relues par un humain, pas de machine brute ».
+   → Pas livrées : l'app ne contient que l'anglais et le français. Il faut trancher entre deux options :
+   - (a) je prépare des brouillons, rangés hors de l'app jusqu'à leur relecture ;
+   - (b) on ouvre la traduction sur Weblate.
+
+   La procédure est dans `CONTRIBUTING.md`. Un test et le lint garantissent la cohérence une fois une langue ajoutée.
+2. **Passage TalkBack.** Il est automatisé par `AccessibilityTest` (Robolectric, rendu natif) sur 8 écrans : tout élément actionnable a un libellé, et toute cible cliquable fait au moins 48 dp.
+   → Le test a révélé 11 curseurs sans libellé et des cibles trop petites, tous corrigés. Il ne remplace pas un essai réel avec TalkBack, à faire sur le téléphone (critère du lot).
+3. **Curseurs Material.** Leur sémantique de réglage est portée par la piste interne (44 dp). La zone de geste est le composant entier, porté à 48 dp par `LabeledSlider`. Le test vérifie donc la taille des éléments cliquables, et le libellé de tous les éléments actionnables.
+4. **R8.** L'APK release passe de 8,5 à 3,2 Mo. Les noms d'enums et les sérialiseurs sont conservés, car l'app enregistre des noms d'enums et du JSON.
+   → Les tests unitaires ne tournent pas sur l'APK réduit. **Il faut essayer la release sur le téléphone** avant de publier : connexion, couleur, scène, horaire, sauvegarde et restauration.
+5. **Signature.** La clé reste chez le mainteneur : secrets GitHub en CI, variables d'environnement en local. Sans elles, la release locale est construite non signée, et le workflow de release échoue explicitement.
+6. **detekt et ktlint.** Ils sont branchés sur `build`, avec des baselines pour l'existant (57 et 867 remarques, surtout du style), ce qui permet de les réduire progressivement. Le style suit `android_studio`, avec des lignes de 140 caractères au maximum.
+7. **Captures Fastlane.** Elles sont à prendre sur un vrai téléphone (`fastlane/metadata/android/*/images/phoneScreenshots/`).
+8. **targetSdk.** Toujours 35, la valeur de la v1. Passer à la dernière version stable demande de monter AGP et Kotlin : je propose un lot dédié, à cause des risques de régression.
+9. **États Bluetooth** (exigence de robustesse) :
+   - Bluetooth désactivé : carte avec bouton d'activation.
+   - Permission bloquée : lien vers les réglages.
+   - Ruban introuvable : message existant.
+   - Ruban pris par une autre app : Android ne le distingue pas d'un ruban absent, donc après plusieurs échecs sans autre ruban connecté, un message unique évoque les deux causes.

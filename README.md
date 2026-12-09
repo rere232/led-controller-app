@@ -71,3 +71,28 @@ Désactivés par défaut : active d'abord **Réglages → Intégrations → Auto
 | `fr.ledlibre.action.SET_SCENE` | `scene_id` (long) ou `scene_name` (texte, sans tenir compte des majuscules) |
 
 Exemple avec adb : `adb shell am broadcast -a fr.ledlibre.action.SET_COLOR -p fr.ledlibre --es color "#FF8000"`
+
+## Publier une version
+
+Les versions sont construites par GitHub Actions à chaque tag `v*` (workflow « Release ») : tests, lint, puis APK release optimisé (R8) et **signé**, attaché à la release GitHub.
+
+**Une seule fois : la clé de signature.** Garde la clé et ses mots de passe en lieu sûr ; si tu la perds, les mises à jour ne s'installeront plus par-dessus l'app existante.
+
+```sh
+keytool -genkeypair -v -keystore ledlibre-release.jks -alias ledlibre -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 ledlibre-release.jks > ledlibre-release.jks.b64   # contenu à coller dans le secret
+```
+
+Dans GitHub → *Settings → Secrets and variables → Actions*, crée : `LEDLIBRE_KEYSTORE_BASE64` (le contenu du `.b64`), `LEDLIBRE_KEYSTORE_PASSWORD`, `LEDLIBRE_KEY_ALIAS` (`ledlibre`), `LEDLIBRE_KEY_PASSWORD`. Ne commite jamais la clé.
+
+**Chaque version :** mets à jour `versionCode` / `versionName` (`app/build.gradle.kts`) et les notes `fastlane/metadata/android/*/changelogs/<versionCode>.txt`, puis :
+
+```sh
+git tag -a v0.6.0 -m "LED Libre 0.6.0" && git push origin v0.6.0
+```
+
+**Release en local** (pour essayer la version optimisée par R8 sur ton téléphone) : définis les mêmes variables d'environnement (`LEDLIBRE_KEYSTORE_FILE` = chemin du `.jks`, et les trois mots de passe / alias), puis `./gradlew assembleRelease` ; l'APK est dans `app/build/outputs/apk/release/`.
+
+## Qualité
+
+`./gradlew build` lance aussi **detekt** et **ktlint**. Le code existant est accepté par des baselines (`config/detekt/baseline.xml`, `config/ktlint/baseline.xml`) ; tout nouveau problème fait échouer le build. `./gradlew ktlintFormat` corrige automatiquement le style.
