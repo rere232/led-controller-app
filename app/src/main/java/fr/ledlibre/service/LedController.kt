@@ -60,6 +60,7 @@ import fr.ledlibre.music.MusicSettings
 import fr.ledlibre.music.MusicSource
 import fr.ledlibre.music.SilenceDetector
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** Effet de l'éditeur en cours : [id] = 0 pour un essai depuis l'éditeur, non enregistré. */
 data class RunningCustom(val id: Long, val name: String)
@@ -85,6 +86,8 @@ data class LedState(
     val sunMinutes: Int = 20,
     /** Mode musique en cours (null sinon). */
     val music: MusicSource? = null,
+    /** Le ruban suit les couleurs de l'écran. */
+    val screenSync: Boolean = false,
     val musicSettings: MusicSettings = MusicSettings(),
     /** Qui reçoit les commandes : ruban courant, ruban précis ou groupe. */
     val target: TargetRef = TargetRef.Current,
@@ -94,7 +97,7 @@ data class LedState(
     fun toSettings() = LedSettings(hue, sat, bri, speed, favorites, sunMinutes, musicSettings)
 
     /** Un effet calculé par l'app tourne : la connexion doit survivre à l'écran (foreground service). */
-    val effectRunning: Boolean get() = appEffect != null || customEffect != null || music != null
+    val effectRunning: Boolean get() = appEffect != null || customEffect != null || music != null || screenSync
 
     /** Couleur choisie, à pleine luminosité, en ARGB (pastille, accent dynamique). */
     fun previewArgb(): Int = ColorMath.hsvToRgb(hue, sat, 1f).let { (0xFF shl 24) or (it.r shl 16) or (it.g shl 8) or it.b }
@@ -617,6 +620,47 @@ class LedController(
 
     fun setMusicSettings(m: MusicSettings) = _state.update { it.copy(musicSettings = m) }
 
+    // ---------- Suivre l'écran ----------
+
+    private val _screenFailed = MutableStateFlow(false)
+
+    /** La capture de l'écran n'a pas pu démarrer ou s'est interrompue sur une erreur. */
+    val screenFailed: StateFlow<Boolean> = _screenFailed.asStateFlow()
+
+    /** Le ruban prend la couleur dominante de l'écran, lissée, à la luminosité choisie. */
+    fun startScreenSync(colors: kotlinx.coroutines.flow.Flow<Rgb>) {
+        stopAppEffect()
+        _screenFailed.value = false
+        _state.update { it.copy(hwEffect = null, screenSync = true) }
+        effectJob = scope.launch {
+            val smoother = fr.ledlibre.screen.ColorSmoother(SCREEN_SMOOTHING)
+            try {
+                colors.collect { c ->
+                    val bri = _state.value.bri
+                    val s = smoother.next(c)
+                    sendRgb(Rgb((s.r * bri).roundToInt(), (s.g * bri).roundToInt(), (s.b * bri).roundToInt()))
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reportScreenFailure(e)
+            }
+            ensureActive()
+            effectJob = null
+            _state.update { it.copy(screenSync = false) }
+        }
+    }
+
+    private val _screenError = MutableStateFlow<String?>(null)
+
+    /** Détail technique de la dernière panne de capture de l'écran. */
+    val screenError: StateFlow<String?> = _screenError.asStateFlow()
+
+    fun reportScreenFailure(e: Throwable? = null) {
+        _screenError.value = e?.let { "${it::class.java.simpleName}: ${it.message}" }
+        _screenFailed.value = true
+    }
+
     private fun liveParams() = _state.value.let { LiveParams(it.hue, it.sat, it.bri, it.speed) }
 
     /** Fin naturelle d'un effet « une fois » : la couleur affichée devient la couleur choisie. */
@@ -649,7 +693,7 @@ class LedController(
         effectJob = null
         _musicLevel.value = 0f
         _musicSilent.value = false
-        _state.update { it.copy(appEffect = null, customEffect = null, music = null) }
+        _state.update { it.copy(appEffect = null, customEffect = null, music = null, screenSync = false) }
     }
 
     // ---------- Scènes ----------
@@ -799,6 +843,8 @@ class LedController(
     }
 
     companion object {
+        /** Lissage du mode « suivre l'écran » : doux, sans retard gênant. */
+        private const val SCREEN_SMOOTHING = 0.6f
         const val KEY_POWER = "power"
         const val KEY_COLOR = "color"
         const val KEY_EFFECT = "effect"

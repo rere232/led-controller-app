@@ -467,4 +467,10 @@
     <string name="crash_share">Compartir</string>
     <string name="crash_delete_all">Eliminar todos los informes</string>
     <string name="crash_share_subject">Informe de fallo de LED Libre</string>
+    <string name="screen_sync_title">Seguir la pantalla</string>
+    <string name="screen_sync_text">La tira toma el color principal de lo que muestra tu teléfono: vídeos, juegos, fotos. El brillo sigue el control deslizante de Inicio.</string>
+    <string name="screen_sync_start">Seguir la pantalla</string>
+    <string name="screen_sync_stop">Detener</string>
+    <string name="screen_sync_failed">No se pudo iniciar la captura de pantalla en este teléfono.</string>
+    <string name="screen_sync_privacy">Android pregunta antes de compartir la pantalla. La app solo mira una imagen diminuta de 64 píxeles de ancho para encontrar un color: no se guarda ni se envía nada. Gasta más batería que los otros efectos.</string>
 </resources>

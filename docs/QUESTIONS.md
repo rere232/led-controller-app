@@ -243,3 +243,10 @@ Capture HCI de MohuanLED sur un BJ_LED_M (fichier local, non commité). Elle a r
 - **Alarme trop proche** (moins de minutes que la durée du lever) : pas de lever raccourci, on attend l'alarme suivante. Option la plus simple ; l'écran le dit.
 - **Cible** : celle de la tuile et des widgets (Réglages → Intégrations), pour ne pas ajouter un sélecteur de plus.
 - **Alarme déplacée ou supprimée** : Android diffuse `NEXT_ALARM_CLOCK_CHANGED` (exemptée des restrictions de diffusion implicite) et l'alarme du lever est reposée ; au déclenchement, on revérifie que l'alarme est toujours dans la fenêtre.
+
+## Suivre l'écran
+
+- **Où** : en tête de l'onglet Effets → Musique (même famille : le ruban suit une source en direct), sans nouvel onglet.
+- **Couleur** : moyenne pondérée par la saturation et la luminosité, bandes noires ignorées, lissage fixe (0,6). Pas de réglage exposé pour l'instant : option la plus simple, à ajuster après essais.
+- **Un seul mode de capture à la fois** : « suivre l'écran » et « son du téléphone » utilisent chacun leur autorisation de capture ; lancer l'un arrête l'autre.
+- **Non vérifié sur téléphone** : Android 14+ peut proposer de ne partager qu'une app ; la capture d'écran est absente des tests Robolectric (seul le calcul de couleur et l'envoi au ruban sont testés).

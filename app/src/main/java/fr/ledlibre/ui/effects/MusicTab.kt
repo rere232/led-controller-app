@@ -86,6 +86,8 @@ fun MusicTab(vm: LedViewModel) {
         if (granted) launch() else micPermission.launch(Manifest.permission.RECORD_AUDIO)
     }
 
+    ScreenSyncSection(vm)
+
     Section(stringResource(R.string.music_source)) {
         RadioGroup(
             listOf(
@@ -155,4 +157,46 @@ fun MusicTab(vm: LedViewModel) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** « Suivre l'écran » : le ruban prend la couleur dominante de ce qui est affiché (vidéo, jeu…). */
+@Composable
+private fun ScreenSyncSection(vm: LedViewModel) {
+    val ctx = LocalContext.current
+    val s by vm.state.collectAsStateWithLifecycle()
+    val failed by vm.screenFailed.collectAsStateWithLifecycle()
+    val error by vm.screenError.collectAsStateWithLifecycle()
+    var refused by rememberSaveable { mutableStateOf(false) }
+    val askNotifications = rememberNotificationPermissionRequest()
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val data = res.data
+        refused = res.resultCode != android.app.Activity.RESULT_OK || data == null
+        if (!refused && data != null) fr.ledlibre.service.LedService.startScreenCapture(ctx, res.resultCode, data)
+    }
+    Section(stringResource(R.string.screen_sync_title)) {
+        Text(stringResource(R.string.screen_sync_text), style = MaterialTheme.typography.bodyMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(LedTheme.spacing.item), verticalAlignment = Alignment.CenterVertically) {
+            if (!s.screenSync) {
+                Button(onClick = {
+                    askNotifications()
+                    refused = false
+                    val mpm = ctx.getSystemService(android.media.projection.MediaProjectionManager::class.java)
+                    runCatching { launcher.launch(mpm.createScreenCaptureIntent()) }
+                }) { Text(stringResource(R.string.screen_sync_start)) }
+            } else {
+                OutlinedButton(onClick = vm::stopAppEffect) { Text(stringResource(R.string.screen_sync_stop)) }
+                ColorDot(s.rgb().toColor(), size = 32)
+            }
+        }
+        if (refused) Text(stringResource(R.string.music_capture_refused), color = MaterialTheme.colorScheme.error)
+        if (failed) {
+            Text(stringResource(R.string.screen_sync_failed), color = MaterialTheme.colorScheme.error)
+            error?.let { Text(stringResource(R.string.music_error_detail, it), style = MaterialTheme.typography.bodySmall) }
+        }
+        Text(
+            stringResource(R.string.screen_sync_privacy),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }

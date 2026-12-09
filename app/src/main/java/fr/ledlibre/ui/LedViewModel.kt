@@ -95,6 +95,8 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     val musicFailed = controller.musicFailed
     val musicSilent = controller.musicSilent
     val musicError = controller.musicError
+    val screenFailed = controller.screenFailed
+    val screenError = controller.screenError
     private val container = (app as LedLibreApp).container
     fun startMusic(source: fr.ledlibre.music.MusicSource) = controller.startMusic(source, container.audio(source))
     fun setMusicSettings(m: fr.ledlibre.music.MusicSettings) = controller.setMusicSettings(m)

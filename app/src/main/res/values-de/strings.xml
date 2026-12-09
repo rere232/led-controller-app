@@ -459,4 +459,10 @@
     <string name="crash_share">Teilen</string>
     <string name="crash_delete_all">Alle Berichte löschen</string>
     <string name="crash_share_subject">LED Libre Absturzbericht</string>
+    <string name="screen_sync_title">Dem Bildschirm folgen</string>
+    <string name="screen_sync_text">Der Streifen übernimmt die Hauptfarbe dessen, was dein Handy zeigt: Videos, Spiele, Fotos. Die Helligkeit folgt dem Regler auf der Startseite.</string>
+    <string name="screen_sync_start">Dem Bildschirm folgen</string>
+    <string name="screen_sync_stop">Stoppen</string>
+    <string name="screen_sync_failed">Die Bildschirmaufnahme konnte auf diesem Handy nicht starten.</string>
+    <string name="screen_sync_privacy">Android fragt, bevor der Bildschirm geteilt wird. Die App betrachtet nur ein winziges, 64 Pixel breites Bild, um eine Farbe zu finden: Nichts wird gespeichert oder gesendet. Verbraucht mehr Akku als die anderen Effekte.</string>
 </resources>

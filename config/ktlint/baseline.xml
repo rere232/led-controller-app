@@ -229,54 +229,54 @@
     </file>
     <file name="src/main/java/fr/ledlibre/service/LedController.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="72" column="25" source="standard:parameter-list-spacing" />
-        <error line="72" column="26" source="standard:no-multi-spaces" />
-        <error line="72" column="35" source="standard:discouraged-comment-location" />
         <error line="73" column="25" source="standard:parameter-list-spacing" />
         <error line="73" column="26" source="standard:no-multi-spaces" />
         <error line="73" column="35" source="standard:discouraged-comment-location" />
         <error line="74" column="25" source="standard:parameter-list-spacing" />
         <error line="74" column="26" source="standard:no-multi-spaces" />
         <error line="74" column="35" source="standard:discouraged-comment-location" />
-        <error line="75" column="24" source="standard:parameter-list-spacing" />
-        <error line="75" column="25" source="standard:no-multi-spaces" />
+        <error line="75" column="25" source="standard:parameter-list-spacing" />
+        <error line="75" column="26" source="standard:no-multi-spaces" />
         <error line="75" column="35" source="standard:discouraged-comment-location" />
-        <error line="92" column="34" source="standard:trailing-comma-on-declaration-site" />
-        <error line="112" column="22" source="standard:trailing-comma-on-call-site" />
-        <error line="130" column="62" source="standard:trailing-comma-on-declaration-site" />
-        <error line="167" column="17" source="standard:property-naming" />
-        <error line="194" column="39" source="standard:argument-list-wrapping" />
-        <error line="194" column="57" source="standard:argument-list-wrapping" />
-        <error line="194" column="75" source="standard:argument-list-wrapping" />
-        <error line="195" column="51" source="standard:argument-list-wrapping" />
-        <error line="195" column="83" source="standard:argument-list-wrapping" />
-        <error line="195" column="111" source="standard:trailing-comma-on-call-site" />
-        <error line="532" column="31" source="standard:statement-wrapping" />
-        <error line="532" column="40" source="standard:statement-wrapping" />
-        <error line="532" column="52" source="standard:statement-wrapping" />
-        <error line="533" column="67" source="standard:trailing-comma-on-call-site" />
-        <error line="548" column="58" source="standard:statement-wrapping" />
-        <error line="548" column="67" source="standard:statement-wrapping" />
-        <error line="548" column="79" source="standard:statement-wrapping" />
+        <error line="76" column="24" source="standard:parameter-list-spacing" />
+        <error line="76" column="25" source="standard:no-multi-spaces" />
+        <error line="76" column="35" source="standard:discouraged-comment-location" />
+        <error line="95" column="34" source="standard:trailing-comma-on-declaration-site" />
+        <error line="115" column="22" source="standard:trailing-comma-on-call-site" />
+        <error line="133" column="62" source="standard:trailing-comma-on-declaration-site" />
+        <error line="170" column="17" source="standard:property-naming" />
+        <error line="197" column="39" source="standard:argument-list-wrapping" />
+        <error line="197" column="57" source="standard:argument-list-wrapping" />
+        <error line="197" column="75" source="standard:argument-list-wrapping" />
+        <error line="198" column="51" source="standard:argument-list-wrapping" />
+        <error line="198" column="83" source="standard:argument-list-wrapping" />
+        <error line="198" column="111" source="standard:trailing-comma-on-call-site" />
+        <error line="535" column="31" source="standard:statement-wrapping" />
+        <error line="535" column="40" source="standard:statement-wrapping" />
+        <error line="535" column="52" source="standard:statement-wrapping" />
+        <error line="536" column="67" source="standard:trailing-comma-on-call-site" />
+        <error line="551" column="58" source="standard:statement-wrapping" />
+        <error line="551" column="67" source="standard:statement-wrapping" />
+        <error line="551" column="79" source="standard:statement-wrapping" />
     </file>
     <file name="src/main/java/fr/ledlibre/service/LedService.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="115" column="21" source="standard:statement-wrapping" />
-        <error line="115" column="51" source="standard:statement-wrapping" />
-        <error line="115" column="66" source="standard:statement-wrapping" />
-        <error line="132" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="140" column="32" source="standard:wrapping" />
-        <error line="146" column="15" source="standard:wrapping" />
-        <error line="146" column="45" source="standard:wrapping" />
-        <error line="183" column="19" source="standard:argument-list-wrapping" />
-        <error line="183" column="22" source="standard:argument-list-wrapping" />
-        <error line="184" column="78" source="standard:trailing-comma-on-call-site" />
-        <error line="204" column="15" source="standard:argument-list-wrapping" />
-        <error line="204" column="21" source="standard:argument-list-wrapping" />
-        <error line="205" column="74" source="standard:trailing-comma-on-call-site" />
-        <error line="238" column="29" source="standard:argument-list-wrapping" />
-        <error line="238" column="68" source="standard:argument-list-wrapping" />
-        <error line="238" column="102" source="standard:trailing-comma-on-call-site" />
+        <error line="116" column="21" source="standard:statement-wrapping" />
+        <error line="116" column="51" source="standard:statement-wrapping" />
+        <error line="116" column="66" source="standard:statement-wrapping" />
+        <error line="133" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="158" column="28" source="standard:wrapping" />
+        <error line="165" column="11" source="standard:wrapping" />
+        <error line="165" column="41" source="standard:wrapping" />
+        <error line="217" column="19" source="standard:argument-list-wrapping" />
+        <error line="217" column="22" source="standard:argument-list-wrapping" />
+        <error line="218" column="78" source="standard:trailing-comma-on-call-site" />
+        <error line="238" column="15" source="standard:argument-list-wrapping" />
+        <error line="238" column="21" source="standard:argument-list-wrapping" />
+        <error line="239" column="74" source="standard:trailing-comma-on-call-site" />
+        <error line="282" column="29" source="standard:argument-list-wrapping" />
+        <error line="282" column="68" source="standard:argument-list-wrapping" />
+        <error line="282" column="102" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/fr/ledlibre/ui/LedViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -553,27 +553,27 @@
     <file name="src/main/java/fr/ledlibre/ui/effects/MusicTab.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="18" column="1" source="standard:no-unused-imports" />
-        <error line="93" column="83" source="standard:trailing-comma-on-call-site" />
-        <error line="95" column="19" source="standard:trailing-comma-on-call-site" />
-        <error line="100" column="63" source="standard:trailing-comma-on-call-site" />
-        <error line="123" column="56" source="standard:trailing-comma-on-call-site" />
-        <error line="133" column="86" source="standard:trailing-comma-on-call-site" />
-        <error line="139" column="57" source="standard:trailing-comma-on-call-site" />
-        <error line="146" column="65" source="standard:trailing-comma-on-call-site" />
-        <error line="148" column="1" source="standard:max-line-length" />
-        <error line="148" column="28" source="standard:argument-list-wrapping" />
-        <error line="148" column="55" source="standard:argument-list-wrapping" />
-        <error line="148" column="87" source="standard:argument-list-wrapping" />
-        <error line="148" column="94" source="standard:argument-list-wrapping" />
-        <error line="148" column="105" source="standard:argument-list-wrapping" />
-        <error line="148" column="106" source="standard:argument-list-wrapping" />
-        <error line="148" column="111" source="standard:argument-list-wrapping" />
-        <error line="148" column="126" source="standard:argument-list-wrapping" />
-        <error line="148" column="141" source="standard:argument-list-wrapping" />
-        <error line="148" column="146" source="standard:argument-list-wrapping" />
-        <error line="148" column="147" source="standard:argument-list-wrapping" />
-        <error line="148" column="150" source="standard:argument-list-wrapping" />
-        <error line="156" column="59" source="standard:trailing-comma-on-call-site" />
+        <error line="95" column="83" source="standard:trailing-comma-on-call-site" />
+        <error line="97" column="19" source="standard:trailing-comma-on-call-site" />
+        <error line="102" column="63" source="standard:trailing-comma-on-call-site" />
+        <error line="125" column="56" source="standard:trailing-comma-on-call-site" />
+        <error line="135" column="86" source="standard:trailing-comma-on-call-site" />
+        <error line="141" column="57" source="standard:trailing-comma-on-call-site" />
+        <error line="148" column="65" source="standard:trailing-comma-on-call-site" />
+        <error line="150" column="1" source="standard:max-line-length" />
+        <error line="150" column="28" source="standard:argument-list-wrapping" />
+        <error line="150" column="55" source="standard:argument-list-wrapping" />
+        <error line="150" column="87" source="standard:argument-list-wrapping" />
+        <error line="150" column="94" source="standard:argument-list-wrapping" />
+        <error line="150" column="105" source="standard:argument-list-wrapping" />
+        <error line="150" column="106" source="standard:argument-list-wrapping" />
+        <error line="150" column="111" source="standard:argument-list-wrapping" />
+        <error line="150" column="126" source="standard:argument-list-wrapping" />
+        <error line="150" column="141" source="standard:argument-list-wrapping" />
+        <error line="150" column="146" source="standard:argument-list-wrapping" />
+        <error line="150" column="147" source="standard:argument-list-wrapping" />
+        <error line="150" column="150" source="standard:argument-list-wrapping" />
+        <error line="158" column="59" source="standard:trailing-comma-on-call-site" />
     </file>
     <file name="src/main/java/fr/ledlibre/ui/home/HomeScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />

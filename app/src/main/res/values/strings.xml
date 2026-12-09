@@ -531,4 +531,10 @@
     <string name="crash_share">Share</string>
     <string name="crash_delete_all">Delete all reports</string>
     <string name="crash_share_subject">LED Libre crash report</string>
+    <string name="screen_sync_title">Follow the screen</string>
+    <string name="screen_sync_text">The strip takes the main color of what your phone shows: videos, games, photos. Brightness follows the Home slider.</string>
+    <string name="screen_sync_start">Follow the screen</string>
+    <string name="screen_sync_stop">Stop</string>
+    <string name="screen_sync_failed">Screen capture could not start on this phone.</string>
+    <string name="screen_sync_privacy">Android asks before sharing the screen. The app only looks at a tiny 64-pixel-wide image to find a color: nothing is saved or sent. Uses more battery than the other effects.</string>
 </resources>

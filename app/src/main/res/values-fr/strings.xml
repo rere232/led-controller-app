@@ -524,4 +524,10 @@
     <string name="crash_share">Partager</string>
     <string name="crash_delete_all">Supprimer tous les rapports</string>
     <string name="crash_share_subject">Rapport de plantage LED Libre</string>
+    <string name="screen_sync_title">Suivre l\'écran</string>
+    <string name="screen_sync_text">Le ruban prend la couleur principale de ce que montre ton téléphone : vidéos, jeux, photos. La luminosité suit le curseur de l\'accueil.</string>
+    <string name="screen_sync_start">Suivre l\'écran</string>
+    <string name="screen_sync_stop">Arrêter</string>
+    <string name="screen_sync_failed">La capture de l\'écran n\'a pas pu démarrer sur ce téléphone.</string>
+    <string name="screen_sync_privacy">Android demande avant de partager l\'écran. L\'app ne regarde qu\'une minuscule image de 64 pixels de large pour trouver une couleur : rien n\'est enregistré ni envoyé. Consomme plus de batterie que les autres effets.</string>
 </resources>

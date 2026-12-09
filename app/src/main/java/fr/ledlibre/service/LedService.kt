@@ -67,7 +67,7 @@ class LedService : Service() {
                         // Les deux sources du mode musique passent par RECORD_AUDIO : type « microphone »
                         // pour continuer écran éteint (Android 11+) ; « mediaProjection » pour la capture.
                         val mic = s.music != null
-                        val projection = s.music == MusicSource.OUTPUT && this@LedService.projection != null
+                        val projection = (s.music == MusicSource.OUTPUT || s.screenSync) && this@LedService.projection != null
                         if (mic != usesMic || projection != usesProjection) {
                             usesMic = mic
                             usesProjection = projection
@@ -94,6 +94,7 @@ class LedService : Service() {
             ACTION_STOP_EFFECT -> controller.stopAnyEffect()
             ACTION_TOGGLE_POWER -> controller.togglePower()
             ACTION_CAPTURE_OUTPUT -> startOutputCapture(intent)
+            ACTION_CAPTURE_SCREEN -> startScreenCapture(intent)
             // Démarrage simple : si le travail est déjà fini, inutile de rester au premier plan.
             else -> if (!controller.backgroundActive.value && !wasActive) stopSelf()
         }
@@ -133,24 +134,56 @@ class LedService : Service() {
         val data: Intent? = intent.getParcelableExtra(EXTRA_RESULT_DATA)
         val result = runCatching {
             usesMic = true
-            usesProjection = true
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), foregroundType())
-            val mpm = getSystemService(android.media.projection.MediaProjectionManager::class.java)
-            val p = mpm.getMediaProjection(code, data ?: error("pas d'autorisation"))
-            p.registerCallback(object : android.media.projection.MediaProjection.Callback() {
-                override fun onStop() {
-                    // Capture arrêtée par le système (ou depuis la barre d'état) : on arrête le mode musique.
-                    projection = null
-                    if (controller.state.value.music == MusicSource.OUTPUT) controller.stopAppEffect()
-                }
-            }, android.os.Handler(mainLooper))
-            projection = p
+            val p = obtainProjection(code, data) { controller.state.value.music == MusicSource.OUTPUT }
             controller.startMusic(MusicSource.OUTPUT, fr.ledlibre.music.PlaybackFrames(p))
         }
         result.exceptionOrNull()?.let { e ->
             usesProjection = false
             releaseProjection()
             controller.reportMusicFailure(e)
+            if (!controller.backgroundActive.value) stopSelf()
+        }
+    }
+
+    /**
+     * Projection accordée par l'utilisateur. Android 14 exige le type « mediaProjection » au premier plan
+     * avant de l'obtenir, et un rappel enregistré avant toute capture. [stillUsed] : quand Android arrête
+     * la capture (barre d'état, autre app), le mode qui l'utilise s'arrête aussi.
+     */
+    private fun obtainProjection(code: Int, data: Intent?, stillUsed: () -> Boolean): android.media.projection.MediaProjection {
+        usesProjection = true
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), foregroundType())
+        val mpm = getSystemService(android.media.projection.MediaProjectionManager::class.java)
+        val p = mpm.getMediaProjection(code, data ?: error("pas d'autorisation"))
+        p.registerCallback(object : android.media.projection.MediaProjection.Callback() {
+            override fun onStop() {
+                // Une ancienne projection (mode précédent) ne doit pas effacer la nouvelle.
+                if (projection !== p) return
+                projection = null
+                if (stillUsed()) controller.stopAppEffect()
+            }
+        }, android.os.Handler(mainLooper))
+        projection = p
+        return p
+    }
+
+    /** Mode « suivre l'écran » : l'utilisateur a accepté la capture de l'écran. Pas de micro. */
+    private fun startScreenCapture(intent: Intent) {
+        val code = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
+
+        @Suppress("DEPRECATION")
+        val data: Intent? = intent.getParcelableExtra(EXTRA_RESULT_DATA)
+        val result = runCatching {
+            usesMic = false
+            val p = obtainProjection(code, data) { controller.state.value.screenSync }
+            val metrics = resources.displayMetrics
+            val frames = fr.ledlibre.screen.ScreenFrames(p, metrics.widthPixels, metrics.heightPixels, metrics.densityDpi)
+            controller.startScreenSync(frames.colors())
+        }
+        result.exceptionOrNull()?.let { e ->
+            usesProjection = false
+            releaseProjection()
+            controller.reportScreenFailure(e)
             if (!controller.backgroundActive.value) stopSelf()
         }
     }
@@ -175,6 +208,7 @@ class LedService : Service() {
         val rgb = s.rgb()
         val argb = (0xFF shl 24) or (rgb.r shl 16) or (rgb.g shl 8) or rgb.b
         val effectName = s.music?.let { getString(R.string.effects_tab_music) }
+            ?: getString(R.string.screen_sync_title).takeIf { s.screenSync }
             ?: s.customEffect?.name
             ?: s.appEffect?.let { getString(it.labelRes) }
         val title = effectName?.let { getString(R.string.notif_effect_running, it) } ?: getString(R.string.notif_connected)
@@ -219,6 +253,7 @@ class LedService : Service() {
         const val ACTION_STOP_EFFECT = "fr.ledlibre.action.STOP_EFFECT_INTERNAL"
         const val ACTION_TOGGLE_POWER = "fr.ledlibre.action.TOGGLE_POWER_INTERNAL"
         const val ACTION_CAPTURE_OUTPUT = "fr.ledlibre.action.CAPTURE_OUTPUT_INTERNAL"
+        const val ACTION_CAPTURE_SCREEN = "fr.ledlibre.action.CAPTURE_SCREEN_INTERNAL"
         private const val EXTRA_RESULT_CODE = "result_code"
         private const val EXTRA_RESULT_DATA = "result_data"
 
@@ -226,6 +261,15 @@ class LedService : Service() {
         fun startOutputCapture(ctx: Context, resultCode: Int, data: Intent) {
             val i = Intent(ctx, LedService::class.java)
                 .setAction(ACTION_CAPTURE_OUTPUT)
+                .putExtra(EXTRA_RESULT_CODE, resultCode)
+                .putExtra(EXTRA_RESULT_DATA, data)
+            runCatching { ContextCompat.startForegroundService(ctx, i) }
+        }
+
+        /** Lance le mode « suivre l'écran » avec l'autorisation de capture donnée par l'utilisateur. */
+        fun startScreenCapture(ctx: Context, resultCode: Int, data: Intent) {
+            val i = Intent(ctx, LedService::class.java)
+                .setAction(ACTION_CAPTURE_SCREEN)
                 .putExtra(EXTRA_RESULT_CODE, resultCode)
                 .putExtra(EXTRA_RESULT_DATA, data)
             runCatching { ContextCompat.startForegroundService(ctx, i) }

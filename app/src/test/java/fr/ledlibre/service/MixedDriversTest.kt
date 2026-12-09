@@ -115,4 +115,14 @@ class MixedDriversTest {
         controller.setDriver(classic, null)
         kotlinx.coroutines.withTimeout(5_000) { controller.drivers.first { it[classic] === BjLedClassicDriver } }
     }
+
+    @Test fun screen_sync_sends_screen_colors_then_stops_with_its_source() = runBlocking<Unit> {
+        mixedGroup()
+        controller.startScreenSync(kotlinx.coroutines.flow.flowOf(Rgb(0, 0, 255)))
+        // La source finie, le mode s'arrête de lui-même.
+        kotlinx.coroutines.withTimeout(5_000) { controller.state.first { !it.screenSync } }
+        val b = (255 * controller.state.value.bri).toInt()
+        assertArrayEquals(BjProtocol.color(0, 0, b), link.last(m, "color"))
+        assertArrayEquals(BjProtocol.colorV1(0, 0, b), link.last(classic, "color"))
+    }
 }

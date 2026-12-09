@@ -467,4 +467,10 @@
     <string name="crash_share">Condividi</string>
     <string name="crash_delete_all">Elimina tutti i rapporti</string>
     <string name="crash_share_subject">Rapporto di arresto anomalo di LED Libre</string>
+    <string name="screen_sync_title">Segui lo schermo</string>
+    <string name="screen_sync_text">La striscia prende il colore principale di ciò che mostra il telefono: video, giochi, foto. La luminosità segue il cursore della Home.</string>
+    <string name="screen_sync_start">Segui lo schermo</string>
+    <string name="screen_sync_stop">Ferma</string>
+    <string name="screen_sync_failed">Impossibile avviare la cattura dello schermo su questo telefono.</string>
+    <string name="screen_sync_privacy">Android chiede prima di condividere lo schermo. L\'app guarda solo un\'immagine minuscola, larga 64 pixel, per trovare un colore: nulla viene salvato o inviato. Consuma più batteria degli altri effetti.</string>
 </resources>
