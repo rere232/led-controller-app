@@ -27,32 +27,32 @@ class ScanSelectionTest {
 
     // ----- Liste affichée -----
 
-    private val realController = ScanCandidate("BE:68:DA:00:1E:C5", "BJ_LED_M", -60, advertisesBjService = true)
+    private val realController = ScanCandidate("BE:68:DA:00:1E:C5", "BJ_LED_M", -60, services = setOf(BjProtocol.SERVICE_UUID))
 
     @Test fun real_controller_with_any_mac_is_found() =
         assertEquals(listOf(FoundDevice("BE:68:DA:00:1E:C5", "BJ_LED_M", -60)), ScanSelection.select(listOf(realController)))
 
     @Test fun mac_prefix_is_not_a_criterion() {
-        val other = ScanCandidate("FF:FF:00:00:00:01", "ELK-BLEDOM", -40, advertisesBjService = false)
+        val other = ScanCandidate("FF:FF:00:00:00:01", "ELK-BLEDOM", -40, services = emptySet())
         assertFalse(ScanSelection.isRelevant(other))
         assertEquals(listOf("BE:68:DA:00:1E:C5"), ScanSelection.select(listOf(realController, other)).map { it.address })
     }
 
     @Test fun named_devices_win_over_service_only_ones() {
-        val serviceOnly = ScanCandidate("11:22:33:44:55:66", null, -30, advertisesBjService = true)
+        val serviceOnly = ScanCandidate("11:22:33:44:55:66", null, -30, services = setOf(BjProtocol.SERVICE_UUID))
         assertEquals(listOf("BE:68:DA:00:1E:C5"), ScanSelection.select(listOf(serviceOnly, realController)).map { it.address })
     }
 
     @Test fun service_only_devices_are_shown_when_no_name_matches() {
-        val a = ScanCandidate("11:22:33:44:55:66", null, -70, advertisesBjService = true)
-        val b = ScanCandidate("AA:BB:CC:DD:EE:FF", "LEDnet", -50, advertisesBjService = true)
-        val c = ScanCandidate("00:00:00:00:00:01", "Casque", -20, advertisesBjService = false)
+        val a = ScanCandidate("11:22:33:44:55:66", null, -70, services = setOf(BjProtocol.SERVICE_UUID))
+        val b = ScanCandidate("AA:BB:CC:DD:EE:FF", "LEDnet", -50, services = setOf(BjProtocol.SERVICE_UUID))
+        val c = ScanCandidate("00:00:00:00:00:01", "Casque", -20, services = emptySet())
         assertTrue(ScanSelection.isRelevant(a))
         assertEquals(listOf("AA:BB:CC:DD:EE:FF", "11:22:33:44:55:66"), ScanSelection.select(listOf(a, b, c)).map { it.address })
     }
 
     @Test fun nothing_relevant_gives_empty_list() =
-        assertEquals(emptyList<FoundDevice>(), ScanSelection.select(listOf(ScanCandidate("X", "TV", -10, false))))
+        assertEquals(emptyList<FoundDevice>(), ScanSelection.select(listOf(ScanCandidate("X", "TV", -10))))
 
     // ----- Caractéristique d'écriture -----
 

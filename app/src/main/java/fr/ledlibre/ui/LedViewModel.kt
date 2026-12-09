@@ -69,6 +69,10 @@ class LedViewModel(app: Application) : AndroidViewModel(app) {
     val groups: StateFlow<List<fr.ledlibre.data.LedGroup>> = (app as LedLibreApp).container.groups.groups
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     fun setTarget(t: fr.ledlibre.schedule.TargetRef) = controller.setTarget(t)
+    val drivers = controller.drivers
+    fun driverFor(address: String) = controller.driverFor(address)
+    fun targetCapabilities(t: fr.ledlibre.schedule.TargetRef = controller.state.value.target) = controller.targetCapabilities(t)
+    fun setDriver(address: String, driverId: String?) = controller.setDriver(address, driverId)
     fun forget(address: String) = controller.forget(address)
     fun blink(address: String) = controller.blink(address)
     fun syncClock(address: String) = controller.syncClock(address)

@@ -65,7 +65,7 @@ class SchedulingTest {
         db.close()
     }
 
-    private fun knownStrip() = runBlocking { db.devices().upsert(DeviceEntity(strip, "BJ_LED", 10)) }
+    private fun knownStrip() = runBlocking { db.devices().upsert(DeviceEntity(strip, "BJ_LED_M", 10)) }
 
     @Test fun firing_power_on_connects_the_last_strip_and_turns_it_on() = runBlocking {
         knownStrip()

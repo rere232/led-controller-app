@@ -441,4 +441,16 @@
     <string name="music_silent_output">Aucun son capté. Certaines apps interdisent la capture (certains services de streaming), et les téléphones sous Android 8–9 ne le permettent pas toujours : essaie un autre lecteur, ou le micro.</string>
     <string name="music_silent_mic">Le micro n\'entend rien : une autre app l\'utilise-t-elle ?</string>
     <string name="music_error_detail">Détail : %1$s</string>
+
+    <!-- Pilotes de contrôleurs -->
+    <string name="driver_title">Type de contrôleur</string>
+    <string name="driver_auto">Automatique (détecté : %1$s)</string>
+    <string name="driver_bj_led_m">BJ_LED_M et BJ_LED_* récents (trames vérifiées)</string>
+    <string name="driver_bj_led_classic">BJ_LED classique (trames d\'origine de la v1)</string>
+    <string name="driver_capabilities">Sait faire : %1$s, %2$s.</string>
+    <string name="driver_effects_ab">32 effets intégrés (familles A et B)</string>
+    <string name="driver_effects_a">22 effets intégrés (famille A)</string>
+    <string name="driver_schedules_yes">horaires exécutés par le contrôleur</string>
+    <string name="driver_schedules_no">pas d\'horaires contrôleur</string>
+    <string name="driver_help">À changer seulement si les couleurs ou les effets se comportent mal : chaque type envoie ses propres trames Bluetooth.</string>
 </resources>

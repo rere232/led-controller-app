@@ -15,7 +15,7 @@ LED Libre v2 doit devenir une app de contrôle complète, multilingue et personn
 
 **Contraintes non négociables**
 
-1. Aucune permission `INTERNET` ni `ACCESS_NETWORK_STATE`, aucune dépendance qui en ajoute une (vérifié par un test sur le manifest fusionné).
+1. Le manifest fusionné final ne doit contenir **aucune permission réseau** (`INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_NETWORK_STATE`). Une dépendance qui en déclare une est acceptable si la permission est retirée du manifest final (cas de Glance via WorkManager) ; le test sur le manifest fusionné en est la garantie. Objectif : aucun pistage, aucun réseau.
 2. Aucune télémétrie, aucun SDK tiers d'analytics, de crash reporting ou de pub.
 3. Pas de localisation sur Android 12+ : `BLUETOOTH_SCAN` avec `neverForLocation`.
 4. Toutes les données restent locales ; export/import uniquement via fichier choisi par l'utilisateur (SAF).
@@ -55,6 +55,17 @@ Le contrôleur sait faire plus que ce qu'utilise la v1 : une 2ᵉ famille d'effe
 - Les noms des 10 effets de la famille B sont à relever visuellement, effet par effet.
 - Micro intégré et ordre RVB : capturer un log HCI pendant que MohuanLED active ces fonctions, une à la fois.
 - L'écran Diagnostic (envoi de trames hex libres) sert d'outil pour toutes ces vérifications : il passe donc au lot 1.
+
+## Pilotes de contrôleurs (en développement)
+
+Chaque modèle de contrôleur a son **pilote**, compilé dans l'app (pas de code chargé à l'exécution) : détection (nom annoncé, services BLE de l'annonce), service et caractéristique d'écriture, trames, capacités. L'app choisit le pilote automatiquement ; l'utilisateur peut le forcer par ruban (Appareils → Détails → Type de contrôleur). Dans un groupe mixte, chaque ruban reçoit les trames de son pilote, et l'UI masque ce qu'aucun ruban de la cible ne sait faire.
+
+| Pilote | Détection | Trames | Capacités | État |
+| --- | --- | --- | --- | --- |
+| BJ_LED_M | nom `BJ_LED_M*` ; pilote par défaut pour les autres `BJ_LED_*` et les appareils annonçant le service EEA0 | vérifiées par capture HCI (`CapturedFramesTest`) | ON/OFF, couleur avec luminosité, effets A et B, horloge, horaires contrôleur | Vérifié sur matériel |
+| BJ_LED classique | nom exact `BJ_LED` | trames de la v1 (couleur sur 3 octets, 8none1/bj_led) | ON/OFF, couleur, effets A | Non revérifié |
+
+Prévu : ELK-BLEDOM (porté depuis son intégration Home Assistant open source, source et commit cités pour chaque trame, marqué « non testé sur matériel »). Reportés : LEDnetWF/Zengge (protocole avec séquences, sommes de contrôle et retours d'état, non géré par la couche BLE actuelle), profils déclaratifs JSON. Guide pour ajouter un pilote : `CONTRIBUTING.md`.
 
 ## Architecture cible
 

@@ -15,6 +15,7 @@ import android.content.Context
 import android.os.Build
 import fr.ledlibre.protocol.BjProtocol
 import fr.ledlibre.protocol.Hex
+import fr.ledlibre.protocol.drivers.Drivers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -71,7 +72,7 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
                 address = result.device.address,
                 name = record?.deviceName ?: result.device.name,
                 rssi = result.rssi,
-                advertisesBjService = record?.serviceUuids?.any { it.uuid == BjProtocol.SERVICE_UUID } == true,
+                services = record?.serviceUuids?.map { it.uuid }?.toSet().orEmpty(),
             )
             if (!ScanSelection.isRelevant(candidate)) return
             candidates[candidate.address] = candidate
@@ -279,8 +280,8 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
                 _services.value = g.services.map { s ->
                     GattServiceInfo(s.uuid.toString(), s.characteristics.map { GattCharInfo(it.uuid.toString(), it.propertySet()) })
                 }
-                // EE01 d'abord dans le service EEA0, sinon dans n'importe quel service.
-                val found = BjProtocol.locateWrite(g.services.map { s -> s.uuid to s.characteristics.map { it.uuid } })
+                // Caractéristique d'écriture d'un pilote connu : d'abord dans son service, sinon n'importe où.
+                val found = Drivers.locateWrite(g.services.map { s -> s.uuid to s.characteristics.map { it.uuid } })
                 val c = found?.let { (service, char) ->
                     g.services.firstOrNull { it.uuid == service }?.getCharacteristic(char)
                 }

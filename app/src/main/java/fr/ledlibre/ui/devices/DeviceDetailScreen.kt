@@ -41,6 +41,7 @@ import fr.ledlibre.ui.LedViewModel
 import fr.ledlibre.ui.components.Label
 import fr.ledlibre.ui.components.Section
 import fr.ledlibre.ui.components.SubPage
+import fr.ledlibre.ui.components.driverLabel
 import fr.ledlibre.ui.scenes.labelRes
 import fr.ledlibre.ui.scenes.vector
 import fr.ledlibre.ui.theme.LedTheme
@@ -72,6 +73,29 @@ fun DeviceDetailScreen(address: String, vm: LedViewModel, onBack: () -> Unit) {
         Text(connectionText(connections[address]), color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
         if (!active) {
             OutlinedButton(onClick = { vm.setTarget(TargetRef.Device(address)) }) { Text(stringResource(R.string.device_connect_this)) }
+        }
+
+        Section(stringResource(R.string.driver_title)) {
+            val detected = fr.ledlibre.protocol.drivers.Drivers.detect(device?.name) ?: fr.ledlibre.protocol.drivers.Drivers.default
+            val manual = device?.driver?.let { fr.ledlibre.protocol.drivers.Drivers.byId(it) }
+            val options = listOf<Pair<String?, String>>(null to stringResource(R.string.driver_auto, driverLabel(detected))) +
+                fr.ledlibre.protocol.drivers.Drivers.all.map { it.id to driverLabel(it) }
+            fr.ledlibre.ui.settings.RadioGroup(options, manual?.id) { vm.setDriver(address, it) }
+            val caps = (manual ?: detected).capabilities
+            Text(
+                stringResource(
+                    R.string.driver_capabilities,
+                    caps.effectFamilies.size.let { n -> if (n == 2) stringResource(R.string.driver_effects_ab) else stringResource(R.string.driver_effects_a) },
+                    stringResource(if (caps.controllerSchedules) R.string.driver_schedules_yes else R.string.driver_schedules_no),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(R.string.driver_help),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         Section(stringResource(R.string.device_label)) {

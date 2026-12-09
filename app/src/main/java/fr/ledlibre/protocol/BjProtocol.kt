@@ -67,6 +67,16 @@ object BjProtocol {
     )
 
     /**
+     * Couleur au format d'origine (v1, documenté par 8none1/bj_led) : `69 96 05 02 RR GG BB`, sans
+     * octet de luminosité. Gardée pour le pilote « BJ_LED classique » : c'est la trame qu'utilisait
+     * la v1 avec ces contrôleurs. À ne pas envoyer à un BJ_LED_M (il lit une luminosité nulle).
+     */
+    fun colorV1(r: Int, g: Int, b: Int) = frame(
+        0x69, 0x96, 0x05, 0x02,
+        r.coerceIn(0, 255), g.coerceIn(0, 255), b.coerceIn(0, 255)
+    )
+
+    /**
      * ON avec couleur en une seule trame : `69 96 06 01 01 RR GG BB VV`.
      * VV est la luminosité, comme pour [color] (MohuanLED envoie `FF FF FF 7F`) : jamais 0 par défaut,
      * sinon le ruban s'allume… en noir.

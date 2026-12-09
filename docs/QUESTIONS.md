@@ -187,3 +187,17 @@ Capture HCI de MohuanLED sur un BJ_LED_M (fichier local, non commité). Elle a r
    → Limite : les apps qui interdisent la capture (certains services de streaming) restent muettes. L'app le signale après 4 s de silence et propose le micro.
 2. **Type du foreground service** : les deux sources passent par RECORD_AUDIO, donc le type « microphone » vaut désormais pour les deux. Avant, la source « son du téléphone » était coupée écran éteint. S'y ajoute le type « mediaProjection » pendant une capture de lecture.
 3. **Nouvelle permission** : `FOREGROUND_SERVICE_MEDIA_PROJECTION` (Android 14+), sans rapport avec le réseau.
+
+## Pilotes de contrôleurs et décisions du mainteneur (9 décembre 2026)
+
+1. **Décisions du mainteneur.**
+   - Le retrait de `ACCESS_NETWORK_STATE` apporté par Glance est accepté : l'objectif est « aucun pistage, aucun réseau ».
+   - Les critères des lots ont été vérifiés sur le vrai ruban (BJ_LED_M).
+2. **Pilotes par contrôleur** (demande du mainteneur). Chaque modèle a un pilote compilé dans l'app : détection, trames, capacités. Il n'y a pas de code chargé à l'exécution, pour la sécurité et pour F-Droid. Le choix est automatique, avec une option manuelle par ruban (Room v5). Le guide est dans `CONTRIBUTING.md`.
+3. **Pilotes livrés.**
+   - **BJ_LED_M** : trames vérifiées par capture, effets A et B, horaires contrôleur. C'est le pilote par défaut pour les autres `BJ_LED_*` et pour les appareils trouvés par leur service EEA0.
+   - **BJ_LED classique** (nom exact) : trames d'origine de la v1 (couleur sur 3 octets), effets A seulement, pas d'horaires contrôleur, faute de capture.
+   → À vérifier avec un vrai BJ_LED classique : accepte-t-il les effets B, les horaires, la couleur sur 4 octets ? Une capture le dira, et le pilote s'enrichira.
+4. **Groupes mixtes.** Chaque ruban reçoit les trames de son pilote. Les capacités affichées (effets B, horaires contrôleur) sont l'union de celles de la cible : un effet B n'est envoyé qu'aux rubans qui savent le jouer.
+5. **Démarrage.** Le contrôleur attend la première lecture des appareils (pilotes et calibrations) avant d'envoyer quoi que ce soit, pour qu'un ruban classique ne reçoive jamais les trames du pilote par défaut.
+6. **`CONTRIBUTING.md`** : ajouté. Il explique comment ajouter une langue (exigence du lot 1, oubliée jusqu'ici) et un pilote.

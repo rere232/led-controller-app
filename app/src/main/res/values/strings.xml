@@ -448,4 +448,16 @@
     <string name="music_silent_output">No sound captured. Some apps forbid capture (some streaming services), and Android 8–9 phones may not allow it: try another player, or the microphone.</string>
     <string name="music_silent_mic">The microphone hears nothing: is another app using it?</string>
     <string name="music_error_detail">Details: %1$s</string>
+
+    <!-- Pilotes de contrôleurs -->
+    <string name="driver_title">Controller type</string>
+    <string name="driver_auto">Automatic (detected: %1$s)</string>
+    <string name="driver_bj_led_m">BJ_LED_M and recent BJ_LED_* (verified frames)</string>
+    <string name="driver_bj_led_classic">BJ_LED classic (original v1 frames)</string>
+    <string name="driver_capabilities">Can do: %1$s, %2$s.</string>
+    <string name="driver_effects_ab">32 built-in effects (families A and B)</string>
+    <string name="driver_effects_a">22 built-in effects (family A)</string>
+    <string name="driver_schedules_yes">schedules run by the controller</string>
+    <string name="driver_schedules_no">no controller schedules</string>
+    <string name="driver_help">Change it only if colors or effects behave oddly: each type sends its own Bluetooth frames.</string>
 </resources>

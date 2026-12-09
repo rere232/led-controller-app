@@ -104,6 +104,10 @@ class FakeDeviceDao : DeviceDao {
         observed.value = rows.toMap()
     }
     override suspend fun delete(address: String) { rows.remove(address); observed.value = rows.toMap() }
+    override suspend fun setDriver(address: String, driver: String?) {
+        rows[address]?.let { rows[address] = it.copy(driver = driver) }
+        observed.value = rows.toMap()
+    }
     override suspend fun setCalibration(address: String, r: Float, g: Float, b: Float, order: String, gamma: Boolean) {
         rows[address]?.let { rows[address] = it.copy(calR = r, calG = g, calB = b, channelOrder = order, gamma = gamma) }
         observed.value = rows.toMap()
@@ -238,7 +242,7 @@ class LedControllerTest {
 
     @Test fun calibration_of_connected_strip_is_loaded() = runBlocking {
         ready()
-        link.devices.value = listOf(FoundDevice("FF:FF:00:00:00:01", "BJ_LED", -50))
+        link.devices.value = listOf(FoundDevice("FF:FF:00:00:00:01", "BJ_LED_M", -50))
         controller.connect("FF:FF:00:00:00:01")
         delay(100)
         controller.setCalibration(Calibration(r = 0.5f))
@@ -406,11 +410,11 @@ class LedControllerTest {
 
     @Test fun connect_remembers_device_and_autoconnect_uses_it() = runBlocking {
         ready()
-        link.devices.value = listOf(FoundDevice("FF:FF:00:00:00:01", "BJ_LED", -50))
+        link.devices.value = listOf(FoundDevice("FF:FF:00:00:00:01", "BJ_LED_M", -50))
         controller.connect("FF:FF:00:00:00:01")
         assertEquals("FF:FF:00:00:00:01", controller.currentAddress.value)
         delay(200)
-        assertEquals("BJ_LED", dao.rows["FF:FF:00:00:00:01"]?.name)
+        assertEquals("BJ_LED_M", dao.rows["FF:FF:00:00:00:01"]?.name)
         controller.disconnect()
         controller.autoConnect()
         delay(200)

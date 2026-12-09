@@ -96,7 +96,7 @@ class MultiStripTest {
 
     @Test fun each_strip_gets_its_own_calibration() = runBlocking {
         val group = ready()
-        deviceDao.rows[b] = DeviceEntity(b, "BJ_LED", 1, calG = 0.5f, channelOrder = ChannelOrder.GRB.name)
+        deviceDao.rows[b] = DeviceEntity(b, "BJ_LED_M", 1, calG = 0.5f, channelOrder = ChannelOrder.GRB.name)
         deviceDao.observed.value = deviceDao.rows.toMap()
         delay(100)
         controller.setTarget(TargetRef.Group(group))
@@ -117,7 +117,7 @@ class MultiStripTest {
 
     @Test fun background_command_connects_then_runs_and_keeps_service_alive() = runBlocking {
         ready()
-        deviceDao.rows[a] = DeviceEntity(a, "BJ_LED", 5)
+        deviceDao.rows[a] = DeviceEntity(a, "BJ_LED_M", 5)
         var ranWhileBusy = false
         val job = launch(Dispatchers.Default) {
             controller.runInBackground(TargetRef.Current) {

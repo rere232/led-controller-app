@@ -27,6 +27,8 @@ data class DeviceEntity(
     /** Surnom donné par l'utilisateur (lot 4). */
     val nickname: String? = null,
     @ColumnInfo(defaultValue = "STAR") val icon: String = SceneIcon.STAR.name,
+    /** Pilote choisi à la main (lot « pilotes ») ; null = détection automatique par le nom. */
+    val driver: String? = null,
 ) {
     /** Nom affiché : surnom, sinon nom annoncé, sinon l'adresse. */
     val displayName: String get() = nickname?.takeIf { it.isNotBlank() } ?: name ?: address
@@ -68,6 +70,9 @@ interface DeviceDao {
     @Query("DELETE FROM devices WHERE address = :address")
     suspend fun delete(address: String)
 
+    @Query("UPDATE devices SET driver = :driver WHERE address = :address")
+    suspend fun setDriver(address: String, driver: String?)
+
     @Query(
         "UPDATE devices SET calR = :r, calG = :g, calB = :b, channelOrder = :order, gamma = :gamma " +
             "WHERE address = :address"
@@ -100,6 +105,12 @@ class DeviceRepository(
     suspend fun setLabel(address: String, nickname: String?, icon: SceneIcon) {
         dao.insertIfAbsent(DeviceEntity(address, null, clock()))
         dao.setLabel(address, nickname?.trim()?.ifEmpty { null }, icon.name)
+    }
+
+    /** Pilote choisi à la main pour ce ruban (null = automatique). */
+    suspend fun setDriver(address: String, driverId: String?) {
+        dao.insertIfAbsent(DeviceEntity(address, null, clock()))
+        dao.setDriver(address, driverId)
     }
 
     /** Oublier : l'appareil disparaît de la liste (il réapparaîtra au prochain scan). */

@@ -169,7 +169,10 @@ private fun ControllerEffects(vm: LedViewModel) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    EffectFamily.entries.forEach { family ->
+    // Seulement les familles que la cible sait jouer (le BJ_LED classique n'a que la famille A).
+    val drivers by vm.drivers.collectAsStateWithLifecycle()
+    val families = remember(s.target, drivers) { vm.targetCapabilities().effectFamilies }
+    families.forEach { family ->
         Section(stringResource(if (family == EffectFamily.A) R.string.hw_family_a else R.string.hw_family_b)) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(spacing.small),

@@ -272,9 +272,13 @@ fun ScheduleEditorScreen(id: Long, vm: LedViewModel, onBack: () -> Unit, plannin
             loaded = true
         }
     }
-    // Un horaire « contrôleur » n'accepte que ON/OFF à heure fixe.
-    LaunchedEffect(rule.controllerCompatible) {
-        if (!rule.controllerCompatible && rule.executor == Executor.CONTROLLER) rule = rule.copy(executor = Executor.APP)
+    // Un horaire « contrôleur » n'accepte que ON/OFF à heure fixe, sur un ruban qui sait le faire.
+    val drivers by vm.drivers.collectAsStateWithLifecycle()
+    val controllerCapable = remember(rule.target, drivers) { vm.targetCapabilities(rule.target).controllerSchedules }
+    LaunchedEffect(rule.controllerCompatible, controllerCapable) {
+        if ((!rule.controllerCompatible || !controllerCapable) && rule.executor == Executor.CONTROLLER) {
+            rule = rule.copy(executor = Executor.APP)
+        }
     }
 
     SubPage(stringResource(if (id <= 0L) R.string.schedule_new else R.string.title_schedule_editor), onBack) {
@@ -351,7 +355,7 @@ fun ScheduleEditorScreen(id: Long, vm: LedViewModel, onBack: () -> Unit, plannin
             RadioGroup(
                 buildList {
                     add(Executor.APP to stringResource(R.string.executor_app))
-                    if (rule.controllerCompatible) add(Executor.CONTROLLER to stringResource(R.string.executor_controller))
+                    if (rule.controllerCompatible && controllerCapable) add(Executor.CONTROLLER to stringResource(R.string.executor_controller))
                 },
                 rule.executor,
             ) { rule = rule.copy(executor = it) }
