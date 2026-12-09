@@ -187,12 +187,25 @@ private fun DriverSection(address: String, name: String?, manualId: String?, vm:
         Text(
             stringResource(
                 R.string.driver_capabilities,
-                stringResource(if (caps.effectFamilies.size == 2) R.string.driver_effects_ab else R.string.driver_effects_a),
+                stringResource(
+                    when (caps.effectFamilies.size) {
+                        0 -> R.string.driver_effects_none
+                        1 -> R.string.driver_effects_a
+                        else -> R.string.driver_effects_ab
+                    }
+                ),
                 stringResource(if (caps.controllerSchedules) R.string.driver_schedules_yes else R.string.driver_schedules_no),
             ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if ((manual ?: detected).maturity == fr.ledlibre.protocol.drivers.DriverMaturity.UNTESTED) {
+            Text(
+                stringResource(R.string.driver_untested),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         Text(
             stringResource(R.string.driver_help),
             style = MaterialTheme.typography.bodySmall,

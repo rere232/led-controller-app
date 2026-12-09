@@ -76,6 +76,12 @@ class FakeLink : LedLink {
         status.value = LinkStatus.IDLE
     }
 
+    /** Pilote de chaque ruban, tel que fourni par le contrôleur à la couche BLE. */
+    var resolver: ((String) -> fr.ledlibre.protocol.drivers.LedDriver)? = null
+    override fun setDriverResolver(resolver: (address: String) -> fr.ledlibre.protocol.drivers.LedDriver) {
+        this.resolver = resolver
+    }
+
     @Synchronized override fun send(key: String, data: ByteArray) { sent += Triple(null, key, data) }
     @Synchronized override fun send(address: String, key: String, data: ByteArray) { sent += Triple(address, key, data) }
     override fun readRssi() { rssiReads++ }

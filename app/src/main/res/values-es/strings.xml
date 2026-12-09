@@ -114,6 +114,7 @@
     <string name="diagnostic_no_services">Nada todavía: conecta una tira.</string>
     <string name="diagnostic_characteristic">  %1$s  (%2$s)</string>
     <string name="diagnostic_clear_log">Vaciar el registro</string>
+    <string name="diagnostic_frame_received">Recibido: %1$s</string>
     <string name="diagnostic_write_refused">Android rechazó las tramas en rojo.</string>
     <plurals name="diagnostic_frame_count">
         <item quantity="one">%d trama enviada</item>
@@ -428,4 +429,6 @@
     <string name="driver_schedules_yes">horarios ejecutados por el controlador</string>
     <string name="driver_schedules_no">sin horarios del controlador</string>
     <string name="driver_help">Cámbialo solo si los colores o los efectos se comportan de forma extraña: cada tipo envía sus propias tramas Bluetooth.</string>
+    <string name="driver_effects_none">sin efectos integrados</string>
+    <string name="driver_untested">Tramas tomadas de una fuente documentada, aún no verificadas en hardware real.</string>
 </resources>

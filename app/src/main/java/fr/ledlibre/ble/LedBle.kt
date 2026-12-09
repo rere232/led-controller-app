@@ -5,6 +5,7 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothStatusCodes
@@ -13,9 +14,11 @@ import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
 import android.os.Build
-import fr.ledlibre.protocol.BjProtocol
 import fr.ledlibre.protocol.Hex
+import fr.ledlibre.protocol.drivers.ConnectionSpec
 import fr.ledlibre.protocol.drivers.Drivers
+import fr.ledlibre.protocol.drivers.LedDriver
+import fr.ledlibre.protocol.drivers.WriteType
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -26,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -60,6 +64,13 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
     /** Ruban le plus récemment connecté : sujet du Diagnostic (services, RSSI). */
     @Volatile private var primary: String? = null
 
+    /** Pilote de chaque ruban, fourni par le contrôleur ; null = essayer les connexions de tous les pilotes. */
+    @Volatile private var resolver: (String) -> LedDriver? = { null }
+
+    override fun setDriverResolver(resolver: (address: String) -> LedDriver) {
+        this.resolver = resolver
+    }
+
     // ---------- Scan ----------
 
     /** Appareils pertinents vus pendant ce scan ; la liste affichée en est tirée par [ScanSelection]. */
@@ -73,6 +84,9 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
                 name = record?.deviceName ?: result.device.name,
                 rssi = result.rssi,
                 services = record?.serviceUuids?.map { it.uuid }?.toSet().orEmpty(),
+                manufacturerData = record?.manufacturerSpecificData?.let { m ->
+                    (0 until m.size()).associate { m.keyAt(it) to m.valueAt(it) }
+                }.orEmpty()
             )
             if (!ScanSelection.isRelevant(candidate)) return
             candidates[candidate.address] = candidate
@@ -194,6 +208,14 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
         private val limiter = FrameRateLimiter()
         private val writer = scope.launch { writerLoop() }
 
+        /** Connexion retenue pour ce ruban, d'après son pilote. */
+        @Volatile private var spec: ConnectionSpec? = null
+
+        /** Caractéristique d'écriture trouvée, utilisée une fois l'abonnement aux notifications fait. */
+        @Volatile private var located: BluetoothGattCharacteristic? = null
+
+        private var readyJob: Job? = null
+
         val connected get() = writeChar != null
 
         fun open() {
@@ -219,6 +241,8 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
             val g = gatt
             gatt = null
             writeChar = null
+            located = null
+            readyJob?.cancel()
             writeAck?.complete(Unit)
             g?.let {
                 runCatching { it.disconnect() }
@@ -281,23 +305,44 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
                 _services.value = g.services.map { s ->
                     GattServiceInfo(s.uuid.toString(), s.characteristics.map { GattCharInfo(it.uuid.toString(), it.propertySet()) })
                 }
-                // Caractéristique d'écriture d'un pilote connu : d'abord dans son service, sinon n'importe où.
-                val found = Drivers.locateWrite(g.services.map { s -> s.uuid to s.characteristics.map { it.uuid } })
-                val c = found?.let { (service, char) ->
-                    g.services.firstOrNull { it.uuid == service }?.getCharacteristic(char)
-                }
-                if (c == null) {
-                    // Pas un BJ_LED : inutile d'insister.
+                // Connexion du pilote de ce ruban, sinon celle d'un autre pilote connu.
+                val found = Drivers.locate(g.services.map { s -> s.uuid to s.characteristics.map { it.uuid } }, resolver(address))
+                val c = found?.let { g.getService(it.service)?.getCharacteristic(it.spec.write) }
+                if (found == null || c == null) {
+                    // Aucun pilote ne sait parler à cet appareil : inutile d'insister.
                     _message.value = LinkMessage.NotABjLed
                     disconnect(address)
                     return
                 }
-                writeChar = c
-                attempt = 0
-                quickRetries = 0
-                primary = address
-                setState(address, ConnectionState(ConnectionPhase.CONNECTED))
-                wake.trySend(Unit)
+                spec = found.spec
+                located = c
+                // Abonnement aux notifications d'abord : Android ne fait qu'une opération GATT à la fois.
+                if (!subscribe(g, found.spec.notify)) {
+                    ready()
+                    return
+                }
+                readyJob?.cancel()
+                readyJob = scope.launch {
+                    delay(NOTIFY_SETUP_TIMEOUT_MS)
+                    ready()
+                }
+            }
+
+            override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, statusCode: Int) {
+                if (g != gatt || d.uuid != CCCD) return
+                readyJob?.cancel()
+                ready()
+            }
+
+            @Deprecated("Remplacé par la variante avec valeur sur Android 13+")
+            @Suppress("DEPRECATION")
+            override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) {
+                // Android 13+ appelle la variante ci-dessous : on évite les doublons.
+                if (Build.VERSION.SDK_INT < 33) c.value?.let(::received)
+            }
+
+            override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) {
+                received(value)
             }
 
             override fun onReadRemoteRssi(g: BluetoothGatt, rssi: Int, statusCode: Int) {
@@ -307,6 +352,47 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
             override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, statusCode: Int) {
                 writeAck?.complete(Unit)
             }
+        }
+
+        /** Active les notifications de [notify] s'il existe ; true si l'écriture du descripteur est partie. */
+        private fun subscribe(g: BluetoothGatt, notify: UUID?): Boolean {
+            val c = notify?.let { n -> g.services.firstNotNullOfOrNull { it.getCharacteristic(n) } }
+            val d = c?.getDescriptor(CCCD)
+            if (c == null || d == null || !runCatching { g.setCharacteristicNotification(c, true) }.getOrDefault(false)) return false
+            val value = if (c.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0) {
+                BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+            } else {
+                BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
+            }
+            return writeDescriptor(g, d, value)
+        }
+
+        /** Connexion utilisable : trames d'initialisation du pilote en tête de file, puis le reste. */
+        @Synchronized
+        private fun ready() {
+            val c = located
+            if (c == null || writeChar != null) return
+            val init = spec?.initFrames.orEmpty()
+            if (init.isNotEmpty()) {
+                synchronized(lock) {
+                    val rest = LinkedHashMap(pending)
+                    pending.clear()
+                    init.forEachIndexed { i, f -> pending["$KEY_INIT$i"] = f }
+                    pending.putAll(rest)
+                }
+            }
+            writeChar = c
+            attempt = 0
+            quickRetries = 0
+            primary = address
+            setState(address, ConnectionState(ConnectionPhase.CONNECTED))
+            wake.trySend(Unit)
+        }
+
+        /** Notification du contrôleur : visible dans le journal du Diagnostic. */
+        private fun received(value: ByteArray) {
+            val f = SentFrame(System.currentTimeMillis(), KEY_NOTIFY, Hex.format(value), true, address, incoming = true)
+            _sentLog.update { it.appendCapped(f) }
         }
 
         private suspend fun writerLoop() {
@@ -324,9 +410,7 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
 
                     val ack = CompletableDeferred<Unit>()
                     writeAck = ack
-                    val type = if (c.properties and BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE != 0)
-                        BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
-                    else BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                    val type = writeTypeFor(c, spec?.writeType ?: WriteType.AUTO)
 
                     val written = write(g, c, data, type)
                     limiter.markSent()
@@ -347,6 +431,30 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
         if (properties and BluetoothGattCharacteristic.PROPERTY_INDICATE != 0) add(GattProperty.INDICATE)
     }
 
+    private fun writeTypeFor(c: BluetoothGattCharacteristic, wanted: WriteType): Int = when (wanted) {
+        WriteType.WITH_RESPONSE -> BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+        WriteType.WITHOUT_RESPONSE -> BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+        WriteType.AUTO -> if (c.properties and BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE != 0) {
+            BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+        } else {
+            BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+        }
+    }
+
+    private fun writeDescriptor(g: BluetoothGatt, d: BluetoothGattDescriptor, value: ByteArray): Boolean = runCatching {
+        if (Build.VERSION.SDK_INT >= 33) {
+            g.writeDescriptor(d, value) == BluetoothStatusCodes.SUCCESS
+        } else {
+            writeDescriptorLegacy(g, d, value)
+        }
+    }.getOrDefault(false)
+
+    @Suppress("DEPRECATION")
+    private fun writeDescriptorLegacy(g: BluetoothGatt, d: BluetoothGattDescriptor, value: ByteArray): Boolean {
+        d.value = value
+        return g.writeDescriptor(d)
+    }
+
     private fun write(g: BluetoothGatt, c: BluetoothGattCharacteristic, data: ByteArray, type: Int): Boolean =
         runCatching {
             if (Build.VERSION.SDK_INT >= 33) {
@@ -361,5 +469,15 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
         c.writeType = type
         c.value = data
         return g.writeCharacteristic(c)
+    }
+
+    private companion object {
+        /** Descripteur standard « Client Characteristic Configuration » (abonnement aux notifications). */
+        val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+
+        /** Sans réponse à l'abonnement, on utilise la connexion quand même. */
+        const val NOTIFY_SETUP_TIMEOUT_MS = 1_500L
+        const val KEY_INIT = "init"
+        const val KEY_NOTIFY = "notify"
     }
 }

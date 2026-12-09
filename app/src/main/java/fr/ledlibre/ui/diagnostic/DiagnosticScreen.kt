@@ -175,9 +175,13 @@ fun DiagnosticScreen(vm: LedViewModel, onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(spacing.small)) {
                     Text(formatter.format(Instant.ofEpochMilli(f.timeMillis)), style = mono, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        f.hex,
+                        if (f.incoming) stringResource(R.string.diagnostic_frame_received, f.hex) else f.hex,
                         style = mono,
-                        color = if (f.written) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                        color = when {
+                            f.incoming -> MaterialTheme.colorScheme.tertiary
+                            f.written -> MaterialTheme.colorScheme.onSurface
+                            else -> MaterialTheme.colorScheme.error
+                        }
                     )
                 }
             }

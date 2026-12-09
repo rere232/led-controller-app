@@ -113,6 +113,7 @@
     <string name="diagnostic_no_services">Noch nichts: Verbinde einen Streifen.</string>
     <string name="diagnostic_characteristic">  %1$s  (%2$s)</string>
     <string name="diagnostic_clear_log">Protokoll leeren</string>
+    <string name="diagnostic_frame_received">Empfangen: %1$s</string>
     <string name="diagnostic_write_refused">Rote Frames wurden von Android abgelehnt.</string>
     <plurals name="diagnostic_frame_count">
         <item quantity="one">%d Frame gesendet</item>
@@ -420,4 +421,6 @@
     <string name="driver_schedules_yes">Zeitpläne vom Controller ausgeführt</string>
     <string name="driver_schedules_no">keine Controller-Zeitpläne</string>
     <string name="driver_help">Nur ändern, wenn Farben oder Effekte seltsam reagieren: Jeder Typ sendet seine eigenen Bluetooth-Frames.</string>
+    <string name="driver_effects_none">keine eingebauten Effekte</string>
+    <string name="driver_untested">Frames aus einer dokumentierten Quelle übernommen, noch nicht an echter Hardware geprüft.</string>
 </resources>

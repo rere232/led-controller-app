@@ -139,6 +139,7 @@
     <string name="diagnostic_no_services">Rien pour l\'instant : connecte un ruban.</string>
     <string name="diagnostic_characteristic">  %1$s  (%2$s)</string>
     <string name="diagnostic_clear_log">Vider le journal</string>
+    <string name="diagnostic_frame_received">Reçu : %1$s</string>
     <string name="diagnostic_write_refused">Les trames en rouge ont été refusées par Android.</string>
     <plurals name="diagnostic_frame_count">
         <item quantity="one">%d trame envoyée</item>
@@ -453,6 +454,8 @@
     <string name="driver_schedules_yes">horaires exécutés par le contrôleur</string>
     <string name="driver_schedules_no">pas d\'horaires contrôleur</string>
     <string name="driver_help">À changer seulement si les couleurs ou les effets se comportent mal : chaque type envoie ses propres trames Bluetooth.</string>
+    <string name="driver_effects_none">pas d\'effets intégrés</string>
+    <string name="driver_untested">Trames reprises d\'une source documentée, pas encore vérifiées sur du vrai matériel.</string>
 
     <!-- États Bluetooth et permissions (lot 5) -->
     <string name="bt_off_title">Bluetooth désactivé</string>

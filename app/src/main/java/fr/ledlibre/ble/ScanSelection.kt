@@ -1,10 +1,19 @@
 package fr.ledlibre.ble
 
 import fr.ledlibre.protocol.drivers.Drivers
+import fr.ledlibre.protocol.drivers.ScanInfo
 import java.util.UUID
 
-/** Appareil vu pendant le scan : nom annoncé et services présents dans l'annonce. */
-data class ScanCandidate(val address: String, val name: String?, val rssi: Int, val services: Set<UUID> = emptySet())
+/** Appareil vu pendant le scan : nom annoncé, services et données fabricant présents dans l'annonce. */
+data class ScanCandidate(
+    val address: String,
+    val name: String?,
+    val rssi: Int,
+    val services: Set<UUID> = emptySet(),
+    val manufacturerData: Map<Int, ByteArray> = emptyMap()
+) {
+    val scanInfo get() = ScanInfo(name, services, manufacturerData)
+}
 
 /**
  * Quels appareils du scan montrer. Pur Kotlin, testé.
@@ -16,7 +25,7 @@ data class ScanCandidate(val address: String, val name: String?, val rssi: Int, 
  */
 object ScanSelection {
     /** Vaut-il la peine de garder cet appareil pendant le scan ? */
-    fun isRelevant(c: ScanCandidate) = Drivers.detect(c.name, c.services) != null
+    fun isRelevant(c: ScanCandidate) = Drivers.detect(c.scanInfo) != null
 
     fun select(candidates: Collection<ScanCandidate>): List<FoundDevice> {
         val named = candidates.filter { Drivers.detect(it.name) != null }

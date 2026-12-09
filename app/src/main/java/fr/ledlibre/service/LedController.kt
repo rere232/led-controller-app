@@ -26,10 +26,10 @@ import fr.ledlibre.data.SettingsRepository
 import fr.ledlibre.effects.AppEffect
 import fr.ledlibre.effects.AppEffectEngine
 import fr.ledlibre.effects.LiveParams
-import fr.ledlibre.protocol.BjProtocol
 import fr.ledlibre.protocol.drivers.Capabilities
-import fr.ledlibre.protocol.drivers.ControllerDriver
 import fr.ledlibre.protocol.drivers.Drivers
+import fr.ledlibre.protocol.drivers.LedCommand
+import fr.ledlibre.protocol.drivers.LedDriver
 import fr.ledlibre.protocol.Calibration
 import fr.ledlibre.protocol.ColorInput
 import fr.ledlibre.protocol.ColorMath
@@ -156,8 +156,13 @@ class LedController(
      * Pilote de chaque ruban mémorisé (choix manuel, sinon détection par le nom).
      * Déclaré avant les blocs init, qui le remplissent depuis une coroutine.
      */
-    private val _drivers = MutableStateFlow<Map<String, ControllerDriver>>(emptyMap())
-    val drivers: StateFlow<Map<String, ControllerDriver>> = _drivers.asStateFlow()
+    private val _drivers = MutableStateFlow<Map<String, LedDriver>>(emptyMap())
+    val drivers: StateFlow<Map<String, LedDriver>> = _drivers.asStateFlow()
+
+    init {
+        // La couche BLE se connecte selon le pilote de chaque ruban (caractéristique, écriture, notifications).
+        link.setDriverResolver(::driverFor)
+    }
 
     private val _address = MutableStateFlow<String?>(null)
 
@@ -268,35 +273,44 @@ class LedController(
         (link.connections.value.keys - wanted).forEach(link::disconnect)
     }
 
-    /** Envoie une trame à chaque ruban de la cible (en parallèle : une file par ruban). */
     /**
-     * Envoie à chaque ruban de la cible la trame construite par SON pilote (en parallèle : une file
-     * par ruban). Un pilote qui ne sait pas faire ([build] renvoie null) ne reçoit rien.
+     * Envoie [command] à chaque ruban de la cible, traduite par SON pilote (en parallèle : une file
+     * par ruban). Un pilote qui ne sait pas faire (aucune trame) ne reçoit rien.
      */
-    private fun broadcast(key: String, build: (ControllerDriver) -> ByteArray?) {
+    private fun broadcast(key: String, command: LedCommand) {
         val addresses = targetAddresses()
         if (addresses.isEmpty()) {
-            build(Drivers.default)?.let { link.send(key, it) }
+            sendFrames(null, key, Drivers.default.encode(command))
         } else {
-            addresses.forEach { a -> build(driverFor(a))?.let { link.send(a, key, it) } }
+            addresses.forEach { a -> send(a, key, command) }
+        }
+    }
+
+    /** Envoie [command] à un seul ruban, traduite par son pilote. */
+    private fun send(address: String, key: String, command: LedCommand) = sendFrames(address, key, driverFor(address).encode(command))
+
+    /**
+     * Met en file les trames d'une commande ; [address] null = tous les rubans connectés. Une commande
+     * en plusieurs trames garde son ordre : clés `key`, `key.1`, `key.2`… (chacune remplace sa devancière).
+     */
+    private fun sendFrames(address: String?, key: String, frames: List<ByteArray>) {
+        frames.forEachIndexed { i, f ->
+            val k = if (i == 0) key else "$key.$i"
+            if (address == null) link.send(k, f) else link.send(address, k, f)
         }
     }
 
     // ---------- Pilotes ----------
 
-
     /** Pilote d'un ruban : connu, sinon détecté d'après le nom vu au scan, sinon le pilote par défaut. */
-    fun driverFor(address: String): ControllerDriver = _drivers.value[address]
+    fun driverFor(address: String): LedDriver = _drivers.value[address]
         ?: Drivers.detect(link.devices.value.firstOrNull { it.address == address }?.name)
         ?: Drivers.default
 
     /** Ce que la cible actuelle sait faire (union : il suffit qu'un ruban sache). */
     fun targetCapabilities(t: TargetRef = _state.value.target): Capabilities {
         val ds = targetAddresses(t).map(::driverFor).ifEmpty { listOf(Drivers.default) }
-        return Capabilities(
-            effectFamilies = EffectFamily.entries.filter { f -> ds.any { f in it.capabilities.effectFamilies } },
-            controllerSchedules = ds.any { it.capabilities.controllerSchedules },
-        )
+        return Capabilities.union(ds.map { it.capabilities })
     }
 
     /** Choix manuel du pilote d'un ruban ; null = automatique. */
@@ -331,18 +345,18 @@ class LedController(
     }
 
     /** Met le contrôleur à l'heure locale (trame d'horloge, à valider sur le vrai ruban). */
-    fun syncClock(nowMillis: Long = clock()) = broadcast(KEY_CLOCK) { clockFrame(it, nowMillis) }
+    fun syncClock(nowMillis: Long = clock()) = broadcast(KEY_CLOCK, clockCommand(nowMillis))
 
-    /** Heure UTC + décalage horaire en heures (comme MohuanLED) ; null si le pilote n'a pas d'horloge. */
-    private fun clockFrame(driver: ControllerDriver, nowMillis: Long): ByteArray? {
+    /** Heure UTC + décalage horaire en heures (comme MohuanLED). Ignorée par les pilotes sans horloge. */
+    private fun clockCommand(nowMillis: Long): LedCommand {
         val offsetHours = java.util.TimeZone.getDefault().getOffset(nowMillis) / 3_600_000
-        return driver.setClock(nowMillis / 1000, offsetHours)
+        return LedCommand.SetClock(nowMillis / 1000, offsetHours)
     }
 
     /** Envoie une programmation exécutée par le contrôleur lui-même (ON/OFF à heure fixe). */
     fun sendControllerSchedule(on: Boolean, weekMask: Int, hour: Int, minute: Int, enabled: Boolean = true) {
         syncClock()
-        broadcast(KEY_SCHEDULE) { it.schedule(on, BjProtocol.scheduleDays(weekMask, enabled), hour, minute) }
+        broadcast(KEY_SCHEDULE, LedCommand.Schedule(on, weekMask, hour, minute, enabled))
     }
 
     // ---------- Minuteur de sommeil ----------
@@ -430,7 +444,7 @@ class LedController(
     fun power(on: Boolean) {
         stopAppEffect()
         _state.update { it.copy(power = on) }
-        broadcast(KEY_POWER) { it.power(on) }
+        broadcast(KEY_POWER, LedCommand.Power(on))
     }
 
     fun setHue(v: Float) {
@@ -495,14 +509,13 @@ class LedController(
     fun setHardwareEffect(family: EffectFamily, id: Int) {
         stopAppEffect()
         _state.update { it.copy(hwEffect = HwEffect(family, id)) }
-        val speed = BjProtocol.speedByteFor(_state.value.speed)
-        broadcast(KEY_EFFECT) { it.effect(family, id, speed) }
+        broadcast(KEY_EFFECT, LedCommand.Effect(family, id, _state.value.speed))
     }
 
     fun setSpeed(v: Int) {
         if (v == _state.value.speed) return
         _state.update { it.copy(speed = v) }
-        _state.value.hwEffect?.let { hw -> broadcast(KEY_EFFECT) { it.effect(hw.family, hw.id, BjProtocol.speedByteFor(v)) } }
+        _state.value.hwEffect?.let { hw -> broadcast(KEY_EFFECT, LedCommand.Effect(hw.family, hw.id, v)) }
     }
 
     /** [sunMinutes] : durée du lever/coucher pour cette fois (réveil lumineux), sinon le réglage. */
@@ -657,7 +670,7 @@ class LedController(
             return
         }
         _state.update { it.copy(power = true, bri = s.bri, speed = s.speed, hwEffect = null) }
-        broadcast(KEY_POWER) { it.power(true) }
+        broadcast(KEY_POWER, LedCommand.Power(true))
         when (val look = s.look) {
             is Look.Color -> {
                 _state.update { it.copy(hue = look.hue, sat = look.sat) }
@@ -692,7 +705,7 @@ class LedController(
         val s = _state.value
         if (address in targetAddresses() && !s.effectRunning && s.hwEffect == null && s.power != false) {
             val out = c.apply(s.rgb())
-            link.send(address, KEY_COLOR, driverFor(address).color(out.r, out.g, out.b))
+            send(address, KEY_COLOR, LedCommand.Color(out.r, out.g, out.b))
         }
     }
 
@@ -720,19 +733,19 @@ class LedController(
     fun blink(address: String) {
         scope.launch {
             repeat(3) {
-                link.send(address, KEY_COLOR, driverFor(address).color(255, 255, 255))
+                send(address, KEY_COLOR, LedCommand.Color(255, 255, 255))
                 delay(BLINK_MS)
-                link.send(address, KEY_COLOR, driverFor(address).color(0, 0, 0))
+                send(address, KEY_COLOR, LedCommand.Color(0, 0, 0))
                 delay(BLINK_MS)
             }
             val out = calibrationOf(address).apply(_state.value.rgb())
-            link.send(address, KEY_COLOR, driverFor(address).color(out.r, out.g, out.b))
+            send(address, KEY_COLOR, LedCommand.Color(out.r, out.g, out.b))
         }
     }
 
     /** Met un seul ruban à l'heure. */
     fun syncClock(address: String) {
-        clockFrame(driverFor(address), clock())?.let { link.send(address, KEY_CLOCK, it) }
+        send(address, KEY_CLOCK, clockCommand(clock()))
     }
 
     /** Identification : 3 flashs blancs, puis retour à la couleur choisie. */
@@ -740,15 +753,15 @@ class LedController(
         stopAppEffect()
         scope.launch {
             repeat(3) {
-                broadcast(KEY_COLOR) { it.color(255, 255, 255) }
+                broadcast(KEY_COLOR, LedCommand.Color(255, 255, 255))
                 kotlinx.coroutines.delay(BLINK_MS)
-                broadcast(KEY_COLOR) { it.color(0, 0, 0) }
+                broadcast(KEY_COLOR, LedCommand.Color(0, 0, 0))
                 kotlinx.coroutines.delay(BLINK_MS)
             }
             val s = _state.value
             when (val hw = s.hwEffect) {
                 null -> sendRgb(s.rgb())
-                else -> broadcast(KEY_EFFECT) { it.effect(hw.family, hw.id, BjProtocol.speedByteFor(s.speed)) }
+                else -> broadcast(KEY_EFFECT, LedCommand.Effect(hw.family, hw.id, s.speed))
             }
         }
     }
@@ -775,13 +788,13 @@ class LedController(
         val addresses = targetAddresses()
         if (addresses.isEmpty()) {
             val out = _state.value.calibration.apply(c)
-            link.send(KEY_COLOR, Drivers.default.color(out.r, out.g, out.b))
+            sendFrames(null, KEY_COLOR, Drivers.default.encode(LedCommand.Color(out.r, out.g, out.b)))
             return
         }
         for (a in addresses) {
             val cal = if (a == _address.value) _state.value.calibration else calibrations.value[a] ?: Calibration()
             val out = cal.apply(c)
-            link.send(a, KEY_COLOR, driverFor(a).color(out.r, out.g, out.b))
+            send(a, KEY_COLOR, LedCommand.Color(out.r, out.g, out.b))
         }
     }
 

@@ -50,7 +50,7 @@ fun hwEffectName(e: HwEffect): String = hwEffectNames(e.family).getOrElse(e.id) 
 
 /** Nom lisible d'un pilote ; un pilote sans libellé dédié affiche son identifiant. */
 @Composable
-fun driverLabel(d: fr.ledlibre.protocol.drivers.ControllerDriver): String = when (d.id) {
+fun driverLabel(d: fr.ledlibre.protocol.drivers.LedDriver): String = when (d.id) {
     fr.ledlibre.protocol.drivers.BjLedMDriver.id -> stringResource(R.string.driver_bj_led_m)
     fr.ledlibre.protocol.drivers.BjLedClassicDriver.id -> stringResource(R.string.driver_bj_led_classic)
     else -> d.id

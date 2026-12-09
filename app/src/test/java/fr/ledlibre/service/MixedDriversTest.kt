@@ -7,6 +7,7 @@ import fr.ledlibre.data.GroupRepository
 import fr.ledlibre.data.LedGroup
 import fr.ledlibre.data.SceneRepository
 import fr.ledlibre.data.SettingsRepository
+import fr.ledlibre.protocol.BjProtocol
 import fr.ledlibre.protocol.EffectFamily
 import fr.ledlibre.protocol.Rgb
 import fr.ledlibre.protocol.drivers.BjLedClassicDriver
@@ -77,8 +78,8 @@ class MixedDriversTest {
     @Test fun each_strip_gets_its_own_color_frame() {
         mixedGroup()
         controller.setRgb(Rgb(255, 128, 0))
-        assertArrayEquals(BjLedClassicDriver.color(255, 128, 0), link.last(classic, "color"))
-        assertArrayEquals(BjLedMDriver.color(255, 128, 0), link.last(m, "color"))
+        assertArrayEquals(BjProtocol.colorV1(255, 128, 0), link.last(classic, "color"))
+        assertArrayEquals(BjProtocol.color(255, 128, 0), link.last(m, "color"))
         assertEquals(7, link.last(classic, "color").size)
         assertEquals(8, link.last(m, "color").size)
     }
@@ -86,8 +87,16 @@ class MixedDriversTest {
     @Test fun unsupported_effect_is_not_sent_to_the_classic_strip() {
         mixedGroup()
         controller.setHardwareEffect(EffectFamily.B, 3)
-        assertArrayEquals(BjLedMDriver.effect(EffectFamily.B, 3, 6), link.last(m, "effect"))
+        // Vitesse par défaut (5) = octet 06.
+        assertArrayEquals(BjProtocol.effect(EffectFamily.B, 3, 6), link.last(m, "effect"))
         assertTrue(runCatching { link.last(classic, "effect") }.isFailure)
+    }
+
+    @Test fun ble_layer_connects_with_each_strip_driver() {
+        mixedGroup()
+        val resolver = link.resolver!!
+        assertSame(BjLedClassicDriver, resolver(classic))
+        assertSame(BjLedMDriver, resolver(m))
     }
 
     @Test fun capabilities_are_the_union_of_the_target() {

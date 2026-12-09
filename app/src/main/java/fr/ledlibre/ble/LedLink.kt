@@ -1,5 +1,6 @@
 package fr.ledlibre.ble
 
+import fr.ledlibre.protocol.drivers.LedDriver
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -32,6 +33,12 @@ interface LedLink {
     /** Met une trame en file pour un ruban précis. */
     fun send(address: String, key: String, data: ByteArray)
 
+    /**
+     * Le contrôleur indique le pilote de chaque ruban (choix manuel ou détection) : sa [LedDriver.connection]
+     * dit quelle caractéristique utiliser, comment écrire, à quoi s'abonner et quoi envoyer à la connexion.
+     */
+    fun setDriverResolver(resolver: (address: String) -> LedDriver) {}
+
     // ---------- Diagnostic ----------
 
     /** Trames réellement écrites (après conflation), les plus récentes en dernier. */
@@ -49,8 +56,18 @@ interface LedLink {
     fun clearLog()
 }
 
-/** Trame envoyée au contrôleur. [written] = false si Android a refusé l'écriture. */
-data class SentFrame(val timeMillis: Long, val key: String, val hex: String, val written: Boolean, val address: String = "")
+/**
+ * Trame envoyée au contrôleur, ou reçue de lui si [incoming] (notification).
+ * [written] = false si Android a refusé l'écriture.
+ */
+data class SentFrame(
+    val timeMillis: Long,
+    val key: String,
+    val hex: String,
+    val written: Boolean,
+    val address: String = "",
+    val incoming: Boolean = false
+)
 
 enum class ConnectionPhase { CONNECTING, CONNECTED, RECONNECTING }
 

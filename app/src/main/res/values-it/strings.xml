@@ -114,6 +114,7 @@
     <string name="diagnostic_no_services">Ancora niente: connetti una striscia.</string>
     <string name="diagnostic_characteristic">  %1$s  (%2$s)</string>
     <string name="diagnostic_clear_log">Svuota il registro</string>
+    <string name="diagnostic_frame_received">Ricevuto: %1$s</string>
     <string name="diagnostic_write_refused">I frame in rosso sono stati rifiutati da Android.</string>
     <plurals name="diagnostic_frame_count">
         <item quantity="one">%d frame inviato</item>
@@ -428,4 +429,6 @@
     <string name="driver_schedules_yes">orari eseguiti dal controller</string>
     <string name="driver_schedules_no">nessun orario del controller</string>
     <string name="driver_help">Cambialo solo se colori o effetti si comportano in modo strano: ogni tipo invia i propri frame Bluetooth.</string>
+    <string name="driver_effects_none">nessun effetto integrato</string>
+    <string name="driver_untested">Frame ripresi da una fonte documentata, non ancora verificati su hardware reale.</string>
 </resources>
