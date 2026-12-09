@@ -448,4 +448,12 @@
     <string name="music_silent_output">No sound captured. Some apps forbid capture (some streaming services), and Android 8–9 phones may not allow it: try another player, or the microphone.</string>
     <string name="music_silent_mic">The microphone hears nothing: is another app using it?</string>
     <string name="music_error_detail">Details: %1$s</string>
+
+    <!-- États Bluetooth et permissions (lot 5) -->
+    <string name="bt_off_title">Bluetooth is off</string>
+    <string name="bt_off_text">LED Libre talks to the strips over Bluetooth. Turn it on: the strips reconnect by themselves.</string>
+    <string name="bt_off_enable">Turn on Bluetooth</string>
+    <string name="permission_blocked">The permission was refused for good. Allow “Nearby devices” in the app settings.</string>
+    <string name="permission_open_settings">Open app settings</string>
+    <string name="msg_unreachable">The strip does not answer: it may be off, out of range, or already connected to another app (MohuanLED…). Close that app; LED Libre keeps trying.</string>
 </resources>

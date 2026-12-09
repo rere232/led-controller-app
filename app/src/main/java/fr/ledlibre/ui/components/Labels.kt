@@ -31,6 +31,7 @@ fun messageText(m: LinkMessage): String = when (m) {
     LinkMessage.Disconnected -> stringResource(R.string.msg_disconnected)
     is LinkMessage.ConnectionLost -> stringResource(R.string.msg_connection_lost, m.code)
     LinkMessage.NotABjLed -> stringResource(R.string.msg_not_bj_led)
+    LinkMessage.Unreachable -> stringResource(R.string.msg_unreachable)
     is LinkMessage.TooManyConnections ->
         androidx.compose.ui.res.pluralStringResource(R.plurals.msg_too_many_connections, m.connected, m.connected)
 }

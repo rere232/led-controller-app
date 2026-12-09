@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ledlibre.R
 import fr.ledlibre.ble.LinkStatus
 import fr.ledlibre.ui.LedViewModel
+import fr.ledlibre.ui.components.BluetoothOffCard
 import fr.ledlibre.ui.components.ColorDot
 import fr.ledlibre.ui.components.GradientSlider
 import fr.ledlibre.ui.components.Label
@@ -65,6 +66,7 @@ fun HomeScreen(
     val spacing = LedTheme.spacing
 
     TabPage(stringResource(R.string.tab_home), vm, onDevices, onSettings) {
+        BluetoothOffCard(onTurnedOn = vm::autoConnect)
         if (status != LinkStatus.CONNECTED) {
             Section(stringResource(R.string.home_not_connected)) {
                 message?.let { Text(messageText(it), color = MaterialTheme.colorScheme.error) }

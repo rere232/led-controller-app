@@ -90,6 +90,7 @@ fun DevicesScreen(vm: LedViewModel, onBack: () -> Unit, onDetail: (String) -> Un
     val spacing = LedTheme.spacing
 
     SubPage(stringResource(R.string.title_devices), onBack) {
+        fr.ledlibre.ui.components.BluetoothOffCard(onTurnedOn = vm::autoConnect)
         message?.let {
             Text(messageText(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }

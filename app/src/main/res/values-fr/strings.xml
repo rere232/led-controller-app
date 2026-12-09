@@ -441,4 +441,12 @@
     <string name="music_silent_output">Aucun son capté. Certaines apps interdisent la capture (certains services de streaming), et les téléphones sous Android 8–9 ne le permettent pas toujours : essaie un autre lecteur, ou le micro.</string>
     <string name="music_silent_mic">Le micro n\'entend rien : une autre app l\'utilise-t-elle ?</string>
     <string name="music_error_detail">Détail : %1$s</string>
+
+    <!-- États Bluetooth et permissions (lot 5) -->
+    <string name="bt_off_title">Bluetooth désactivé</string>
+    <string name="bt_off_text">LED Libre parle aux rubans en Bluetooth. Active-le : les rubans se reconnectent tout seuls.</string>
+    <string name="bt_off_enable">Activer le Bluetooth</string>
+    <string name="permission_blocked">La permission a été refusée définitivement. Autorise « Appareils à proximité » dans les réglages de l\'app.</string>
+    <string name="permission_open_settings">Ouvrir les réglages de l\'app</string>
+    <string name="msg_unreachable">Le ruban ne répond pas : il est peut-être éteint, hors de portée, ou déjà connecté à une autre app (MohuanLED…). Ferme cette app ; LED Libre réessaie tout seul.</string>
 </resources>

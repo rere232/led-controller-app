@@ -81,6 +81,9 @@ sealed interface LinkMessage {
     data class ConnectionLost(val code: Int) : LinkMessage
     data object NotABjLed : LinkMessage
 
+    /** Plusieurs échecs de suite : ruban éteint, hors de portée, ou déjà pris par une autre app. */
+    data object Unreachable : LinkMessage
+
     /** Une connexion échoue alors que [connected] rubans sont déjà connectés : limite du téléphone ? */
     data class TooManyConnections(val connected: Int) : LinkMessage
 }

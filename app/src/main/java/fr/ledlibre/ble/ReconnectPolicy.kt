@@ -25,6 +25,15 @@ object ReconnectPolicy {
             Decision(Backoff.delayFor(attempt), quick = false, nextQuickRetries = 0, nextAttempt = attempt + 1)
         }
 
+    /** Nombre d'échecs de suite après lequel on suppose le ruban absent ou pris par une autre app. */
+    const val UNREACHABLE_AFTER = 2
+
+    /**
+     * Ruban absent (éteint, hors de portée) ou déjà connecté à une autre app (MohuanLED…) ?
+     * Le contrôleur n'accepte qu'une connexion : Android ne distingue pas les deux cas.
+     */
+    fun looksUnreachable(attempt: Int, othersConnected: Int) = othersConnected == 0 && attempt >= UNREACHABLE_AFTER
+
     /** L'échec ressemble-t-il à la limite de connexions simultanées ? */
     fun looksLikeConnectionLimit(statusCode: Int, othersConnected: Int) = othersConnected > 0 && statusCode in LIMIT_CODES
 }
