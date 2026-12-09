@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ledlibre.R
+import fr.ledlibre.ui.components.LabeledSlider
 import fr.ledlibre.data.Favorite
 import fr.ledlibre.protocol.ColorInput
 import fr.ledlibre.protocol.Rgb
@@ -112,8 +115,8 @@ private fun WheelTab(vm: LedViewModel, hue: Float, sat: Float, bri: Float, hex: 
 private fun RgbTab(vm: LedViewModel, rgb: Rgb) {
     @Composable
     fun channel(@androidx.annotation.StringRes label: Int, value: Int, set: (Int) -> Rgb) {
-        Label(stringResource(R.string.color_channel_value, stringResource(label), value))
-        Slider(
+        LabeledSlider(
+            label = stringResource(R.string.color_channel_value, stringResource(label), value),
             value = value.toFloat(),
             onValueChange = { vm.setRgb(set(it.roundToInt())) },
             valueRange = 0f..255f,
@@ -158,7 +161,9 @@ private fun WhiteTab(vm: LedViewModel) {
             .height(12.dp)
             .background(Brush.horizontalGradient(listOf(Color(warm.r, warm.g, warm.b), Color(cold.r, cold.g, cold.b))), MaterialTheme.shapes.small)
     )
+    val kelvinLabel = stringResource(R.string.color_kelvin_value, kelvin)
     Slider(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { contentDescription = kelvinLabel },
         value = kelvin.toFloat(),
         onValueChange = {
             kelvin = (it / 100).roundToInt() * 100
@@ -227,11 +232,12 @@ private fun FavoritesEditor(vm: LedViewModel, favorites: List<Favorite>) {
                                     )
                                 },
                         )
-                        ColorDot(
-                            Color.hsv(f.hue * 360f % 360f, f.sat, 1f),
-                            size = 32,
-                            modifier = Modifier.clickable(onClickLabel = stringResource(R.string.favorite)) { vm.applyFavorite(f) },
-                        )
+                        Box(
+                            Modifier
+                                .size(48.dp)
+                                .clickable(onClickLabel = stringResource(R.string.favorite)) { vm.applyFavorite(f) },
+                            contentAlignment = Alignment.Center,
+                        ) { ColorDot(Color.hsv(f.hue * 360f % 360f, f.sat, 1f), size = 32, label = f.name) }
                         Text(name, Modifier.weight(1f).padding(horizontal = 12.dp).clickable { vm.applyFavorite(f) })
                         IconButton(onClick = { naming = i }) {
                             Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.favorite_rename))

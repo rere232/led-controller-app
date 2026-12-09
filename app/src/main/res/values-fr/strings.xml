@@ -449,4 +449,28 @@
     <string name="permission_blocked">La permission a été refusée définitivement. Autorise « Appareils à proximité » dans les réglages de l\'app.</string>
     <string name="permission_open_settings">Ouvrir les réglages de l\'app</string>
     <string name="msg_unreachable">Le ruban ne répond pas : il est peut-être éteint, hors de portée, ou déjà connecté à une autre app (MohuanLED…). Ferme cette app ; LED Libre réessaie tout seul.</string>
+
+    <!-- Accessibilité : noms de couleurs, actions TalkBack (lot 5) -->
+    <string name="color_hue_red">rouge</string>
+    <string name="color_hue_orange">orange</string>
+    <string name="color_hue_yellow">jaune</string>
+    <string name="color_hue_green">vert</string>
+    <string name="color_hue_cyan">cyan</string>
+    <string name="color_hue_blue">bleu</string>
+    <string name="color_hue_purple">violet</string>
+    <string name="color_hue_magenta">magenta</string>
+    <string name="color_hue_pink">rose</string>
+    <string name="color_hue_white">blanc</string>
+    <string name="color_hue_gray">gris</string>
+    <string name="color_hue_black">noir</string>
+    <string name="color_tone_vivid">vif</string>
+    <string name="color_tone_dark">foncé</string>
+    <string name="color_tone_pale">pâle</string>
+    <string name="color_tone_light">clair</string>
+    <string name="color_name_toned">%1$s %2$s</string>
+    <string name="current_color_named">%1$s : %2$s</string>
+    <string name="a11y_hue_up">Teinte suivante</string>
+    <string name="a11y_hue_down">Teinte précédente</string>
+    <string name="a11y_sat_up">Plus saturé</string>
+    <string name="a11y_sat_down">Moins saturé</string>
 </resources>

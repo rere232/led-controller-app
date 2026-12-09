@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.ledlibre.R
+import fr.ledlibre.ui.components.LabeledSlider
 import fr.ledlibre.data.AppearanceSettings
 import fr.ledlibre.data.ContrastLevel
 import fr.ledlibre.data.PaletteChoice
@@ -86,8 +87,8 @@ fun AppearanceScreen(onBack: () -> Unit, vm: AppearanceViewModel = viewModel()) 
         }
 
         Section(stringResource(R.string.appearance_text)) {
-            Label(stringResource(R.string.appearance_text_size, (s.textScale * 100).roundToInt()))
-            Slider(
+            LabeledSlider(
+                label = stringResource(R.string.appearance_text_size, (s.textScale * 100).roundToInt()),
                 value = s.textScale,
                 onValueChange = { v -> vm.update { it.copy(textScale = (v * 20).roundToInt() / 20f) } },
                 valueRange = AppearanceSettings.MIN_TEXT_SCALE..AppearanceSettings.MAX_TEXT_SCALE,

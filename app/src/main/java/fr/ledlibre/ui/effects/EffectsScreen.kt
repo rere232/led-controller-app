@@ -59,6 +59,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.ledlibre.LedLibreApp
 import fr.ledlibre.R
+import fr.ledlibre.ui.components.LabeledSlider
 import fr.ledlibre.data.EffectCodec
 import fr.ledlibre.data.SavedEffect
 import fr.ledlibre.effects.AppEffect
@@ -148,8 +149,8 @@ fun EffectsScreen(
 @Composable
 private fun SpeedSlider(vm: LedViewModel) {
     val s by vm.state.collectAsStateWithLifecycle()
-    Label(stringResource(R.string.label_speed, s.speed))
-    Slider(
+    LabeledSlider(
+        label = stringResource(R.string.label_speed, s.speed),
         value = s.speed.toFloat(),
         onValueChange = { vm.updateSpeed(it.roundToInt()) },
         valueRange = 1f..10f,
@@ -246,8 +247,8 @@ private fun AppEffects(
                 )
             }
         }
-        Label(stringResource(R.string.sun_duration, s.sunMinutes))
-        Slider(
+        LabeledSlider(
+            label = stringResource(R.string.sun_duration, s.sunMinutes),
             value = s.sunMinutes.toFloat(),
             onValueChange = { vm.setSunMinutes((it / 5).roundToInt() * 5) },
             valueRange = BuiltInSteps.MIN_SUN_MINUTES.toFloat()..BuiltInSteps.MAX_SUN_MINUTES.toFloat(),

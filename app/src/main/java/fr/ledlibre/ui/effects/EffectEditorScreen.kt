@@ -49,6 +49,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.ledlibre.LedLibreApp
 import fr.ledlibre.R
+import fr.ledlibre.ui.components.LabeledSlider
 import fr.ledlibre.effects.Curve
 import fr.ledlibre.effects.EffectStep
 import fr.ledlibre.effects.StepEffect
@@ -198,15 +199,15 @@ fun EffectEditorScreen(id: Long, vm: LedViewModel, onBack: () -> Unit, editor: E
                         draft = draft.copy(steps = draft.steps.filterIndexed { j, _ -> j != i })
                     }, enabled = draft.steps.size > 1) { Icon(Icons.Default.Delete, stringResource(R.string.effect_step_delete)) }
                 }
-                Label(stringResource(R.string.effect_transition, durationText(step.transitionMs)))
-                Slider(
+                LabeledSlider(
+                    label = stringResource(R.string.effect_transition, durationText(step.transitionMs)),
                     value = nearestIndex(step.transitionMs).toFloat(),
                     onValueChange = { v -> setStep(i) { it.copy(transitionMs = DURATIONS[v.toInt()]) } },
                     valueRange = 0f..DURATIONS.lastIndex.toFloat(),
                     steps = DURATIONS.size - 2,
                 )
-                Label(stringResource(R.string.effect_hold, durationText(step.holdMs)))
-                Slider(
+                LabeledSlider(
+                    label = stringResource(R.string.effect_hold, durationText(step.holdMs)),
                     value = nearestIndex(step.holdMs).toFloat(),
                     onValueChange = { v -> setStep(i) { it.copy(holdMs = DURATIONS[v.toInt()]) } },
                     valueRange = 0f..DURATIONS.lastIndex.toFloat(),

@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.ledlibre.R
+import fr.ledlibre.ui.components.LabeledSlider
 import fr.ledlibre.data.ManualLocation
 import fr.ledlibre.effects.AppEffect
 import fr.ledlibre.schedule.Executor
@@ -287,8 +288,8 @@ fun ScheduleEditorScreen(id: Long, vm: LedViewModel, onBack: () -> Unit, plannin
                 Switch(checked = rule.atSunset, onCheckedChange = null)
             }
             if (rule.atSunset) {
-                Label(stringResource(R.string.at_sunset_offset, rule.offsetMinutes))
-                Slider(
+                LabeledSlider(
+                    label = stringResource(R.string.at_sunset_offset, rule.offsetMinutes),
                     value = rule.offsetMinutes.toFloat(),
                     onValueChange = { rule = rule.copy(offsetMinutes = (it / 5).toInt() * 5) },
                     valueRange = -120f..120f,
@@ -327,8 +328,8 @@ fun ScheduleEditorScreen(id: Long, vm: LedViewModel, onBack: () -> Unit, plannin
             }
             RadioGroup(actions, rule.action) { rule = rule.copy(action = it) }
             (rule.action as? ScheduleAction.Wake)?.let { w ->
-                Label(stringResource(R.string.wake_duration, w.minutes))
-                Slider(
+                LabeledSlider(
+                    label = stringResource(R.string.wake_duration, w.minutes),
                     value = w.minutes.toFloat(),
                     onValueChange = { rule = rule.copy(action = ScheduleAction.Wake((it / 5).toInt() * 5)) },
                     valueRange = 5f..60f,

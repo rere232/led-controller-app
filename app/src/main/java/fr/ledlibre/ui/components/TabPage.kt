@@ -55,10 +55,12 @@ fun TabPage(
         topBar = {
             TopAppBar(
                 navigationIcon = {
+                    val dot = Color.hsv(s.hue * 360f, s.sat, s.bri.coerceAtLeast(0.15f))
                     ColorDot(
-                        Color.hsv(s.hue * 360f, s.sat, s.bri.coerceAtLeast(0.15f)),
+                        dot,
                         size = 36,
-                        modifier = Modifier.padding(start = 12.dp).semantics { contentDescription = colorLabel },
+                        modifier = Modifier.padding(start = 12.dp),
+                        label = stringResource(R.string.current_color_named, colorLabel, colorDescription(dot)),
                     )
                 },
                 title = {

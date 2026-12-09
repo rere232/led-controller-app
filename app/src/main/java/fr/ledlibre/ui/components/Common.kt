@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -40,6 +41,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -124,9 +131,12 @@ fun Label(text: String) {
 
 /** Pastille de la couleur actuelle. */
 @Composable
-fun ColorDot(color: Color, size: Int = 40, modifier: Modifier = Modifier) {
+fun ColorDot(color: Color, size: Int = 40, modifier: Modifier = Modifier, label: String? = null) {
+    // Annoncée par TalkBack : le libellé donné (nom d'un favori…), sinon le nom de la couleur.
+    val description = label ?: colorDescription(color)
     Box(
         modifier
+            .semantics { contentDescription = description }
             .size(size.dp)
             .clip(CircleShape)
             .background(color)
@@ -141,18 +151,32 @@ fun ColorDot(color: Color, size: Int = 40, modifier: Modifier = Modifier) {
 @Composable
 fun GradientSlider(value: Float, onChange: (Float) -> Unit, colors: List<Color>, label: String) {
     val cb by rememberUpdatedState(onChange)
+    val current by rememberUpdatedState(value)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // Zone tactile de 48 dp (accessibilité) ; la barre dessinée reste fine, centrée.
     Box(
         Modifier
             .fillMaxWidth()
-            .height(34.dp)
+            .height(48.dp)
+            // Clavier et contrôleurs : flèches gauche/droite (inversées en RTL), pas de 2 %.
+            .focusable()
+            .onKeyEvent { e ->
+                if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                val step = when (e.key) {
+                    Key.DirectionRight -> if (rtl) -KEY_STEP else KEY_STEP
+                    Key.DirectionLeft -> if (rtl) KEY_STEP else -KEY_STEP
+                    else -> return@onKeyEvent false
+                }
+                cb((current + step).coerceIn(0f, 1f))
+                true
+            }
             .semantics {
                 contentDescription = label
                 progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f)
                 setProgress { v -> cb(v.coerceIn(0f, 1f)); true }
             }
             .pointerInput(rtl) {
-                val r = size.height / 2f
+                val r = BAR_HEIGHT.toPx() / 2f
                 fun toValue(x: Float): Float {
                     val v = ((x - r) / (size.width - 2 * r)).coerceIn(0f, 1f)
                     return if (rtl) 1f - v else v
@@ -160,7 +184,7 @@ fun GradientSlider(value: Float, onChange: (Float) -> Unit, colors: List<Color>,
                 detectTapGestures { cb(toValue(it.x)) }
             }
             .pointerInput(rtl) {
-                val r = size.height / 2f
+                val r = BAR_HEIGHT.toPx() / 2f
                 fun toValue(x: Float): Float {
                     val v = ((x - r) / (size.width - 2 * r)).coerceIn(0f, 1f)
                     return if (rtl) 1f - v else v
@@ -171,13 +195,47 @@ fun GradientSlider(value: Float, onChange: (Float) -> Unit, colors: List<Color>,
                 }
             }
             .drawBehind {
-                val r = size.height / 2f
+                val r = BAR_HEIGHT.toPx() / 2f
+                val top = (size.height - 2 * r) / 2f
                 val brushColors = if (rtl) colors.reversed() else colors
-                drawRoundRect(Brush.horizontalGradient(brushColors), cornerRadius = CornerRadius(r, r))
+                drawRoundRect(
+                    Brush.horizontalGradient(brushColors),
+                    topLeft = Offset(0f, top),
+                    size = androidx.compose.ui.geometry.Size(size.width, 2 * r),
+                    cornerRadius = CornerRadius(r, r),
+                )
                 val pos = if (rtl) 1f - value else value
-                val center = Offset(r + pos * (size.width - 2 * r), r)
+                val center = Offset(r + pos * (size.width - 2 * r), size.height / 2f)
                 drawCircle(SliderThumb, radius = r * 0.78f, center = center)
                 drawCircle(SliderThumbOutline, radius = r * 0.78f, center = center, style = Stroke(2.dp.toPx()))
             }
+    )
+}
+
+private val BAR_HEIGHT = 34.dp
+private const val KEY_STEP = 0.02f
+
+/**
+ * Curseur Material avec son libellé : affiché au-dessus et annoncé par TalkBack
+ * (sans lui, TalkBack lit une valeur sans dire ce qu'elle règle).
+ */
+@Composable
+fun LabeledSlider(
+    label: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    enabled: Boolean = true,
+) {
+    Label(label)
+    androidx.compose.material3.Slider(
+        value = value,
+        onValueChange = onValueChange,
+        // 44 dp par défaut dans Material 3 : on garantit une cible de 48 dp.
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { contentDescription = label },
+        enabled = enabled,
+        valueRange = valueRange,
+        steps = steps,
     )
 }

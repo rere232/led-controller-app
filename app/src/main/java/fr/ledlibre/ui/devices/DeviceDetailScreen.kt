@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ledlibre.R
+import fr.ledlibre.ui.components.LabeledSlider
 import fr.ledlibre.ble.ConnectionPhase
 import fr.ledlibre.data.SceneIcon
 import fr.ledlibre.protocol.Calibration
@@ -113,8 +114,8 @@ fun DeviceDetailScreen(address: String, vm: LedViewModel, onBack: () -> Unit) {
             }
             @Composable
             fun factor(label: Int, value: Float, set: (Float) -> Calibration) {
-                Label(stringResource(R.string.calibration_factor, stringResource(label), (value * 100).roundToInt()))
-                Slider(
+                LabeledSlider(
+                    label = stringResource(R.string.calibration_factor, stringResource(label), (value * 100).roundToInt()),
                     value = value,
                     onValueChange = { vm.setCalibration(address, set((it * 20).roundToInt() / 20f)) },
                     valueRange = Calibration.MIN_FACTOR..1f,
