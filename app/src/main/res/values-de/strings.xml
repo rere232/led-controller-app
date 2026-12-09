@@ -451,4 +451,12 @@
     <string name="alarm_wake_no_alarm">Kein Wecker in deiner Uhr-App gestellt.</string>
     <string name="alarm_wake_too_close">Nächster Wecker: %1$s. Zu knapp für einen vollen Sonnenaufgang: Das Licht beginnt beim darauffolgenden Wecker.</string>
     <string name="alarm_wake_target">Schaltet die Streifen ein, die für Kachel und Widgets gewählt sind (Einstellungen → Integrationen).</string>
+    <string name="crash_title">Absturzberichte</string>
+    <string name="crash_none">Kein Absturz aufgezeichnet.</string>
+    <string name="crash_privacy">Falls die App abstürzt, bleibt ein Bericht auf diesem Handy. Nichts wird gesendet: Du kannst ihn lesen und selbst teilen, zum Beispiel in einer Fehlermeldung.</string>
+    <string name="crash_show">Anzeigen</string>
+    <string name="crash_hide">Ausblenden</string>
+    <string name="crash_share">Teilen</string>
+    <string name="crash_delete_all">Alle Berichte löschen</string>
+    <string name="crash_share_subject">LED Libre Absturzbericht</string>
 </resources>

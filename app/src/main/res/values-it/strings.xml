@@ -459,4 +459,12 @@
     <string name="alarm_wake_no_alarm">Nessuna sveglia impostata nell\'app Orologio.</string>
     <string name="alarm_wake_too_close">Prossima sveglia: %1$s. Troppo vicina per un\'alba completa: la luce partirà con la sveglia successiva.</string>
     <string name="alarm_wake_target">Accende le strisce scelte per il riquadro e i widget (Impostazioni → Integrazioni).</string>
+    <string name="crash_title">Rapporti di arresto anomalo</string>
+    <string name="crash_none">Nessun arresto anomalo registrato.</string>
+    <string name="crash_privacy">Se l\'app si arresta, un rapporto resta su questo telefono. Non viene inviato nulla: puoi leggerlo e condividerlo tu stesso, per esempio in una segnalazione di bug.</string>
+    <string name="crash_show">Mostra</string>
+    <string name="crash_hide">Nascondi</string>
+    <string name="crash_share">Condividi</string>
+    <string name="crash_delete_all">Elimina tutti i rapporti</string>
+    <string name="crash_share_subject">Rapporto di arresto anomalo di LED Libre</string>
 </resources>

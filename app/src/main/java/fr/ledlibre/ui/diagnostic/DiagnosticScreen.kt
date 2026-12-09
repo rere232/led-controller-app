@@ -162,6 +162,8 @@ fun DiagnosticScreen(vm: LedViewModel, onBack: () -> Unit) {
             }
         }
 
+        CrashSection()
+
         Section(pluralStringResource(R.plurals.diagnostic_frame_count, log.size, log.size)) {
             val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
             // Heure au format de la langue de l'app : 24 h en français.

@@ -459,4 +459,12 @@
     <string name="alarm_wake_no_alarm">No hay ninguna alarma en tu app Reloj.</string>
     <string name="alarm_wake_too_close">Próxima alarma: %1$s. Demasiado cerca para un amanecer completo: la luz empezará con la alarma siguiente.</string>
     <string name="alarm_wake_target">Enciende las tiras elegidas para el icono rápido y los widgets (Ajustes → Integraciones).</string>
+    <string name="crash_title">Informes de fallos</string>
+    <string name="crash_none">No se ha registrado ningún fallo.</string>
+    <string name="crash_privacy">Si la app falla, el informe se queda en este teléfono. No se envía nada: puedes leerlo y compartirlo tú mismo, por ejemplo en un aviso de error.</string>
+    <string name="crash_show">Mostrar</string>
+    <string name="crash_hide">Ocultar</string>
+    <string name="crash_share">Compartir</string>
+    <string name="crash_delete_all">Eliminar todos los informes</string>
+    <string name="crash_share_subject">Informe de fallo de LED Libre</string>
 </resources>

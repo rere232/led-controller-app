@@ -516,4 +516,12 @@
     <string name="alarm_wake_no_alarm">Aucune alarme dans ton app Horloge.</string>
     <string name="alarm_wake_too_close">Prochaine alarme : %1$s. Trop proche pour un lever de soleil complet : la lumière commencera avec l\'alarme suivante.</string>
     <string name="alarm_wake_target">Allume les rubans choisis pour la tuile et les widgets (Réglages → Intégrations).</string>
+    <string name="crash_title">Rapports de plantage</string>
+    <string name="crash_none">Aucun plantage enregistré.</string>
+    <string name="crash_privacy">Si l\'app plante, un rapport reste sur ce téléphone. Rien n\'est envoyé : tu peux le lire et le partager toi-même, par exemple dans un signalement de bug.</string>
+    <string name="crash_show">Afficher</string>
+    <string name="crash_hide">Masquer</string>
+    <string name="crash_share">Partager</string>
+    <string name="crash_delete_all">Supprimer tous les rapports</string>
+    <string name="crash_share_subject">Rapport de plantage LED Libre</string>
 </resources>
