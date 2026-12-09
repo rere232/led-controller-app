@@ -495,4 +495,25 @@
     <string name="a11y_hue_down">Previous hue</string>
     <string name="a11y_sat_up">More saturated</string>
     <string name="a11y_sat_down">Less saturated</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_later">Later</string>
+    <string name="onboarding_page">Page %1$d of %2$d</string>
+    <string name="onboarding_welcome_title">Welcome to LED Libre</string>
+    <string name="onboarding_welcome_text">Control your Bluetooth LED strips from your phone: colors, effects, music, scenes and schedules.</string>
+    <string name="onboarding_privacy_title">Free and private</string>
+    <string name="onboarding_privacy_text">Open source, no account, no ads, and no internet access: everything stays on your phone.</string>
+    <string name="onboarding_how_title">How it works</string>
+    <string name="onboarding_how_text">Your phone talks directly to the strip over Bluetooth. The app has four tabs:</string>
+    <string name="onboarding_how_home">Color, brightness and favorites.</string>
+    <string name="onboarding_how_effects">Built-in effects, your own effects, and lights that follow the music.</string>
+    <string name="onboarding_how_scenes">Save a look and bring it back in one tap.</string>
+    <string name="onboarding_how_planning">Turn on or off at set times, sleep timer and wake-up light.</string>
+    <string name="onboarding_how_target">The selector at the top chooses which strip or group your commands go to.</string>
+    <string name="onboarding_connect_title">Connect your strip</string>
+    <string name="onboarding_connect_step1">Plug in the strip and turn it on.</string>
+    <string name="onboarding_connect_step2">Keep the phone close, and close the strip\'s official app: a strip accepts only one connection at a time.</string>
+    <string name="onboarding_connect_step3">Allow Bluetooth access when Android asks: LED Libre only uses it to find and control your strips.</string>
+    <string name="onboarding_connect_now">Connect my strip</string>
+    <string name="settings_replay_intro">Show the introduction again</string>
 </resources>

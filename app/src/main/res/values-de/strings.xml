@@ -423,4 +423,25 @@
     <string name="driver_help">Nur ändern, wenn Farben oder Effekte seltsam reagieren: Jeder Typ sendet seine eigenen Bluetooth-Frames.</string>
     <string name="driver_effects_none">keine eingebauten Effekte</string>
     <string name="driver_untested">Frames aus einer dokumentierten Quelle übernommen, noch nicht an echter Hardware geprüft.</string>
+    <string name="onboarding_skip">Überspringen</string>
+    <string name="onboarding_next">Weiter</string>
+    <string name="onboarding_later">Später</string>
+    <string name="onboarding_page">Seite %1$d von %2$d</string>
+    <string name="onboarding_welcome_title">Willkommen bei LED Libre</string>
+    <string name="onboarding_welcome_text">Steuere deine Bluetooth-LED-Streifen vom Handy aus: Farben, Effekte, Musik, Szenen und Zeitpläne.</string>
+    <string name="onboarding_privacy_title">Frei und privat</string>
+    <string name="onboarding_privacy_text">Open Source, ohne Konto, ohne Werbung und ohne Internetzugriff: Alles bleibt auf deinem Handy.</string>
+    <string name="onboarding_how_title">So funktioniert es</string>
+    <string name="onboarding_how_text">Dein Handy spricht per Bluetooth direkt mit dem Streifen. Die App hat vier Tabs:</string>
+    <string name="onboarding_how_home">Farbe, Helligkeit und Favoriten.</string>
+    <string name="onboarding_how_effects">Eingebaute Effekte, eigene Effekte und Licht, das der Musik folgt.</string>
+    <string name="onboarding_how_scenes">Eine Stimmung speichern und mit einem Tippen zurückholen.</string>
+    <string name="onboarding_how_planning">Zu festen Zeiten ein- oder ausschalten, Schlaf-Timer und Lichtwecker.</string>
+    <string name="onboarding_how_target">Die Auswahl oben legt fest, welcher Streifen oder welche Gruppe deine Befehle erhält.</string>
+    <string name="onboarding_connect_title">Streifen verbinden</string>
+    <string name="onboarding_connect_step1">Schließe den Streifen an und schalte ihn ein.</string>
+    <string name="onboarding_connect_step2">Halte das Handy in der Nähe und schließe die offizielle App des Streifens: Ein Streifen akzeptiert nur eine Verbindung gleichzeitig.</string>
+    <string name="onboarding_connect_step3">Erlaube den Bluetooth-Zugriff, wenn Android fragt: LED Libre nutzt ihn nur, um deine Streifen zu finden und zu steuern.</string>
+    <string name="onboarding_connect_now">Meinen Streifen verbinden</string>
+    <string name="settings_replay_intro">Einführung erneut anzeigen</string>
 </resources>

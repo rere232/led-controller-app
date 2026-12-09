@@ -230,3 +230,9 @@ Capture HCI de MohuanLED sur un BJ_LED_M (fichier local, non commité). Elle a r
 - **Notifications** : seulement journalisées dans le Diagnostic, pas encore transmises au pilote (aucun pilote actuel n'en reçoit). Si l'abonnement ne répond pas en 1,5 s, la connexion est utilisée quand même.
 - **Commande en plusieurs trames** : chaque trame a sa clé (`color`, `color.1`…) dans la file conflatée ; une nouvelle commande remplace l'ancienne trame par trame. Suffisant pour des trames indépendantes ; un protocole à séquence (LEDnetWF) demandera une file dédiée.
 - **BJ_LED classique** marqué « non testé » (`UNTESTED`) : ses trames viennent de la v1 et de 8none1/bj_led, pas revérifiées sur un vrai BJ_LED.
+
+## Présentation au premier lancement
+
+- **Qui la voit** : une nouvelle installation. Une installation qui connaît déjà un ruban (mise à jour) ne la voit pas. Une fois terminée ou passée, elle ne revient que par Réglages → « Revoir la présentation ».
+- **Ordre** : la présentation passe avant la demande de permission Bluetooth, qui reste l'écran actuel (PermissionGate). « Connecter mon ruban » ouvre ensuite Appareils et lance un scan ; « Passer » et « Plus tard » mènent à l'accueil sans rien demander de plus.
+- **Pas d'illustrations** (images, animations) : un ruban arc-en-ciel dessiné et des icônes Material, pour ne pas alourdir l'APK.

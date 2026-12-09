@@ -26,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -85,9 +86,26 @@ fun NavController.navigateToTab(tab: Tab) = navigate(tab.graph) {
 private const val ENTER_MS = 220
 private const val EXIT_MS = 150
 
+/**
+ * [openDevicesAndScan] : venu de « Connecter mon ruban » (présentation) : ouvre Appareils et lance
+ * un scan, une fois les permissions accordées ; [onDevicesOpened] est alors appelé.
+ */
 @Composable
-fun LedApp(vm: LedViewModel, widthSizeClass: WindowWidthSizeClass) {
+fun LedApp(
+    vm: LedViewModel,
+    widthSizeClass: WindowWidthSizeClass,
+    openDevicesAndScan: Boolean = false,
+    onDevicesOpened: () -> Unit = {},
+    onReplayIntro: () -> Unit = {}
+) {
     val nav = rememberNavController()
+    LaunchedEffect(openDevicesAndScan) {
+        if (openDevicesAndScan) {
+            nav.navigate(Devices)
+            vm.startScan()
+            onDevicesOpened()
+        }
+    }
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val currentTab = Tab.entries.firstOrNull { tab -> destination?.hierarchy?.any { it.hasRoute(tab.graphClass) } == true }
@@ -125,13 +143,13 @@ fun LedApp(vm: LedViewModel, widthSizeClass: WindowWidthSizeClass) {
                 }
             },
         ) { padding ->
-            LedNavHost(vm, nav, Modifier.padding(padding).consumeWindowInsets(padding))
+            LedNavHost(vm, nav, Modifier.padding(padding).consumeWindowInsets(padding), onReplayIntro)
         }
     }
 }
 
 @Composable
-private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modifier) {
+private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modifier, onReplayIntro: () -> Unit) {
     // Transitions courtes et sans direction (correctes en RTL), coupées par « Réduire les animations ».
     val reduce = LedTheme.reduceMotion
     val enter: EnterTransition = if (reduce) EnterTransition.None
@@ -202,6 +220,7 @@ private fun LedNavHost(vm: LedViewModel, nav: NavHostController, modifier: Modif
                 onBackup = { nav.navigate(SettingsBackup) },
                 onDiagnostic = { nav.navigate(Diagnostic) },
                 onAbout = { nav.navigate(About) },
+                onReplayIntro = onReplayIntro
             )
         }
         composable<SettingsAppearance> { AppearanceScreen(back) }

@@ -431,4 +431,25 @@
     <string name="driver_help">Cámbialo solo si los colores o los efectos se comportan de forma extraña: cada tipo envía sus propias tramas Bluetooth.</string>
     <string name="driver_effects_none">sin efectos integrados</string>
     <string name="driver_untested">Tramas tomadas de una fuente documentada, aún no verificadas en hardware real.</string>
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_later">Más tarde</string>
+    <string name="onboarding_page">Página %1$d de %2$d</string>
+    <string name="onboarding_welcome_title">Bienvenido a LED Libre</string>
+    <string name="onboarding_welcome_text">Controla tus tiras LED Bluetooth desde el teléfono: colores, efectos, música, escenas y horarios.</string>
+    <string name="onboarding_privacy_title">Libre y privada</string>
+    <string name="onboarding_privacy_text">Código abierto, sin cuenta, sin anuncios y sin acceso a Internet: todo se queda en tu teléfono.</string>
+    <string name="onboarding_how_title">Cómo funciona</string>
+    <string name="onboarding_how_text">El teléfono habla directamente con la tira por Bluetooth. La app tiene cuatro pestañas:</string>
+    <string name="onboarding_how_home">Color, brillo y favoritos.</string>
+    <string name="onboarding_how_effects">Efectos integrados, tus propios efectos y luces que siguen la música.</string>
+    <string name="onboarding_how_scenes">Guarda un ambiente y recupéralo con un toque.</string>
+    <string name="onboarding_how_planning">Encender o apagar a horas fijas, temporizador de apagado y despertador luminoso.</string>
+    <string name="onboarding_how_target">El selector de arriba elige qué tira o grupo recibe tus órdenes.</string>
+    <string name="onboarding_connect_title">Conecta tu tira</string>
+    <string name="onboarding_connect_step1">Enchufa la tira y enciéndela.</string>
+    <string name="onboarding_connect_step2">Mantén el teléfono cerca y cierra la app oficial de la tira: una tira solo acepta una conexión a la vez.</string>
+    <string name="onboarding_connect_step3">Permite el acceso Bluetooth cuando Android lo pida: LED Libre solo lo usa para encontrar y controlar tus tiras.</string>
+    <string name="onboarding_connect_now">Conectar mi tira</string>
+    <string name="settings_replay_intro">Ver de nuevo la presentación</string>
 </resources>

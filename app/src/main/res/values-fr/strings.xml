@@ -488,4 +488,25 @@
     <string name="a11y_hue_down">Teinte précédente</string>
     <string name="a11y_sat_up">Plus saturé</string>
     <string name="a11y_sat_down">Moins saturé</string>
+    <string name="onboarding_skip">Passer</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_later">Plus tard</string>
+    <string name="onboarding_page">Page %1$d sur %2$d</string>
+    <string name="onboarding_welcome_title">Bienvenue dans LED Libre</string>
+    <string name="onboarding_welcome_text">Pilote tes rubans LED Bluetooth depuis ton téléphone : couleurs, effets, musique, scènes et horaires.</string>
+    <string name="onboarding_privacy_title">Libre et privé</string>
+    <string name="onboarding_privacy_text">Open source, sans compte, sans publicité et sans accès à Internet : tout reste sur ton téléphone.</string>
+    <string name="onboarding_how_title">Comment ça marche</string>
+    <string name="onboarding_how_text">Ton téléphone parle directement au ruban en Bluetooth. L\'app a quatre onglets :</string>
+    <string name="onboarding_how_home">Couleur, luminosité et favoris.</string>
+    <string name="onboarding_how_effects">Effets intégrés, tes propres effets, et des lumières qui suivent la musique.</string>
+    <string name="onboarding_how_scenes">Enregistre une ambiance et retrouve-la d\'un geste.</string>
+    <string name="onboarding_how_planning">Allumer ou éteindre à heure fixe, minuteur de sommeil et réveil lumineux.</string>
+    <string name="onboarding_how_target">Le sélecteur en haut choisit le ruban ou le groupe qui reçoit tes commandes.</string>
+    <string name="onboarding_connect_title">Connecte ton ruban</string>
+    <string name="onboarding_connect_step1">Branche le ruban et allume-le.</string>
+    <string name="onboarding_connect_step2">Garde le téléphone à proximité et ferme l\'app officielle du ruban : un ruban n\'accepte qu\'une connexion à la fois.</string>
+    <string name="onboarding_connect_step3">Autorise l\'accès Bluetooth quand Android le demande : LED Libre ne s\'en sert que pour trouver et piloter tes rubans.</string>
+    <string name="onboarding_connect_now">Connecter mon ruban</string>
+    <string name="settings_replay_intro">Revoir la présentation</string>
 </resources>

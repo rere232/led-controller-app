@@ -431,4 +431,25 @@
     <string name="driver_help">Cambialo solo se colori o effetti si comportano in modo strano: ogni tipo invia i propri frame Bluetooth.</string>
     <string name="driver_effects_none">nessun effetto integrato</string>
     <string name="driver_untested">Frame ripresi da una fonte documentata, non ancora verificati su hardware reale.</string>
+    <string name="onboarding_skip">Salta</string>
+    <string name="onboarding_next">Avanti</string>
+    <string name="onboarding_later">Più tardi</string>
+    <string name="onboarding_page">Pagina %1$d di %2$d</string>
+    <string name="onboarding_welcome_title">Benvenuto in LED Libre</string>
+    <string name="onboarding_welcome_text">Controlla le tue strisce LED Bluetooth dal telefono: colori, effetti, musica, scene e orari.</string>
+    <string name="onboarding_privacy_title">Libera e privata</string>
+    <string name="onboarding_privacy_text">Open source, senza account, senza pubblicità e senza accesso a Internet: tutto resta sul tuo telefono.</string>
+    <string name="onboarding_how_title">Come funziona</string>
+    <string name="onboarding_how_text">Il telefono comunica direttamente con la striscia via Bluetooth. L\'app ha quattro schede:</string>
+    <string name="onboarding_how_home">Colore, luminosità e preferiti.</string>
+    <string name="onboarding_how_effects">Effetti integrati, effetti tuoi e luci che seguono la musica.</string>
+    <string name="onboarding_how_scenes">Salva un\'atmosfera e ritrovala con un tocco.</string>
+    <string name="onboarding_how_planning">Accendere o spegnere a orari fissi, timer di spegnimento e sveglia luminosa.</string>
+    <string name="onboarding_how_target">Il selettore in alto sceglie quale striscia o gruppo riceve i tuoi comandi.</string>
+    <string name="onboarding_connect_title">Collega la tua striscia</string>
+    <string name="onboarding_connect_step1">Collega la striscia all\'alimentazione e accendila.</string>
+    <string name="onboarding_connect_step2">Tieni il telefono vicino e chiudi l\'app ufficiale della striscia: una striscia accetta una sola connessione alla volta.</string>
+    <string name="onboarding_connect_step3">Consenti l\'accesso Bluetooth quando Android lo chiede: LED Libre lo usa solo per trovare e controllare le tue strisce.</string>
+    <string name="onboarding_connect_now">Collega la mia striscia</string>
+    <string name="settings_replay_intro">Rivedi la presentazione</string>
 </resources>

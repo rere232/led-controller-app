@@ -12,6 +12,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.DisposableEffect
 import fr.ledlibre.ui.theme.isDark
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -33,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -45,6 +47,7 @@ import fr.ledlibre.ui.navigation.LedApp
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import fr.ledlibre.ui.LedViewModel
+import fr.ledlibre.ui.onboarding.OnboardingScreen
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 class MainActivity : AppCompatActivity() {
@@ -60,12 +63,18 @@ class MainActivity : AppCompatActivity() {
         // Le splash reste affiché jusqu'à la lecture des réglages d'apparence : pas de flash de thème.
         val appearanceFlow = container.appearance.settings
             .stateIn(lifecycleScope, SharingStarted.Eagerly, null)
-        splash.setKeepOnScreenCondition { appearanceFlow.value == null }
+        // Présentation au premier lancement : lue avant de retirer le splash, elle aussi.
+        val onboardingFlow = container.onboarding.needed
+            .stateIn(lifecycleScope, SharingStarted.Eagerly, null)
+        splash.setKeepOnScreenCondition { appearanceFlow.value == null || onboardingFlow.value == null }
 
         setContent {
             val appearance by appearanceFlow.collectAsStateWithLifecycle()
             val led by container.controller.state.collectAsStateWithLifecycle()
+            val onboarding by onboardingFlow.collectAsStateWithLifecycle()
             val a = appearance ?: return@setContent
+            // « Connecter mon ruban » choisi dans la présentation : ouvrir Appareils et lancer un scan.
+            var connectNow by rememberSaveable { mutableStateOf(false) }
             val dark = a.isDark()
             DisposableEffect(dark) {
                 // Barres système transparentes, icônes claires ou sombres selon le thème choisi.
@@ -75,8 +84,21 @@ class MainActivity : AppCompatActivity() {
             }
             LedTheme(a, ledColor = led.previewArgb()) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    PermissionGate(onGranted = { vm.autoConnect() }) {
-                        LedApp(vm, calculateWindowSizeClass(this@MainActivity).widthSizeClass)
+                    when (onboarding) {
+                        null -> Unit
+                        true -> OnboardingScreen { connect ->
+                            connectNow = connect
+                            lifecycleScope.launch { container.onboarding.finish() }
+                        }
+                        false -> PermissionGate(onGranted = { vm.autoConnect() }) {
+                            LedApp(
+                                vm,
+                                calculateWindowSizeClass(this@MainActivity).widthSizeClass,
+                                openDevicesAndScan = connectNow,
+                                onDevicesOpened = { connectNow = false },
+                                onReplayIntro = { lifecycleScope.launch { container.onboarding.replay() } }
+                            )
+                        }
                     }
                 }
             }

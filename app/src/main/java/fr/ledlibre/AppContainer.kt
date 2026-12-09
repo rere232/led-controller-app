@@ -11,6 +11,7 @@ import fr.ledlibre.data.GroupRepository
 import fr.ledlibre.data.ScheduleRepository
 import fr.ledlibre.data.EffectRepository
 import fr.ledlibre.data.LedDatabase
+import fr.ledlibre.data.OnboardingRepository
 import fr.ledlibre.data.SceneRepository
 import fr.ledlibre.data.SettingsRepository
 import fr.ledlibre.ble.LedBle
@@ -53,6 +54,7 @@ class AppContainer(ctx: Context) {
     val groups = GroupRepository(db.groups())
     val schedules = ScheduleRepository(db.schedules())
     val automation = AutomationRepository(app.settingsStore)
+    val onboarding = OnboardingRepository(app.settingsStore) { devices.lastAddress() != null }
 
     /** Portée de l'application : la connexion et les effets survivent aux changements d'écran. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

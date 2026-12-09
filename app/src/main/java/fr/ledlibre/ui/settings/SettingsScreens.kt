@@ -64,6 +64,7 @@ fun SettingsScreen(
     onBackup: () -> Unit,
     onDiagnostic: () -> Unit,
     onAbout: () -> Unit,
+    onReplayIntro: () -> Unit = {}
 ) {
     SubPage(stringResource(R.string.title_settings), onBack) {
         Card {
@@ -74,6 +75,7 @@ fun SettingsScreen(
             SettingsItem(stringResource(R.string.settings_backup), onBackup)
             SettingsItem(stringResource(R.string.settings_diagnostic), onDiagnostic)
             SettingsItem(stringResource(R.string.settings_about), onAbout)
+            SettingsItem(stringResource(R.string.settings_replay_intro), onReplayIntro)
         }
     }
 }

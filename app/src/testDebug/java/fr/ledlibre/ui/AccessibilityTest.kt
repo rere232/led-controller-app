@@ -73,7 +73,9 @@ class AccessibilityTest {
             // sémantique sur la piste interne ; leur zone de geste est le composant entier, porté à
             // 48 dp minimum par LabeledSlider.
             val clickable = n.config.getOrNull(SemanticsActions.OnClick) != null
-            if (clickable && b.width > 0 && b.height > 0 && (b.width < min || b.height < min)) {
+            // Élément coupé par le bord de l'écran (à moitié défilé) : sa taille visible ne dit rien.
+            val clipped = n.boundsInRoot.height < n.size.height - 1 || n.boundsInRoot.width < n.size.width - 1
+            if (clickable && !clipped && b.width > 0 && b.height > 0 && (b.width < min || b.height < min)) {
                 problems += "$screen : cible trop petite « $label » (${(b.width / density).toInt()}×${(b.height / density).toInt()} dp)"
             }
         }
@@ -119,6 +121,21 @@ class AccessibilityTest {
         problems += audit("Réglages")
         clickText(R.string.settings_appearance)
         problems += audit("Apparence")
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test fun onboarding_is_labelled_and_easy_to_touch() {
+        rule.setContent {
+            LedTheme(AppearanceSettings(reduceMotion = true), ledColor = null) {
+                fr.ledlibre.ui.onboarding.OnboardingScreen { }
+            }
+        }
+        val problems = mutableListOf<String>()
+        problems += audit("Présentation 1")
+        tab(R.string.onboarding_next)
+        problems += audit("Présentation 2")
+        tab(R.string.onboarding_next)
+        problems += audit("Présentation 3")
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
 }
