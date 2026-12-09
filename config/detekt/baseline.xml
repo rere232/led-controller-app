@@ -1,0 +1,63 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>ComplexCondition:LedController.kt$LedController$address in targetAddresses() &amp;&amp; !s.effectRunning &amp;&amp; s.hwEffect == null &amp;&amp; s.power != false</ID>
+    <ID>ComplexCondition:LedController.kt$LedController$changed &amp;&amp; s.appEffect == null &amp;&amp; s.hwEffect == null &amp;&amp; s.power != false</ID>
+    <ID>ComplexCondition:PlanningScreens.kt$!exact &amp;&amp; Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.S &amp;&amp; rules.any { it.enabled &amp;&amp; it.executor == Executor.APP }</ID>
+    <ID>CyclomaticComplexMethod:ColorNames.kt$ColorNames$fun of(c: Rgb): ColorName</ID>
+    <ID>CyclomaticComplexMethod:DiagnosticScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun DiagnosticScreen(vm: LedViewModel, onBack: () -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:EffectEditorScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun EffectEditorScreen(id: Long, vm: LedViewModel, onBack: () -&gt; Unit, editor: EffectEditorViewModel = viewModel())</ID>
+    <ID>CyclomaticComplexMethod:Labels.kt$@Composable fun colorDescription(c: androidx.compose.ui.graphics.Color): String</ID>
+    <ID>CyclomaticComplexMethod:MusicTab.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun MusicTab(vm: LedViewModel)</ID>
+    <ID>CyclomaticComplexMethod:PlanningScreens.kt$@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class) @Composable fun ScheduleEditorScreen(id: Long, vm: LedViewModel, onBack: () -&gt; Unit, planning: PlanningViewModel = viewModel())</ID>
+    <ID>CyclomaticComplexMethod:QuickAccess.kt$ExternalCommandReceiver$override fun onReceive(context: Context, intent: Intent)</ID>
+    <ID>CyclomaticComplexMethod:SchemeGenerator.kt$SchemeGenerator$private fun dark( p: TonalPalette, s: TonalPalette, t: TonalPalette, n: TonalPalette, nv: TonalPalette, e: TonalPalette, hc: Boolean, amoled: Boolean, ): SchemeColors</ID>
+    <ID>LongParameterList:LedController.kt$LedController$( private val link: LedLink, private val settings: SettingsRepository, private val devices: DeviceRepository, private val scenes: SceneRepository, private val scope: CoroutineScope, private val engine: AppEffectEngine = AppEffectEngine(), private val groups: GroupRepository? = null, private val automation: AutomationRepository? = null, private val clock: () -&gt; Long = System::currentTimeMillis, )</ID>
+    <ID>LongParameterList:SchemeGenerator.kt$SchemeGenerator$( p: TonalPalette, s: TonalPalette, t: TonalPalette, n: TonalPalette, nv: TonalPalette, e: TonalPalette, hc: Boolean, amoled: Boolean, )</ID>
+    <ID>LoopWithTooManyJumpStatements:AlarmScheduler.kt$AlarmScheduler$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ColorWheel.kt$while</ID>
+    <ID>LoopWithTooManyJumpStatements:LedBle.kt$LedBle.Conn$while</ID>
+    <ID>LoopWithTooManyJumpStatements:Schedule.kt$NextTrigger$for</ID>
+    <ID>MatchingDeclarationName:Color.kt$PaletteSources</ID>
+    <ID>MatchingDeclarationName:EffectEditorScreen.kt$EffectEditorViewModel : AndroidViewModel</ID>
+    <ID>MatchingDeclarationName:EffectsScreen.kt$EffectsViewModel : AndroidViewModel</ID>
+    <ID>MatchingDeclarationName:LedApp.kt$Tab</ID>
+    <ID>MatchingDeclarationName:ScenesScreens.kt$SceneEditorViewModel : AndroidViewModel</ID>
+    <ID>MatchingDeclarationName:SettingsScreens.kt$AppearanceViewModel : AndroidViewModel</ID>
+    <ID>MaxLineLength:AdvancedColorScreen.kt$.</ID>
+    <ID>MaxLineLength:DeviceDetailScreen.kt$FilterChip(selected = cal.order == o, onClick = { vm.setCalibration(address, cal.copy(order = o)) }, label = { Text(o.name) })</ID>
+    <ID>MaxLineLength:DeviceDetailScreen.kt$Text(connectionText(connections[address]), color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:DevicesScreen.kt$Text(androidx.compose.ui.res.pluralStringResource(R.plurals.group_connected_count, connected, connected, g.members.size))</ID>
+    <ID>MaxLineLength:DevicesScreen.kt$TextButton</ID>
+    <ID>MaxLineLength:DiagnosticScreen.kt$Text(formatter.format(Instant.ofEpochMilli(f.timeMillis)), style = mono, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:EffectEditorScreen.kt$FilterChip(selected = step.curve == c, onClick = { setStep(i) { it.copy(curve = c) } }, label = { Text(stringResource(label)) })</ID>
+    <ID>MaxLineLength:EffectEditorScreen.kt$}</ID>
+    <ID>MaxLineLength:ExternalCommandTest.kt$ExternalCommandTest$send(Intent(QuickCommands.ACTION_SET_COLOR).putExtra(QuickCommands.EXTRA_COLOR, "#0000FF").putExtra(QuickCommands.EXTRA_BRIGHTNESS, 50))</ID>
+    <ID>MaxLineLength:LedViewModel.kt$LedViewModel$if (controller.state.value.target == fr.ledlibre.schedule.TargetRef.Group(id)) controller.setTarget(fr.ledlibre.schedule.TargetRef.Current)</ID>
+    <ID>MaxLineLength:MusicTab.kt$FilterChip(selected = m.palette == p, onClick = { vm.setMusicSettings(m.copy(palette = p)) }, label = { Text(stringResource(label)) })</ID>
+    <ID>MaxLineLength:PlanningScreens.kt$else</ID>
+    <ID>MaxLineLength:PlanningScreens.kt$val badge = stringResource(if (r.executor == Executor.APP) R.string.executor_app_badge else R.string.executor_controller_badge)</ID>
+    <ID>MaxLineLength:PlanningScreens.kt$val state = rememberTimePickerState(rule.hour, rule.minute, is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current))</ID>
+    <ID>MaxLineLength:QuickAccess.kt$ExternalCommandReceiver$val</ID>
+    <ID>MaxLineLength:Scenes.kt$SceneRepository$val</ID>
+    <ID>MaxLineLength:ScheduleTest.kt$ScheduleTest$assertTrue("$actual au lieu de $expected", actual != null &amp;&amp; abs(java.time.Duration.between(expected, actual).toMinutes()) &lt;= toleranceMin)</ID>
+    <ID>MaxLineLength:SchedulingTest.kt$SchedulingTest$val sent = runner.sendToController(ScheduleRule(hour = 7, minute = 0, daysMask = ScheduleRule.WEEKDAYS, executor = Executor.CONTROLLER))</ID>
+    <ID>NestedBlockDepth:SchemeGeneratorTest.kt$SchemeGeneratorTest$@Test fun every_palette_meets_wcag_aa()</ID>
+    <ID>ReturnCount:Backup.kt$BackupCodec$fun decode(text: String): Result</ID>
+    <ID>ReturnCount:ColorNames.kt$ColorNames$fun of(c: Rgb): ColorName</ID>
+    <ID>ReturnCount:Effects.kt$EffectCodec$fun decode(text: String): StepEffect?</ID>
+    <ID>ReturnCount:Hex.kt$Hex$fun parse(input: String): Result</ID>
+    <ID>ReturnCount:LedBle.kt$LedBle.Conn.&lt;no name provided&gt;$override fun onConnectionStateChange(g: BluetoothGatt, statusCode: Int, newState: Int)</ID>
+    <ID>ReturnCount:ScenesScreens.kt$fun SceneState.previewColor(): Color?</ID>
+    <ID>ReturnCount:Schedule.kt$NextTrigger$fun next(rule: ScheduleRule, now: ZonedDateTime, sunset: (LocalDate) -&gt; LocalTime? = { null }): ZonedDateTime?</ID>
+    <ID>ReturnCount:StepEffect.kt$StepEffect$fun frameAt(elapsedMs: Long): Rgb?</ID>
+    <ID>TooGenericExceptionCaught:LedController.kt$LedController$e: Exception</ID>
+    <ID>TooManyFunctions:AppEffectEngine.kt$AppEffectEngine</ID>
+    <ID>TooManyFunctions:BjProtocol.kt$BjProtocol</ID>
+    <ID>TooManyFunctions:LedBle.kt$LedBle : LedLink</ID>
+    <ID>TooManyFunctions:LedController.kt$LedController</ID>
+    <ID>TooManyFunctions:LedService.kt$LedService : Service</ID>
+    <ID>TooManyFunctions:LedViewModel.kt$LedViewModel : AndroidViewModel</ID>
+  </CurrentIssues>
+</SmellBaseline>

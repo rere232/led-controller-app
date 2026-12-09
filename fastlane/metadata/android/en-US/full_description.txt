@@ -1,0 +1,13 @@
+LED Libre controls the Bluetooth LED strips sold with the MohuanLED app (BJ_LED, BJ_LED_M controllers), without any internet access: the app has no network permission at all, and no analytics, ads or tracking.
+
+• Colors: wheel, RGB, hex code, white temperature (2700–6500 K), favorites, per-strip calibration.
+• Scenes: save a complete state, apply it in one tap, pin it to the home screen.
+• Effects: the controller's 32 built-in effects with animated previews, plus effects computed by the app (sunrise, sunset, fireplace, northern lights…) that keep running with the screen off.
+• Effect editor: steps, transitions, live preview, share as a file.
+• Music mode: the strip follows the microphone or the sound played by the phone. Analyzed on the phone, never recorded.
+• Several strips and groups, automatic reconnection.
+• Schedules run by the app or by the controller itself, light alarm, sunset computed from a position you type (never GPS), sleep timer.
+• Quick Settings tile, home screen widgets, app shortcuts, optional intents for Tasker.
+• Material You, AMOLED, high contrast, English and French.
+
+Open source (MIT).

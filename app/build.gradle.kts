@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
 }
 
 android {
@@ -16,13 +18,31 @@ android {
         applicationId = "fr.ledlibre"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 6
+        versionName = "0.6.0"
+    }
+
+    // Signature de la release : uniquement depuis des variables d'environnement (CI, ou poste du
+    // mainteneur). Aucun secret dans le dépôt ; sans elles, la release est construite non signée.
+    val keystore = System.getenv("LEDLIBRE_KEYSTORE_FILE")
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("LEDLIBRE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("LEDLIBRE_KEY_ALIAS")
+                keyPassword = System.getenv("LEDLIBRE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 : code et ressources réduits. Règles propres à l'app dans proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
@@ -104,3 +124,14 @@ tasks.matching { it.name == "mergeDebugAssets" }.configureEach { dependsOn("kspD
 
 // Un test bloqué (interblocage, attente sans fin) fait échouer le build au lieu de le figer.
 tasks.withType<Test>().configureEach { timeout.set(Duration.ofMinutes(10)) }
+
+// Analyse statique. Les baselines acceptent le code existant : tout NOUVEAU problème fait échouer le build.
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    baseline = rootProject.file("config/detekt/baseline.xml")
+}
+ktlint {
+    android.set(true)
+    baseline.set(rootProject.file("config/ktlint/baseline.xml"))
+}
