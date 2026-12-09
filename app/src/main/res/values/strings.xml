@@ -516,4 +516,11 @@
     <string name="onboarding_connect_step3">Allow Bluetooth access when Android asks: LED Libre only uses it to find and control your strips.</string>
     <string name="onboarding_connect_now">Connect my strip</string>
     <string name="settings_replay_intro">Show the introduction again</string>
+    <string name="alarm_wake_title">Wake up with my alarm</string>
+    <string name="alarm_wake_switch">Sunrise before my alarm</string>
+    <string name="alarm_wake_text">The sunrise follows the next alarm set in your clock app: it starts before the alarm and ends as it rings. Nothing else to set, even when you change your alarm.</string>
+    <string name="alarm_wake_next">Next alarm: %1$s. The light starts at %2$s.</string>
+    <string name="alarm_wake_no_alarm">No alarm set in your clock app.</string>
+    <string name="alarm_wake_too_close">Next alarm: %1$s. Too close for a full sunrise: the light will start with the alarm after it.</string>
+    <string name="alarm_wake_target">Lights the strips chosen for the tile and widgets (Settings → Integrations).</string>
 </resources>

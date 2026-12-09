@@ -36,8 +36,22 @@ class AlarmScheduler(private val ctx: Context, private val runner: ScheduleRunne
         alarms.cancel(pending(id))
     }
 
-    private fun set(id: Long, atMillis: Long) {
-        val pi = pending(id)
+    /** Prochaine alarme « réveil » du téléphone (app Horloge…), en ms depuis l'époque ; null sans alarme. */
+    fun nextAlarmMillis(): Long? = alarms.nextAlarmClock?.triggerTime
+
+    /**
+     * Pose (ou retire) le déclenchement du réveil calé sur l'alarme. Nos propres alarmes ne sont pas
+     * des « alarmes réveil » (`setAlarmClock`) : elles ne modifient pas [nextAlarmMillis].
+     */
+    fun scheduleAlarmWake(s: AlarmWakeSettings, nowMillis: Long = System.currentTimeMillis()) {
+        alarms.cancel(wakePending())
+        if (!s.enabled) return
+        AlarmWake.startAt(nextAlarmMillis(), s.minutes, nowMillis)?.let { set(wakePending(), it) }
+    }
+
+    private fun set(id: Long, atMillis: Long) = set(pending(id), atMillis)
+
+    private fun set(pi: PendingIntent, atMillis: Long) {
         if (canScheduleExact()) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
         } else {
@@ -51,22 +65,42 @@ class AlarmScheduler(private val ctx: Context, private val runner: ScheduleRunne
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    private fun wakePending() = PendingIntent.getBroadcast(
+        ctx,
+        WAKE_REQUEST_CODE,
+        Intent(ctx, ScheduleReceiver::class.java).setAction(ACTION_ALARM_WAKE),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+
     companion object {
         const val ACTION_FIRE = "fr.ledlibre.action.SCHEDULE_FIRE_INTERNAL"
+        const val ACTION_ALARM_WAKE = "fr.ledlibre.action.ALARM_WAKE_INTERNAL"
         const val EXTRA_ID = "id"
+
+        /** Code distinct de ceux des horaires (leurs identifiants sont positifs). */
+        private const val WAKE_REQUEST_CODE = Int.MIN_VALUE
     }
 }
 
 /** Réception d'une alarme : exécute l'horaire (connexion BLE comprise), puis repose les alarmes. */
 class ScheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != AlarmScheduler.ACTION_FIRE) return
-        val id = intent.getLongExtra(AlarmScheduler.EXTRA_ID, 0L)
         val container = (context.applicationContext as LedLibreApp).container
+        val run: suspend () -> Unit = when (intent.action) {
+            AlarmScheduler.ACTION_FIRE -> {
+                val id = intent.getLongExtra(AlarmScheduler.EXTRA_ID, 0L)
+                suspend { container.scheduleRunner.fire(id) }
+            }
+            AlarmScheduler.ACTION_ALARM_WAKE -> {
+                val alarm = container.alarms.nextAlarmMillis()
+                suspend { container.scheduleRunner.fireAlarmWake(alarm, System.currentTimeMillis()) }
+            }
+            else -> return
+        }
         runAsync(container.appScope) {
             // L'exécution continue dans la portée de l'app : le foreground service démarre
             // (exemption « alarme exacte ») et garde le processus en vie jusqu'à la fin.
-            container.appScope.launch { container.scheduleRunner.fire(id) }
+            container.appScope.launch { run() }
             container.rescheduleAlarms()
         }
     }
@@ -90,6 +124,8 @@ private val HANDLED = setOf(
     Intent.ACTION_TIMEZONE_CHANGED,
     Intent.ACTION_MY_PACKAGE_REPLACED,
     AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
+    // Alarme de l'app Horloge ajoutée, déplacée ou supprimée : le réveil lumineux la suit.
+    AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED
 )
 
 /** goAsync() + quelques secondes au plus, comme l'exige un BroadcastReceiver. */

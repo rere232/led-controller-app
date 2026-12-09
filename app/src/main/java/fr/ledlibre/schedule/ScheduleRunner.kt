@@ -38,6 +38,17 @@ class ScheduleRunner(
         if (rule.daysMask == 0) schedules.save(rule.copy(enabled = false))
     }
 
+    /**
+     * Réveil calé sur l'alarme du téléphone : Lever de soleil sur la cible de la tuile et des widgets,
+     * fini pile à l'alarme [nextAlarmMillis]. Rien si le réglage est coupé ou si l'alarme a bougé.
+     */
+    suspend fun fireAlarmWake(nextAlarmMillis: Long?, nowMillis: Long) {
+        val s = automation.load()
+        if (!s.alarmWake.enabled) return
+        val minutes = AlarmWake.minutesAtFire(nextAlarmMillis, s.alarmWake.minutes, nowMillis) ?: return
+        run(ScheduleRule(action = ScheduleAction.Wake(minutes), target = s.defaultTarget))
+    }
+
     /** Exécute l'action de [rule] sur sa cible (connexion comprise). */
     suspend fun run(rule: ScheduleRule) {
         val custom = (rule.action as? ScheduleAction.CustomEffect)?.let { effects.get(it.id) }

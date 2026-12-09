@@ -509,4 +509,11 @@
     <string name="onboarding_connect_step3">Autorise l\'accès Bluetooth quand Android le demande : LED Libre ne s\'en sert que pour trouver et piloter tes rubans.</string>
     <string name="onboarding_connect_now">Connecter mon ruban</string>
     <string name="settings_replay_intro">Revoir la présentation</string>
+    <string name="alarm_wake_title">Réveil avec mon alarme</string>
+    <string name="alarm_wake_switch">Lever de soleil avant mon alarme</string>
+    <string name="alarm_wake_text">Le lever de soleil suit la prochaine alarme de ton app Horloge : il commence avant elle et se termine quand elle sonne. Rien d\'autre à régler, même quand tu changes ton alarme.</string>
+    <string name="alarm_wake_next">Prochaine alarme : %1$s. La lumière commence à %2$s.</string>
+    <string name="alarm_wake_no_alarm">Aucune alarme dans ton app Horloge.</string>
+    <string name="alarm_wake_too_close">Prochaine alarme : %1$s. Trop proche pour un lever de soleil complet : la lumière commencera avec l\'alarme suivante.</string>
+    <string name="alarm_wake_target">Allume les rubans choisis pour la tuile et les widgets (Réglages → Intégrations).</string>
 </resources>

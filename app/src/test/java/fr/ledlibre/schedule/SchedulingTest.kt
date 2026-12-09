@@ -130,4 +130,47 @@ class SchedulingTest {
         alarms.reschedule(listOf(appRule.copy(enabled = false)), now)
         assertEquals(0, shadow.scheduledAlarms.size)
     }
+
+    @Test fun alarm_wake_starts_a_sunrise_ending_at_the_phone_alarm() = runBlocking {
+        knownStrip()
+        automation.update { it.copy(alarmWake = AlarmWakeSettings(enabled = true, minutes = 20)) }
+        val now = System.currentTimeMillis()
+        runner.fireAlarmWake(now + 20 * 60_000L, now)
+        assertEquals(AppEffect.SUNRISE, controller.state.value.appEffect)
+        assertArrayEquals(BjProtocol.power(true), link.last(strip, "power"))
+        controller.stopAppEffect()
+    }
+
+    @Test fun alarm_wake_does_nothing_when_off_or_when_the_alarm_moved() = runBlocking {
+        knownStrip()
+        val now = System.currentTimeMillis()
+        runner.fireAlarmWake(now + 20 * 60_000L, now)
+        automation.update { it.copy(alarmWake = AlarmWakeSettings(enabled = true)) }
+        runner.fireAlarmWake(now + 3 * 3_600_000L, now)
+        runner.fireAlarmWake(null, now)
+        assertNull(link.connectedTo)
+    }
+
+    @Test fun alarm_wake_is_scheduled_before_the_next_phone_alarm() = runBlocking {
+        val alarms = AlarmScheduler(ctx, runner)
+        val manager = ctx.getSystemService(AlarmManager::class.java)
+        val shadow = shadowOf(manager)
+        val now = System.currentTimeMillis()
+        val ring = now + 3_600_000L
+        // L'alarme de l'app Horloge.
+        val clockIntent = android.app.PendingIntent.getBroadcast(
+            ctx,
+            1,
+            android.content.Intent("horloge"),
+            android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        manager.setAlarmClock(AlarmManager.AlarmClockInfo(ring, null), clockIntent)
+        assertEquals(ring, alarms.nextAlarmMillis())
+
+        alarms.scheduleAlarmWake(AlarmWakeSettings(enabled = true, minutes = 20), now)
+        assertTrue(shadow.scheduledAlarms.any { it.triggerAtTime == ring - 20 * 60_000L })
+        // Coupé : seule l'alarme de l'Horloge reste.
+        alarms.scheduleAlarmWake(AlarmWakeSettings(enabled = false), now)
+        assertEquals(listOf(ring), shadow.scheduledAlarms.map { it.triggerAtTime })
+    }
 }

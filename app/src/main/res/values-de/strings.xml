@@ -444,4 +444,11 @@
     <string name="onboarding_connect_step3">Erlaube den Bluetooth-Zugriff, wenn Android fragt: LED Libre nutzt ihn nur, um deine Streifen zu finden und zu steuern.</string>
     <string name="onboarding_connect_now">Meinen Streifen verbinden</string>
     <string name="settings_replay_intro">Einführung erneut anzeigen</string>
+    <string name="alarm_wake_title">Mit meinem Wecker aufwachen</string>
+    <string name="alarm_wake_switch">Sonnenaufgang vor meinem Wecker</string>
+    <string name="alarm_wake_text">Der Sonnenaufgang folgt dem nächsten Wecker deiner Uhr-App: Er beginnt davor und endet, wenn der Wecker klingelt. Sonst gibt es nichts einzustellen, auch wenn du den Wecker änderst.</string>
+    <string name="alarm_wake_next">Nächster Wecker: %1$s. Das Licht beginnt um %2$s.</string>
+    <string name="alarm_wake_no_alarm">Kein Wecker in deiner Uhr-App gestellt.</string>
+    <string name="alarm_wake_too_close">Nächster Wecker: %1$s. Zu knapp für einen vollen Sonnenaufgang: Das Licht beginnt beim darauffolgenden Wecker.</string>
+    <string name="alarm_wake_target">Schaltet die Streifen ein, die für Kachel und Widgets gewählt sind (Einstellungen → Integrationen).</string>
 </resources>

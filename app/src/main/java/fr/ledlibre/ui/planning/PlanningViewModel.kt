@@ -8,6 +8,7 @@ import fr.ledlibre.data.AutomationSettings
 import fr.ledlibre.data.ManualLocation
 import fr.ledlibre.data.SavedEffect
 import fr.ledlibre.data.Scene
+import fr.ledlibre.schedule.AlarmWakeSettings
 import fr.ledlibre.schedule.Executor
 import fr.ledlibre.schedule.ScheduleRule
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,12 @@ class PlanningViewModel(app: Application) : AndroidViewModel(app) {
     val sent: StateFlow<Boolean?> = _sent
 
     fun canScheduleExact() = c.alarms.canScheduleExact()
+
+    /** Prochaine alarme de l'app Horloge (ms), relue à l'affichage. */
+    fun nextAlarmMillis(): Long? = c.alarms.nextAlarmMillis()
+
+    fun setAlarmWake(transform: (AlarmWakeSettings) -> AlarmWakeSettings) =
+        viewModelScope.launch { c.automation.update { it.copy(alarmWake = transform(it.alarmWake)) } }
 
     suspend fun load(id: Long): ScheduleRule? = c.schedules.get(id)
 

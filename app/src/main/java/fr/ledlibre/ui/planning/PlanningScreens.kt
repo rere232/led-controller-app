@@ -1,5 +1,7 @@
 package fr.ledlibre.ui.planning
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.heightIn
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -53,6 +55,8 @@ import fr.ledlibre.R
 import fr.ledlibre.ui.components.LabeledSlider
 import fr.ledlibre.data.ManualLocation
 import fr.ledlibre.effects.AppEffect
+import fr.ledlibre.schedule.AlarmWake
+import fr.ledlibre.schedule.AlarmWakeSettings
 import fr.ledlibre.schedule.Executor
 import fr.ledlibre.schedule.ScheduleAction
 import fr.ledlibre.schedule.ScheduleRule
@@ -129,7 +133,9 @@ fun PlanningScreen(
     val dateFmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale())
 
     TabPage(stringResource(R.string.tab_planning), vm, onDevices, onSettings) {
-        if (!exact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && rules.any { it.enabled && it.executor == Executor.APP }) {
+        val automation by planning.automation.collectAsStateWithLifecycle()
+        val needsExact = rules.any { it.enabled && it.executor == Executor.APP } || automation.alarmWake.enabled
+        if (!exact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && needsExact) {
             Section(stringResource(R.string.exact_alarm_title)) {
                 Text(stringResource(R.string.exact_alarm_text), style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(onClick = {
@@ -171,7 +177,63 @@ fun PlanningScreen(
             }
         }
 
+        AlarmWakeSection(planning)
         LocationSection(planning)
+    }
+}
+
+/** Réveil calé sur la prochaine alarme de l'app Horloge : rien à régler d'autre que la durée. */
+@Composable
+private fun AlarmWakeSection(planning: PlanningViewModel) {
+    val automation by planning.automation.collectAsStateWithLifecycle()
+    val wake = automation.alarmWake
+    // Relue à chaque retour sur l'écran (l'alarme a pu changer dans l'app Horloge) et à chaque réglage.
+    var nextAlarm by remember { mutableStateOf(planning.nextAlarmMillis()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { nextAlarm = planning.nextAlarmMillis() }
+    val timeFmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale())
+    fun fmt(millis: Long) = timeFmt.format(java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()))
+
+    Section(stringResource(R.string.alarm_wake_title)) {
+        // Toute la ligne bascule : une seule cible, annoncée avec son libellé par TalkBack.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .toggleable(wake.enabled, role = Role.Switch) { on -> planning.setAlarmWake { it.copy(enabled = on) } },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(stringResource(R.string.alarm_wake_switch), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Switch(checked = wake.enabled, onCheckedChange = null)
+        }
+        Text(
+            stringResource(R.string.alarm_wake_text),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (wake.enabled) {
+            LabeledSlider(
+                label = stringResource(R.string.wake_duration, wake.minutes),
+                value = wake.minutes.toFloat(),
+                onValueChange = { v -> planning.setAlarmWake { it.copy(minutes = (v / 5).toInt() * 5) } },
+                valueRange = AlarmWakeSettings.MIN_MINUTES.toFloat()..AlarmWakeSettings.MAX_MINUTES.toFloat(),
+                steps = (AlarmWakeSettings.MAX_MINUTES - AlarmWakeSettings.MIN_MINUTES) / 5 - 1
+            )
+            val alarm = nextAlarm
+            val start = AlarmWake.startAt(alarm, wake.minutes, System.currentTimeMillis())
+            Text(
+                when {
+                    alarm == null -> stringResource(R.string.alarm_wake_no_alarm)
+                    start == null -> stringResource(R.string.alarm_wake_too_close, fmt(alarm))
+                    else -> stringResource(R.string.alarm_wake_next, fmt(alarm), fmt(start))
+                },
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                stringResource(R.string.alarm_wake_target),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 

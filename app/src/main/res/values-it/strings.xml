@@ -452,4 +452,11 @@
     <string name="onboarding_connect_step3">Consenti l\'accesso Bluetooth quando Android lo chiede: LED Libre lo usa solo per trovare e controllare le tue strisce.</string>
     <string name="onboarding_connect_now">Collega la mia striscia</string>
     <string name="settings_replay_intro">Rivedi la presentazione</string>
+    <string name="alarm_wake_title">Sveglia con la mia sveglia</string>
+    <string name="alarm_wake_switch">Alba prima della mia sveglia</string>
+    <string name="alarm_wake_text">L\'alba segue la prossima sveglia dell\'app Orologio: inizia prima e finisce quando suona. Nient\'altro da impostare, anche quando cambi la sveglia.</string>
+    <string name="alarm_wake_next">Prossima sveglia: %1$s. La luce inizia alle %2$s.</string>
+    <string name="alarm_wake_no_alarm">Nessuna sveglia impostata nell\'app Orologio.</string>
+    <string name="alarm_wake_too_close">Prossima sveglia: %1$s. Troppo vicina per un\'alba completa: la luce partirà con la sveglia successiva.</string>
+    <string name="alarm_wake_target">Accende le strisce scelte per il riquadro e i widget (Impostazioni → Integrazioni).</string>
 </resources>

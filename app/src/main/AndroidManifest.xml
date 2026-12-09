@@ -146,13 +146,14 @@
             android:name=".schedule.RescheduleReceiver"
             android:exported="true"
             tools:ignore="ExportedReceiver">
-            <!-- Diffusions système uniquement (protégées) : redémarrage, heure, fuseau, mise à jour. -->
+            <!-- Diffusions système uniquement (protégées) : redémarrage, heure, fuseau, mise à jour, alarme du réveil. -->
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
             </intent-filter>
         </receiver>
 

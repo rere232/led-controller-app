@@ -74,13 +74,20 @@ class AppContainer(ctx: Context) {
     val alarms = AlarmScheduler(app, scheduleRunner)
 
     /** Repose les alarmes de tous les horaires (au démarrage, après chaque modification, après un redémarrage). */
-    suspend fun rescheduleAlarms() = alarms.reschedule(schedules.all())
+    suspend fun rescheduleAlarms() {
+        alarms.reschedule(schedules.all())
+        alarms.scheduleAlarmWake(automation.load().alarmWake)
+    }
 
     init {
         // Horaires ou position modifiés : on repose les alarmes.
         appScope.launch {
-            combine(schedules.rules, automation.settings.map { it.location }.distinctUntilChanged()) { r, _ -> r }
-                .collect { alarms.reschedule(it) }
+            combine(schedules.rules, automation.settings.map { it.location to it.alarmWake }.distinctUntilChanged()) { r, a ->
+                r to a.second
+            }.collect { (rules, wake) ->
+                alarms.reschedule(rules)
+                alarms.scheduleAlarmWake(wake)
+            }
         }
         // Widgets : redessinés quand l'état affiché change (ON/OFF, favoris, scènes).
         appScope.launch {

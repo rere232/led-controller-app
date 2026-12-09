@@ -452,4 +452,11 @@
     <string name="onboarding_connect_step3">Permite el acceso Bluetooth cuando Android lo pida: LED Libre solo lo usa para encontrar y controlar tus tiras.</string>
     <string name="onboarding_connect_now">Conectar mi tira</string>
     <string name="settings_replay_intro">Ver de nuevo la presentación</string>
+    <string name="alarm_wake_title">Despertar con mi alarma</string>
+    <string name="alarm_wake_switch">Amanecer antes de mi alarma</string>
+    <string name="alarm_wake_text">El amanecer sigue la próxima alarma de tu app Reloj: empieza antes y termina cuando suena. No hay nada más que ajustar, aunque cambies la alarma.</string>
+    <string name="alarm_wake_next">Próxima alarma: %1$s. La luz empieza a las %2$s.</string>
+    <string name="alarm_wake_no_alarm">No hay ninguna alarma en tu app Reloj.</string>
+    <string name="alarm_wake_too_close">Próxima alarma: %1$s. Demasiado cerca para un amanecer completo: la luz empezará con la alarma siguiente.</string>
+    <string name="alarm_wake_target">Enciende las tiras elegidas para el icono rápido y los widgets (Ajustes → Integraciones).</string>
 </resources>

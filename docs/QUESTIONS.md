@@ -236,3 +236,10 @@ Capture HCI de MohuanLED sur un BJ_LED_M (fichier local, non commité). Elle a r
 - **Qui la voit** : une nouvelle installation. Une installation qui connaît déjà un ruban (mise à jour) ne la voit pas. Une fois terminée ou passée, elle ne revient que par Réglages → « Revoir la présentation ».
 - **Ordre** : la présentation passe avant la demande de permission Bluetooth, qui reste l'écran actuel (PermissionGate). « Connecter mon ruban » ouvre ensuite Appareils et lance un scan ; « Passer » et « Plus tard » mènent à l'accueil sans rien demander de plus.
 - **Pas d'illustrations** (images, animations) : un ruban arc-en-ciel dessiné et des icônes Material, pour ne pas alourdir l'APK.
+
+## Réveil avec mon alarme
+
+- **Quelle alarme** : `AlarmManager.getNextAlarmClock()`, la prochaine alarme « réveil » du téléphone, quelle que soit l'app qui l'a posée (Horloge le plus souvent). L'écran l'affiche pour que ce soit visible.
+- **Alarme trop proche** (moins de minutes que la durée du lever) : pas de lever raccourci, on attend l'alarme suivante. Option la plus simple ; l'écran le dit.
+- **Cible** : celle de la tuile et des widgets (Réglages → Intégrations), pour ne pas ajouter un sélecteur de plus.
+- **Alarme déplacée ou supprimée** : Android diffuse `NEXT_ALARM_CLOCK_CHANGED` (exemptée des restrictions de diffusion implicite) et l'alarme du lever est reposée ; au déclenchement, on revérifie que l'alarme est toujours dans la fenêtre.

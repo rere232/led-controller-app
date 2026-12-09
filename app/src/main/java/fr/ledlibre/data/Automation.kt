@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.room.Dao
 import androidx.room.Entity
@@ -17,6 +18,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import fr.ledlibre.schedule.AlarmWakeSettings
 import fr.ledlibre.schedule.ScheduleRule
 import fr.ledlibre.schedule.TargetRef
 import kotlinx.coroutines.flow.Flow
@@ -162,6 +164,8 @@ data class AutomationSettings(
     val defaultTarget: TargetRef = TargetRef.Current,
     /** Cible choisie dans l'en-tête, rétablie au lancement. */
     val currentTarget: TargetRef = TargetRef.Current,
+    /** Lever de soleil calé sur la prochaine alarme de l'app Horloge (cible : [defaultTarget]). */
+    val alarmWake: AlarmWakeSettings = AlarmWakeSettings()
 )
 
 class AutomationRepository(private val store: DataStore<Preferences>) {
@@ -181,6 +185,11 @@ class AutomationRepository(private val store: DataStore<Preferences>) {
             allowExternalApps = p[ALLOW_EXTERNAL] ?: false,
             defaultTarget = p[DEFAULT_TARGET]?.let(::decodeTarget) ?: TargetRef.Current,
             currentTarget = p[CURRENT_TARGET]?.let(::decodeTarget) ?: TargetRef.Current,
+            alarmWake = AlarmWakeSettings(
+                enabled = p[ALARM_WAKE] ?: false,
+                minutes = (p[ALARM_WAKE_MINUTES] ?: AlarmWakeSettings.DEFAULT_MINUTES)
+                    .coerceIn(AlarmWakeSettings.MIN_MINUTES, AlarmWakeSettings.MAX_MINUTES)
+            )
         )
     }
 
@@ -194,6 +203,8 @@ class AutomationRepository(private val store: DataStore<Preferences>) {
         p[ALLOW_EXTERNAL] = s.allowExternalApps
         p[DEFAULT_TARGET] = json.encodeToString(TargetRef.serializer(), s.defaultTarget)
         p[CURRENT_TARGET] = json.encodeToString(TargetRef.serializer(), s.currentTarget)
+        p[ALARM_WAKE] = s.alarmWake.enabled
+        p[ALARM_WAKE_MINUTES] = s.alarmWake.minutes
     }
 
     private fun decodeTarget(s: String) = runCatching { json.decodeFromString(TargetRef.serializer(), s) }.getOrNull()
@@ -205,5 +216,7 @@ class AutomationRepository(private val store: DataStore<Preferences>) {
         val ALLOW_EXTERNAL = booleanPreferencesKey("allow_external_apps")
         val DEFAULT_TARGET = stringPreferencesKey("default_target")
         val CURRENT_TARGET = stringPreferencesKey("current_target")
+        val ALARM_WAKE = booleanPreferencesKey("alarm_wake")
+        val ALARM_WAKE_MINUTES = intPreferencesKey("alarm_wake_minutes")
     }
 }
