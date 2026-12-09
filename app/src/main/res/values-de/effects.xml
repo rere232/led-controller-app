@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="hw_effects">
+        <item>Farbschleife</item>
+        <item>Rot-Fade</item>
+        <item>Grün-Fade</item>
+        <item>Blau-Fade</item>
+        <item>Gelb-Fade</item>
+        <item>Cyan-Fade</item>
+        <item>Magenta-Fade</item>
+        <item>Weiß-Fade</item>
+        <item>Rot ↔ Grün</item>
+        <item>Rot ↔ Blau</item>
+        <item>Grün ↔ Blau</item>
+        <item>Regenbogen-Fade</item>
+        <item>Farbstroboskop</item>
+        <item>Rot-Strobo</item>
+        <item>Grün-Strobo</item>
+        <item>Blau-Strobo</item>
+        <item>Gelb-Strobo</item>
+        <item>Cyan-Strobo</item>
+        <item>Magenta-Strobo</item>
+        <item>Weiß-Strobo</item>
+        <item>Farbsprung</item>
+        <item>RGB-Sprung</item>
+    </string-array>
+    <string-array name="hw_effects_b">
+        <item>Effekt B1</item>
+        <item>Effekt B2</item>
+        <item>Effekt B3</item>
+        <item>Effekt B4</item>
+        <item>Effekt B5</item>
+        <item>Effekt B6</item>
+        <item>Effekt B7</item>
+        <item>Effekt B8</item>
+        <item>Effekt B9</item>
+        <item>Effekt B10</item>
+    </string-array>
+</resources>

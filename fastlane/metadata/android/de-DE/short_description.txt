@@ -1,0 +1,1 @@
+Steuert BJ_LED-Bluetooth-LED-Streifen. Ohne Internet, ohne Tracking.

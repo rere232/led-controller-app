@@ -236,6 +236,7 @@ class LedBle(private val ctx: Context, private val scope: CoroutineScope) : LedL
             val d = ReconnectPolicy.after(statusCode, quickRetries, attempt)
             quickRetries = d.nextQuickRetries
             attempt = d.nextAttempt
+            if (!d.quick && ReconnectPolicy.looksUnreachable(attempt, others)) _message.value = LinkMessage.Unreachable
             setState(address, ConnectionState(ConnectionPhase.RECONNECTING, attempt, System.currentTimeMillis() + d.delayMs))
             retryJob?.cancel()
             retryJob = scope.launch {

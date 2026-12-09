@@ -31,6 +31,7 @@ fun messageText(m: LinkMessage): String = when (m) {
     LinkMessage.Disconnected -> stringResource(R.string.msg_disconnected)
     is LinkMessage.ConnectionLost -> stringResource(R.string.msg_connection_lost, m.code)
     LinkMessage.NotABjLed -> stringResource(R.string.msg_not_bj_led)
+    LinkMessage.Unreachable -> stringResource(R.string.msg_unreachable)
     is LinkMessage.TooManyConnections ->
         androidx.compose.ui.res.pluralStringResource(R.plurals.msg_too_many_connections, m.connected, m.connected)
 }
@@ -53,4 +54,36 @@ fun driverLabel(d: fr.ledlibre.protocol.drivers.ControllerDriver): String = when
     fr.ledlibre.protocol.drivers.BjLedMDriver.id -> stringResource(R.string.driver_bj_led_m)
     fr.ledlibre.protocol.drivers.BjLedClassicDriver.id -> stringResource(R.string.driver_bj_led_classic)
     else -> d.id
+}
+
+/** « rouge vif », « bleu foncé »… : nom lisible d'une couleur, pour TalkBack. */
+@Composable
+fun colorDescription(c: androidx.compose.ui.graphics.Color): String {
+    val rgb = fr.ledlibre.protocol.Rgb((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt())
+    val name = fr.ledlibre.protocol.ColorNames.of(rgb)
+    val hue = stringResource(
+        when (name.hue) {
+            fr.ledlibre.protocol.HueName.RED -> R.string.color_hue_red
+            fr.ledlibre.protocol.HueName.ORANGE -> R.string.color_hue_orange
+            fr.ledlibre.protocol.HueName.YELLOW -> R.string.color_hue_yellow
+            fr.ledlibre.protocol.HueName.GREEN -> R.string.color_hue_green
+            fr.ledlibre.protocol.HueName.CYAN -> R.string.color_hue_cyan
+            fr.ledlibre.protocol.HueName.BLUE -> R.string.color_hue_blue
+            fr.ledlibre.protocol.HueName.PURPLE -> R.string.color_hue_purple
+            fr.ledlibre.protocol.HueName.MAGENTA -> R.string.color_hue_magenta
+            fr.ledlibre.protocol.HueName.PINK -> R.string.color_hue_pink
+            fr.ledlibre.protocol.HueName.WHITE -> R.string.color_hue_white
+            fr.ledlibre.protocol.HueName.GRAY -> R.string.color_hue_gray
+            fr.ledlibre.protocol.HueName.BLACK -> R.string.color_hue_black
+        }
+    )
+    val tone = when (name.tone) {
+        fr.ledlibre.protocol.ToneName.NONE -> return hue
+        fr.ledlibre.protocol.ToneName.VIVID -> stringResource(R.string.color_tone_vivid)
+        fr.ledlibre.protocol.ToneName.DARK -> stringResource(R.string.color_tone_dark)
+        fr.ledlibre.protocol.ToneName.PALE -> stringResource(R.string.color_tone_pale)
+        fr.ledlibre.protocol.ToneName.LIGHT -> stringResource(R.string.color_tone_light)
+    }
+    // L'ordre des mots dépend de la langue : « rouge vif », « bright red ».
+    return stringResource(R.string.color_name_toned, hue, tone)
 }

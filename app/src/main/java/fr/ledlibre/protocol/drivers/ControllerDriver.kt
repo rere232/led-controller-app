@@ -124,13 +124,10 @@ object Drivers {
      * Caractéristique d'écriture parmi les services découverts (UUID du service → ses caractéristiques) :
      * d'abord dans le service attendu par un pilote, sinon dans n'importe quel service. Null si aucune.
      */
-    fun locateWrite(services: List<Pair<UUID, List<UUID>>>): Pair<UUID, UUID>? {
-        for ((svc, char) in writeTargets) {
-            services.firstOrNull { it.first == svc && char in it.second }?.let { return it.first to char }
+    fun locateWrite(services: List<Pair<UUID, List<UUID>>>): Pair<UUID, UUID>? =
+        writeTargets.firstNotNullOfOrNull { (svc, char) ->
+            services.firstOrNull { it.first == svc && char in it.second }?.let { it.first to char }
+        } ?: writeTargets.firstNotNullOfOrNull { (_, char) ->
+            services.firstOrNull { char in it.second }?.let { it.first to char }
         }
-        for ((_, char) in writeTargets) {
-            services.firstOrNull { char in it.second }?.let { return it.first to char }
-        }
-        return null
-    }
 }

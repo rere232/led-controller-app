@@ -201,3 +201,25 @@ Capture HCI de MohuanLED sur un BJ_LED_M (fichier local, non commité). Elle a r
 4. **Groupes mixtes.** Chaque ruban reçoit les trames de son pilote. Les capacités affichées (effets B, horaires contrôleur) sont l'union de celles de la cible : un effet B n'est envoyé qu'aux rubans qui savent le jouer.
 5. **Démarrage.** Le contrôleur attend la première lecture des appareils (pilotes et calibrations) avant d'envoyer quoi que ce soit, pour qu'un ruban classique ne reçoive jamais les trames du pilote par défaut.
 6. **`CONTRIBUTING.md`** : ajouté. Il explique comment ajouter une langue (exigence du lot 1, oubliée jusqu'ici) et un pilote.
+
+## Lot 5 — Finitions (9 décembre 2026)
+
+1. **Allemand, italien, espagnol.** Le cahier des charges exigeait des traductions « relues par un humain, pas de machine brute ».
+   → **Tranché par le mainteneur : traductions faites par l'IA (Claude), livrées dans l'app.** Une relecture par un locuteur natif reste bienvenue, mais elle n'est pas bloquante. Les fichiers le signalent en en-tête.
+   → Avant écriture, un script vérifie pour chaque langue : toutes les clés présentes, des marqueurs identiques à l'anglais (`%1$s`, `%d`, `%%`), et les quantités de pluriel exigées (one/other en allemand, one/many/other en italien et en espagnol). Le lint (`MissingTranslation`) et `AppLanguagesTest` le garantissent ensuite.
+   → Le tutoiement est gardé comme en français (du, tu, tú). Les noms de couleurs pour TalkBack suivent l'ordre de chaque langue : « dunkles Blau », « blu scuro », « azul oscuro ».
+   → Fiches Fastlane ajoutées en allemand, italien et espagnol.
+2. **Passage TalkBack.** Il est automatisé par `AccessibilityTest` (Robolectric, rendu natif) sur 8 écrans : tout élément actionnable a un libellé, et toute cible cliquable fait au moins 48 dp.
+   → Le test a révélé 11 curseurs sans libellé et des cibles trop petites, tous corrigés. Il ne remplace pas un essai réel avec TalkBack, à faire sur le téléphone (critère du lot).
+3. **Curseurs Material.** Leur sémantique de réglage est portée par la piste interne (44 dp). La zone de geste est le composant entier, porté à 48 dp par `LabeledSlider`. Le test vérifie donc la taille des éléments cliquables, et le libellé de tous les éléments actionnables.
+4. **R8.** L'APK release passe de 8,5 à 3,2 Mo. Les noms d'enums et les sérialiseurs sont conservés, car l'app enregistre des noms d'enums et du JSON.
+   → Les tests unitaires ne tournent pas sur l'APK réduit. **Il faut essayer la release sur le téléphone** avant de publier : connexion, couleur, scène, horaire, sauvegarde et restauration.
+5. **Signature.** La clé reste chez le mainteneur : secrets GitHub en CI, variables d'environnement en local. Sans elles, la release locale est construite non signée, et le workflow de release échoue explicitement.
+6. **detekt et ktlint.** Ils sont branchés sur `build`, avec des baselines pour l'existant (57 et 867 remarques, surtout du style), ce qui permet de les réduire progressivement. Le style suit `android_studio`, avec des lignes de 140 caractères au maximum.
+7. **Captures Fastlane.** Elles sont à prendre sur un vrai téléphone (`fastlane/metadata/android/*/images/phoneScreenshots/`).
+8. **targetSdk.** Toujours 35, la valeur de la v1. Passer à la dernière version stable demande de monter AGP et Kotlin : je propose un lot dédié, à cause des risques de régression.
+9. **États Bluetooth** (exigence de robustesse) :
+   - Bluetooth désactivé : carte avec bouton d'activation.
+   - Permission bloquée : lien vers les réglages.
+   - Ruban introuvable : message existant.
+   - Ruban pris par une autre app : Android ne le distingue pas d'un ruban absent, donc après plusieurs échecs sans autre ruban connecté, un message unique évoque les deux causes.

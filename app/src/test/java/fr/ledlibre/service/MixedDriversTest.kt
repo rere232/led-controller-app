@@ -36,11 +36,17 @@ class MixedDriversTest {
     private val link = FakeLink()
     private val deviceDao = FakeDeviceDao()
     private val groupDao = FakeGroupDao()
-    private val settings by lazy { SettingsRepository(PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile("x.preferences_pb") }) }
+    private val settings by lazy {
+        SettingsRepository(PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile("x.preferences_pb") })
+    }
     private val controller by lazy {
         LedController(
-            link, settings, DeviceRepository(deviceDao, settings) { 1L }, SceneRepository(FakeSceneDao()), scope,
-            groups = GroupRepository(groupDao),
+            link,
+            settings,
+            DeviceRepository(deviceDao, settings) { 1L },
+            SceneRepository(FakeSceneDao()),
+            scope,
+            groups = GroupRepository(groupDao)
         )
     }
     private val classic = "AA:00:00:00:00:01"

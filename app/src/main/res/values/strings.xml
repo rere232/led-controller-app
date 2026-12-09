@@ -460,4 +460,36 @@
     <string name="driver_schedules_yes">schedules run by the controller</string>
     <string name="driver_schedules_no">no controller schedules</string>
     <string name="driver_help">Change it only if colors or effects behave oddly: each type sends its own Bluetooth frames.</string>
+
+    <!-- États Bluetooth et permissions (lot 5) -->
+    <string name="bt_off_title">Bluetooth is off</string>
+    <string name="bt_off_text">LED Libre talks to the strips over Bluetooth. Turn it on: the strips reconnect by themselves.</string>
+    <string name="bt_off_enable">Turn on Bluetooth</string>
+    <string name="permission_blocked">The permission was refused for good. Allow “Nearby devices” in the app settings.</string>
+    <string name="permission_open_settings">Open app settings</string>
+    <string name="msg_unreachable">The strip does not answer: it may be off, out of range, or already connected to another app (MohuanLED…). Close that app; LED Libre keeps trying.</string>
+
+    <!-- Accessibilité : noms de couleurs, actions TalkBack (lot 5) -->
+    <string name="color_hue_red">red</string>
+    <string name="color_hue_orange">orange</string>
+    <string name="color_hue_yellow">yellow</string>
+    <string name="color_hue_green">green</string>
+    <string name="color_hue_cyan">cyan</string>
+    <string name="color_hue_blue">blue</string>
+    <string name="color_hue_purple">purple</string>
+    <string name="color_hue_magenta">magenta</string>
+    <string name="color_hue_pink">pink</string>
+    <string name="color_hue_white">white</string>
+    <string name="color_hue_gray">gray</string>
+    <string name="color_hue_black">black</string>
+    <string name="color_tone_vivid">bright</string>
+    <string name="color_tone_dark">dark</string>
+    <string name="color_tone_pale">pale</string>
+    <string name="color_tone_light">light</string>
+    <string name="color_name_toned">%2$s %1$s</string>
+    <string name="current_color_named">%1$s: %2$s</string>
+    <string name="a11y_hue_up">Next hue</string>
+    <string name="a11y_hue_down">Previous hue</string>
+    <string name="a11y_sat_up">More saturated</string>
+    <string name="a11y_sat_down">Less saturated</string>
 </resources>

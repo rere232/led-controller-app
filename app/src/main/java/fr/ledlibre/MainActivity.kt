@@ -114,8 +114,17 @@ private fun PermissionGate(onGranted: () -> Unit, content: @Composable () -> Uni
     var granted by remember {
         mutableStateOf(perms.all { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED })
     }
+    // Refusée et « ne plus demander » : Android n'affiche plus la fenêtre, il faut passer par les réglages.
+    var blocked by remember { mutableStateOf(false) }
+    val activity = ctx as? android.app.Activity
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         granted = res.values.all { it }
+        blocked = !granted && activity != null &&
+            perms.none { androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
+    }
+    // Retour depuis les réglages d'Android : on relit l'état.
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+        granted = perms.all { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
     }
 
     if (granted) {
@@ -135,7 +144,21 @@ private fun PermissionGate(onGranted: () -> Unit, content: @Composable () -> Uni
                 ),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Button(onClick = { launcher.launch(perms) }) { Text(stringResource(R.string.permission_grant)) }
+            if (blocked) {
+                Text(stringResource(R.string.permission_blocked), style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = {
+                    runCatching {
+                        ctx.startActivity(
+                            android.content.Intent(
+                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.fromParts("package", ctx.packageName, null),
+                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                }) { Text(stringResource(R.string.permission_open_settings)) }
+            } else {
+                Button(onClick = { launcher.launch(perms) }) { Text(stringResource(R.string.permission_grant)) }
+            }
         }
     }
 }

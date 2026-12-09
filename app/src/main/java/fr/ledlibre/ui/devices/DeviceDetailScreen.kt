@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ledlibre.R
+import fr.ledlibre.ui.components.LabeledSlider
 import fr.ledlibre.ble.ConnectionPhase
 import fr.ledlibre.data.SceneIcon
 import fr.ledlibre.protocol.Calibration
@@ -75,28 +76,7 @@ fun DeviceDetailScreen(address: String, vm: LedViewModel, onBack: () -> Unit) {
             OutlinedButton(onClick = { vm.setTarget(TargetRef.Device(address)) }) { Text(stringResource(R.string.device_connect_this)) }
         }
 
-        Section(stringResource(R.string.driver_title)) {
-            val detected = fr.ledlibre.protocol.drivers.Drivers.detect(device?.name) ?: fr.ledlibre.protocol.drivers.Drivers.default
-            val manual = device?.driver?.let { fr.ledlibre.protocol.drivers.Drivers.byId(it) }
-            val options = listOf<Pair<String?, String>>(null to stringResource(R.string.driver_auto, driverLabel(detected))) +
-                fr.ledlibre.protocol.drivers.Drivers.all.map { it.id to driverLabel(it) }
-            fr.ledlibre.ui.settings.RadioGroup(options, manual?.id) { vm.setDriver(address, it) }
-            val caps = (manual ?: detected).capabilities
-            Text(
-                stringResource(
-                    R.string.driver_capabilities,
-                    caps.effectFamilies.size.let { n -> if (n == 2) stringResource(R.string.driver_effects_ab) else stringResource(R.string.driver_effects_a) },
-                    stringResource(if (caps.controllerSchedules) R.string.driver_schedules_yes else R.string.driver_schedules_no),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                stringResource(R.string.driver_help),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        DriverSection(address, device?.name, device?.driver, vm)
 
         Section(stringResource(R.string.device_label)) {
             OutlinedTextField(
@@ -137,8 +117,8 @@ fun DeviceDetailScreen(address: String, vm: LedViewModel, onBack: () -> Unit) {
             }
             @Composable
             fun factor(label: Int, value: Float, set: (Float) -> Calibration) {
-                Label(stringResource(R.string.calibration_factor, stringResource(label), (value * 100).roundToInt()))
-                Slider(
+                LabeledSlider(
+                    label = stringResource(R.string.calibration_factor, stringResource(label), (value * 100).roundToInt()),
                     value = value,
                     onValueChange = { vm.setCalibration(address, set((it * 20).roundToInt() / 20f)) },
                     valueRange = Calibration.MIN_FACTOR..1f,
@@ -190,6 +170,33 @@ fun DeviceDetailScreen(address: String, vm: LedViewModel, onBack: () -> Unit) {
                 }) { Text(stringResource(R.string.device_forget)) }
             },
             dismissButton = { TextButton(onClick = { confirmForget = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+}
+
+/** Type de contrôleur : automatique (pilote détecté) ou choisi à la main, et ce qu'il sait faire. */
+@Composable
+private fun DriverSection(address: String, name: String?, manualId: String?, vm: LedViewModel) {
+    Section(stringResource(R.string.driver_title)) {
+        val detected = fr.ledlibre.protocol.drivers.Drivers.detect(name) ?: fr.ledlibre.protocol.drivers.Drivers.default
+        val manual = manualId?.let { fr.ledlibre.protocol.drivers.Drivers.byId(it) }
+        val options = listOf<Pair<String?, String>>(null to stringResource(R.string.driver_auto, driverLabel(detected))) +
+            fr.ledlibre.protocol.drivers.Drivers.all.map { it.id to driverLabel(it) }
+        fr.ledlibre.ui.settings.RadioGroup(options, manual?.id) { vm.setDriver(address, it) }
+        val caps = (manual ?: detected).capabilities
+        Text(
+            stringResource(
+                R.string.driver_capabilities,
+                stringResource(if (caps.effectFamilies.size == 2) R.string.driver_effects_ab else R.string.driver_effects_a),
+                stringResource(if (caps.controllerSchedules) R.string.driver_schedules_yes else R.string.driver_schedules_no),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            stringResource(R.string.driver_help),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

@@ -125,9 +125,15 @@ class FakeSceneDao : SceneDao {
         rows.value = rows.value.filter { it.id != id } + scene.copy(id = id)
         return id
     }
-    override suspend fun insertAll(scenes: List<SceneEntity>) { scenes.forEach { upsert(it) } }
-    override suspend fun delete(id: Long) { rows.value = rows.value.filter { it.id != id } }
-    override suspend fun deleteAll() { rows.value = emptyList() }
+    override suspend fun insertAll(scenes: List<SceneEntity>) {
+        scenes.forEach { upsert(it) }
+    }
+    override suspend fun delete(id: Long) {
+        rows.value = rows.value.filter { it.id != id }
+    }
+    override suspend fun deleteAll() {
+        rows.value = emptyList()
+    }
     override suspend fun markUsed(id: Long) {
         rows.value = rows.value.map { if (it.id == id) it.copy(useCount = it.useCount + 1) else it }
     }
@@ -258,7 +264,7 @@ class LedControllerTest {
             SceneState(true, Look.Color(0.25f, 0.5f), bri = 0.6f, speed = 3),
             SceneState(true, Look.Hardware(EffectFamily.B, 2), bri = 0.9f, speed = 8),
             SceneState(true, Look.App(AppEffect.BREATHE), bri = 0.3f, speed = 6),
-            SceneState(power = false, look = Look.Color(0.25f, 0.5f), bri = 0.6f, speed = 3),
+            SceneState(power = false, look = Look.Color(0.25f, 0.5f), bri = 0.6f, speed = 3)
         )
         for (s in states) {
             controller.applySceneState(s)
@@ -307,7 +313,7 @@ class LedControllerTest {
         val effect = StepEffect(
             "Court",
             listOf(EffectStep(Rgb(255, 0, 0), 0, 100), EffectStep(Rgb(0, 0, 255), 100, 0)),
-            loop = false,
+            loop = false
         )
         controller.setBri(1f)
         controller.startCustomEffect(0, effect)
@@ -365,6 +371,7 @@ class LedControllerTest {
         val n = fr.ledlibre.music.MusicAnalyzer.FRAME_SIZE
         val mute = object : fr.ledlibre.music.AudioFrames {
             override val sampleRate = 44_100
+
             // 6 s de silence d'un coup, puis la source reste ouverte.
             override fun frames() = kotlinx.coroutines.flow.flow {
                 repeat(44_100 * 6 / n) { emit(FloatArray(n)) }

@@ -20,6 +20,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.res.stringResource
+import fr.ledlibre.R
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -31,6 +35,9 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
+
+/** Pas des actions TalkBack sur la roue. */
+private const val A11Y_STEP = 0.05f
 
 /** Pas du retour haptique : un léger « tic » tous les 15° de teinte. */
 private const val HAPTIC_STEP = 1f / 24f
@@ -52,6 +59,10 @@ fun ColorWheel(
     val haptics = LocalHapticFeedback.current
     val hueColors = remember { (0..6).map { Color.hsv((it * 60f) % 360f, 1f, 1f) } }
     val lastStep = remember { intArrayOf(-1) }
+    val hueUp = stringResource(R.string.a11y_hue_up)
+    val hueDown = stringResource(R.string.a11y_hue_down)
+    val satUp = stringResource(R.string.a11y_sat_up)
+    val satDown = stringResource(R.string.a11y_sat_down)
 
     Canvas(
         modifier
@@ -61,6 +72,13 @@ fun ColorWheel(
             .semantics {
                 contentDescription = label
                 stateDescription = stateLabel
+                // Sans geste précis possible avec TalkBack : on règle la teinte et la saturation par pas.
+                customActions = listOf(
+                    CustomAccessibilityAction(hueUp) { cb((hue + A11Y_STEP) % 1f, sat); true },
+                    CustomAccessibilityAction(hueDown) { cb((hue - A11Y_STEP + 1f) % 1f, sat); true },
+                    CustomAccessibilityAction(satUp) { cb(hue, (sat + A11Y_STEP).coerceAtMost(1f)); true },
+                    CustomAccessibilityAction(satDown) { cb(hue, (sat - A11Y_STEP).coerceAtLeast(0f)); true },
+                )
             }
             .pointerInput(Unit) {
                 fun pick(p: Offset) {

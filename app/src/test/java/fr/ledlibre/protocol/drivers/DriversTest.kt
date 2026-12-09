@@ -2,13 +2,13 @@ package fr.ledlibre.protocol.drivers
 
 import fr.ledlibre.protocol.BjProtocol
 import fr.ledlibre.protocol.EffectFamily
+import java.util.UUID
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.UUID
 
 class DriversTest {
     private fun hex(s: String) = s.split(" ").map { it.toInt(16).toByte() }.toByteArray()

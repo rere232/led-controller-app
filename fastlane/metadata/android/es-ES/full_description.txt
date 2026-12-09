@@ -1,0 +1,13 @@
+LED Libre controla las tiras LED Bluetooth que se venden con la app MohuanLED (controladores BJ_LED, BJ_LED_M), sin ningún acceso a internet: la app no tiene ningún permiso de red, ni estadísticas, ni anuncios, ni rastreo.
+
+• Colores: rueda, RGB, código hexadecimal, temperatura del blanco (2700–6500 K), favoritos, calibración por tira.
+• Escenas: guarda un estado completo, aplícalo con un toque, fíjalo en la pantalla de inicio.
+• Efectos: los 32 efectos integrados del controlador con vistas previas animadas, y efectos calculados por la app (amanecer y atardecer, chimenea, aurora boreal…) que siguen con la pantalla apagada.
+• Editor de efectos: pasos, transiciones, vista previa en directo, compartir como archivo.
+• Modo música: la tira sigue el micrófono o el sonido que reproduce el teléfono. Se analiza en el teléfono y nunca se graba.
+• Varias tiras y grupos, reconexión automática.
+• Horarios ejecutados por la app o por el propio controlador, despertador de luz, atardecer calculado a partir de una ubicación introducida (nunca el GPS), temporizador de apagado.
+• Icono de Ajustes rápidos, widgets, accesos directos, intents opcionales para Tasker.
+• Material You, AMOLED, alto contraste, cinco idiomas.
+
+Código abierto (MIT).

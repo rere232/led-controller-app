@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ledlibre.R
 import fr.ledlibre.ble.LinkStatus
 import fr.ledlibre.ui.LedViewModel
+import fr.ledlibre.ui.components.BluetoothOffCard
 import fr.ledlibre.ui.components.ColorDot
 import fr.ledlibre.ui.components.GradientSlider
 import fr.ledlibre.ui.components.Label
@@ -65,6 +66,7 @@ fun HomeScreen(
     val spacing = LedTheme.spacing
 
     TabPage(stringResource(R.string.tab_home), vm, onDevices, onSettings) {
+        BluetoothOffCard(onTurnedOn = vm::autoConnect)
         if (status != LinkStatus.CONNECTED) {
             Section(stringResource(R.string.home_not_connected)) {
                 message?.let { Text(messageText(it), color = MaterialTheme.colorScheme.error) }
@@ -149,6 +151,7 @@ fun HomeScreen(
                     ColorDot(
                         Color.hsv(f.hue * 360f, f.sat, 1f),
                         size = 48,
+                        label = f.name,
                         modifier = Modifier
                             .clip(CircleShape)
                             .combinedClickable(
@@ -194,8 +197,8 @@ private fun SleepTimer(vm: LedViewModel) {
             Text(androidx.compose.ui.res.pluralStringResource(R.plurals.sleep_timer_left, left, left))
             OutlinedButton(onClick = vm::cancelSleepTimer) { Text(stringResource(R.string.sleep_timer_cancel)) }
         } else {
-            Label(stringResource(R.string.duration_minutes, minutes))
-            androidx.compose.material3.Slider(
+            fr.ledlibre.ui.components.LabeledSlider(
+                label = stringResource(R.string.duration_minutes, minutes),
                 value = minutes.toFloat(),
                 onValueChange = { minutes = (it / 5).roundToInt() * 5 },
                 valueRange = 5f..60f,

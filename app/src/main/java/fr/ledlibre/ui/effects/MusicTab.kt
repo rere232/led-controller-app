@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.ledlibre.R
+import fr.ledlibre.ui.components.LabeledSlider
 import fr.ledlibre.music.MusicPalette
 import fr.ledlibre.music.MusicSettings
 import fr.ledlibre.music.MusicSource
@@ -125,14 +126,14 @@ fun MusicTab(vm: LedViewModel) {
     }
 
     Section(stringResource(R.string.music_settings)) {
-        Label(stringResource(R.string.music_sensitivity, (m.sensitivity * 100).roundToInt()))
-        Slider(
+        LabeledSlider(
+            label = stringResource(R.string.music_sensitivity, (m.sensitivity * 100).roundToInt()),
             value = m.sensitivity,
             onValueChange = { vm.setMusicSettings(m.copy(sensitivity = it)) },
             valueRange = MusicSettings.MIN_SENSITIVITY..MusicSettings.MAX_SENSITIVITY,
         )
-        Label(stringResource(R.string.music_smoothing, (m.smoothing * 100).roundToInt()))
-        Slider(
+        LabeledSlider(
+            label = stringResource(R.string.music_smoothing, (m.smoothing * 100).roundToInt()),
             value = m.smoothing,
             onValueChange = { vm.setMusicSettings(m.copy(smoothing = it)) },
             valueRange = 0f..MusicSettings.MAX_SMOOTHING,

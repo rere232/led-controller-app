@@ -1,0 +1,1 @@
+Control BJ_LED Bluetooth LED strips. No internet, no tracking.

@@ -7,7 +7,7 @@ import java.util.Locale
 /** Langue par app (AppCompat), indépendante de celle du téléphone. */
 object AppLanguages {
     /** Langues livrées. Garder synchronisé avec res/xml/locales_config.xml (vérifié par un test). */
-    val SUPPORTED = listOf("en", "fr")
+    val SUPPORTED = listOf("en", "fr", "de", "it", "es")
 
     /** Nom de la langue écrit dans sa propre langue : « English », « Français »… */
     fun nativeName(tag: String): String {

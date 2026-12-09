@@ -1,0 +1,5 @@
+0.6.0
+• Accessibility: color names read by TalkBack, labelled sliders, 48 dp touch targets, keyboard support.
+• Clear states when Bluetooth is off, the permission is blocked, or the strip is unreachable.
+• German, Italian and Spanish.
+• Smaller, optimized release build.
