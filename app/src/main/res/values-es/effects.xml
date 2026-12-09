@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="hw_effects">
+        <item>Bucle de colores</item>
+        <item>Fundido rojo</item>
+        <item>Fundido verde</item>
+        <item>Fundido azul</item>
+        <item>Fundido amarillo</item>
+        <item>Fundido cian</item>
+        <item>Fundido magenta</item>
+        <item>Fundido blanco</item>
+        <item>Rojo ↔ verde</item>
+        <item>Rojo ↔ azul</item>
+        <item>Verde ↔ azul</item>
+        <item>Fundido arcoíris</item>
+        <item>Estroboscopio de colores</item>
+        <item>Estrobo rojo</item>
+        <item>Estrobo verde</item>
+        <item>Estrobo azul</item>
+        <item>Estrobo amarillo</item>
+        <item>Estrobo cian</item>
+        <item>Estrobo magenta</item>
+        <item>Estrobo blanco</item>
+        <item>Salto de colores</item>
+        <item>Salto RGB</item>
+    </string-array>
+    <string-array name="hw_effects_b">
+        <item>Efecto B1</item>
+        <item>Efecto B2</item>
+        <item>Efecto B3</item>
+        <item>Efecto B4</item>
+        <item>Efecto B5</item>
+        <item>Efecto B6</item>
+        <item>Efecto B7</item>
+        <item>Efecto B8</item>
+        <item>Efecto B9</item>
+        <item>Efecto B10</item>
+    </string-array>
+</resources>

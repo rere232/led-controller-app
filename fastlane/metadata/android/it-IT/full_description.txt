@@ -1,0 +1,13 @@
+LED Libre controlla le strisce LED Bluetooth vendute con l'app MohuanLED (controller BJ_LED, BJ_LED_M), senza alcun accesso a internet: l'app non ha nessuna autorizzazione di rete, né statistiche, né pubblicità, né tracciamento.
+
+• Colori: ruota, RGB, codice esadecimale, temperatura del bianco (2700–6500 K), preferiti, calibrazione per ogni striscia.
+• Scene: salva uno stato completo, applicalo con un tocco, fissalo nella schermata Home.
+• Effetti: i 32 effetti integrati del controller con anteprime animate, più effetti calcolati dall'app (alba e tramonto, caminetto, aurora boreale…) che continuano a schermo spento.
+• Editor di effetti: passi, transizioni, anteprima in tempo reale, condivisione come file.
+• Modalità musica: la striscia segue il microfono o l'audio riprodotto dal telefono. Analizzato sul telefono, mai registrato.
+• Più strisce e gruppi, riconnessione automatica.
+• Orari eseguiti dall'app o dal controller stesso, sveglia luminosa, tramonto calcolato da una posizione inserita (mai il GPS), timer di spegnimento.
+• Riquadro delle Impostazioni rapide, widget, scorciatoie, intent opzionali per Tasker.
+• Material You, AMOLED, alto contrasto, cinque lingue.
+
+Open source (MIT).

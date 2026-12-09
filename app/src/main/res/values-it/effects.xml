@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="hw_effects">
+        <item>Ciclo di colori</item>
+        <item>Dissolvenza rossa</item>
+        <item>Dissolvenza verde</item>
+        <item>Dissolvenza blu</item>
+        <item>Dissolvenza gialla</item>
+        <item>Dissolvenza ciano</item>
+        <item>Dissolvenza magenta</item>
+        <item>Dissolvenza bianca</item>
+        <item>Rosso ↔ verde</item>
+        <item>Rosso ↔ blu</item>
+        <item>Verde ↔ blu</item>
+        <item>Dissolvenza arcobaleno</item>
+        <item>Stroboscopio a colori</item>
+        <item>Strobo rosso</item>
+        <item>Strobo verde</item>
+        <item>Strobo blu</item>
+        <item>Strobo giallo</item>
+        <item>Strobo ciano</item>
+        <item>Strobo magenta</item>
+        <item>Strobo bianco</item>
+        <item>Salto di colori</item>
+        <item>Salto RGB</item>
+    </string-array>
+    <string-array name="hw_effects_b">
+        <item>Effetto B1</item>
+        <item>Effetto B2</item>
+        <item>Effetto B3</item>
+        <item>Effetto B4</item>
+        <item>Effetto B5</item>
+        <item>Effetto B6</item>
+        <item>Effetto B7</item>
+        <item>Effetto B8</item>
+        <item>Effetto B9</item>
+        <item>Effetto B10</item>
+    </string-array>
+</resources>

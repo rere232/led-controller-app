@@ -8,6 +8,6 @@ LED Libre pilote les rubans LED Bluetooth vendus avec l'app MohuanLED (contrôle
 • Plusieurs rubans et groupes, reconnexion automatique.
 • Horaires exécutés par l'app ou par le contrôleur lui-même, réveil lumineux, coucher du soleil calculé depuis une position saisie (jamais le GPS), minuteur de sommeil.
 • Tuile Paramètres rapides, widgets, raccourcis, intents optionnels pour Tasker.
-• Material You, AMOLED, contraste élevé, français et anglais.
+• Material You, AMOLED, contraste élevé, cinq langues (français, anglais, allemand, italien, espagnol).
 
 Open source (MIT).

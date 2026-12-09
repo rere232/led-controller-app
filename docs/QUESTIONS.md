@@ -190,12 +190,11 @@ Capture HCI de MohuanLED sur un BJ_LED_M (fichier local, non commité). Elle a r
 
 ## Lot 5 — Finitions (9 décembre 2026)
 
-1. **Allemand, italien, espagnol.** Le cahier des charges exige des traductions « relues par un humain, pas de machine brute ».
-   → Pas livrées : l'app ne contient que l'anglais et le français. Il faut trancher entre deux options :
-   - (a) je prépare des brouillons, rangés hors de l'app jusqu'à leur relecture ;
-   - (b) on ouvre la traduction sur Weblate.
-
-   La procédure est dans `CONTRIBUTING.md`. Un test et le lint garantissent la cohérence une fois une langue ajoutée.
+1. **Allemand, italien, espagnol.** Le cahier des charges exigeait des traductions « relues par un humain, pas de machine brute ».
+   → **Tranché par le mainteneur : traductions faites par l'IA (Claude), livrées dans l'app.** Une relecture par un locuteur natif reste bienvenue, mais elle n'est pas bloquante. Les fichiers le signalent en en-tête.
+   → Avant écriture, un script vérifie pour chaque langue : toutes les clés présentes, des marqueurs identiques à l'anglais (`%1$s`, `%d`, `%%`), et les quantités de pluriel exigées (one/other en allemand, one/many/other en italien et en espagnol). Le lint (`MissingTranslation`) et `AppLanguagesTest` le garantissent ensuite.
+   → Le tutoiement est gardé comme en français (du, tu, tú). Les noms de couleurs pour TalkBack suivent l'ordre de chaque langue : « dunkles Blau », « blu scuro », « azul oscuro ».
+   → Fiches Fastlane ajoutées en allemand, italien et espagnol.
 2. **Passage TalkBack.** Il est automatisé par `AccessibilityTest` (Robolectric, rendu natif) sur 8 écrans : tout élément actionnable a un libellé, et toute cible cliquable fait au moins 48 dp.
    → Le test a révélé 11 curseurs sans libellé et des cibles trop petites, tous corrigés. Il ne remplace pas un essai réel avec TalkBack, à faire sur le téléphone (critère du lot).
 3. **Curseurs Material.** Leur sémantique de réglage est portée par la piste interne (44 dp). La zone de geste est le composant entier, porté à 48 dp par `LabeledSlider`. Le test vérifie donc la taille des éléments cliquables, et le libellé de tous les éléments actionnables.

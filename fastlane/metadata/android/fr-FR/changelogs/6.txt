@@ -1,4 +1,5 @@
 0.6.0
 • Accessibilité : noms de couleurs lus par TalkBack, curseurs annoncés, cibles tactiles de 48 dp, clavier.
 • États clairs quand le Bluetooth est éteint, la permission bloquée ou le ruban injoignable.
+• Allemand, italien et espagnol.
 • Version release optimisée et plus légère.

@@ -1,0 +1,5 @@
+0.6.0
+• Accesibilidad: nombres de colores leídos por TalkBack, controles deslizantes anunciados, zonas táctiles de 48 dp, teclado.
+• Mensajes claros cuando el Bluetooth está apagado, el permiso está bloqueado o la tira no responde.
+• Alemán, italiano y español.
+• Versión release optimizada y más ligera.

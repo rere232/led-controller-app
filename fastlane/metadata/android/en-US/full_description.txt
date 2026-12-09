@@ -8,6 +8,6 @@ LED Libre controls the Bluetooth LED strips sold with the MohuanLED app (BJ_LED,
 • Several strips and groups, automatic reconnection.
 • Schedules run by the app or by the controller itself, light alarm, sunset computed from a position you type (never GPS), sleep timer.
 • Quick Settings tile, home screen widgets, app shortcuts, optional intents for Tasker.
-• Material You, AMOLED, high contrast, English and French.
+• Material You, AMOLED, high contrast, five languages (English, French, German, Italian, Spanish).
 
 Open source (MIT).

@@ -1,0 +1,13 @@
+LED Libre steuert die Bluetooth-LED-Streifen, die mit der MohuanLED-App verkauft werden (Controller BJ_LED, BJ_LED_M), ganz ohne Internetzugriff: Die App hat keinerlei Netzwerkberechtigung und weder Statistiken noch Werbung oder Tracking.
+
+• Farben: Farbrad, RGB, Hex-Code, Weißtemperatur (2700–6500 K), Favoriten, Kalibrierung pro Streifen.
+• Szenen: einen kompletten Zustand speichern, mit einem Tippen anwenden, auf dem Startbildschirm anheften.
+• Effekte: die 32 eingebauten Effekte des Controllers mit animierter Vorschau sowie von der App berechnete Effekte (Sonnenauf- und -untergang, Kaminfeuer, Polarlicht…), die bei ausgeschaltetem Bildschirm weiterlaufen.
+• Effekt-Editor: Schritte, Übergänge, Live-Vorschau, als Datei teilen.
+• Musikmodus: Der Streifen folgt dem Mikrofon oder dem vom Handy abgespielten Ton. Auf dem Handy analysiert, nie aufgezeichnet.
+• Mehrere Streifen und Gruppen, automatische Wiederverbindung.
+• Zeitpläne, ausgeführt von der App oder vom Controller selbst, Lichtwecker, Sonnenuntergang aus einem eingegebenen Standort berechnet (nie GPS), Einschlaf-Timer.
+• Schnelleinstellungs-Kachel, Widgets, App-Verknüpfungen, optionale Intents für Tasker.
+• Material You, AMOLED, hoher Kontrast, fünf Sprachen.
+
+Open Source (MIT).

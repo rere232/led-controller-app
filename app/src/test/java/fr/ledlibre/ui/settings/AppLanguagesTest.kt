@@ -36,5 +36,6 @@ class AppLanguagesTest {
         assertEquals("Français", AppLanguages.nativeName("fr"))
         assertEquals("Deutsch", AppLanguages.nativeName("de"))
         assertEquals("Español", AppLanguages.nativeName("es"))
+        assertEquals("Italiano", AppLanguages.nativeName("it"))
     }
 }

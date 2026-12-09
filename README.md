@@ -5,7 +5,7 @@ Une app Android open source pour piloter les rubans LED « BJ_LED » (ceux qui u
 - **Aucune permission internet** : l'app ne peut physiquement rien envoyer sur le réseau.
 - **Pas de localisation** sur Android 12 et plus (seulement « Appareils à proximité »).
 - Fonctions : ON/OFF, couleur (roue, RVB, hex, blanc de 2700 à 6500 K), favoris nommés et réordonnables, scènes, les 32 effets du contrôleur avec réglage de vitesse, 4 effets calculés par l'app, calibration par ruban (blanc, ordre des canaux, gamma), export/import JSON.
-- Thèmes (Material You, 5 palettes, AMOLED, contraste élevé), français et anglais, écran Diagnostic.
+- Thèmes (Material You, 5 palettes, AMOLED, contraste élevé), français, anglais, allemand, italien et espagnol, écran Diagnostic.
 - Effets maison qui continuent écran éteint (notification avec ON/OFF et Stop), éditeur d'effets avec aperçu, Lever/Coucher de soleil, Police, Feu de cheminée, Aurore boréale, mode musique (analyse locale, rien n'est enregistré).
 - Plusieurs rubans et groupes (reconnexion automatique), programmations (app ou contrôleur), réveil lumineux, coucher du soleil calculé sans GPS, minuteur de sommeil, tuile Paramètres rapides, widgets, raccourcis, intents pour Tasker.
 
